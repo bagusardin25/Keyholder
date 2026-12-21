@@ -2,8 +2,8 @@
  * Maps what the ledger shows to the Stellar DeFi security standards post (SDF, 2026).
  * Each line uses our own wording plus a short attributed fragment. No overall score.
  */
-import { approvalFunction, formatDelay, hasTwoStepUpgrade, proposalDelay, provenPaths } from './summary.ts';
-import type { CodeFacts, Control, Evidence, Executable, Fn, Power, StandardLine, UpgradeProof } from './types.ts';
+import { approvalFunction, atOnceThrough, formatDelay, hasTwoStepUpgrade, knownSteps, proposalDelay, provenPaths } from './summary.ts';
+import type { CodeFacts, Control, Controller, Evidence, Executable, Fn, Power, StandardLine, UpgradeProof } from './types.ts';
 
 export const SDF_STANDARDS_URL = 'https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices';
 const SDF: Evidence = { label: 'SDF: Stellar DeFi security standards', url: SDF_STANDARDS_URL };
@@ -17,8 +17,9 @@ export function standardsChecklist(args: {
   functions: Fn[];
   powers: Power[];
   proofs?: UpgradeProof[];
+  controllers?: Controller[];
 }): StandardLine[] {
-  const { executable, code, functions, powers, proofs = [] } = args;
+  const { executable, code, functions, powers, proofs = [], controllers = [] } = args;
   const upgradable =
     executable.kind === 'external_ref' ||
     Boolean(code && (code.capabilities.replace_code || code.capabilities.switch_to_external_ref));
@@ -29,6 +30,11 @@ export function standardsChecklist(args: {
   // Who can replace the code: proven signers when a simulation named them, else every role holder.
   const proven = provenPaths(proofs).flatMap((p) => p.signers.map((s) => s.control));
   const upgraders = proven.length ? proven : controls;
+  // Who runs a contract that has to sign, as far as a simulation proved it.
+  const steps = knownSteps(controllers);
+  const behind = steps.flatMap((c) => c.signers.map((s) => s.control));
+  const selfReported = steps.find((c) => c.basis === 'getters');
+  const isTimelock = (c: Control) => c.type === 'contract' && c.contractKind === 'timelock';
   const approve = approvalFunction(code);
   const openToAnyone = proofs.some((p) => p.status === 'anyone' && p.step === 'replace');
   const allLocked = controls.length > 0 && controls.every((c) => c.type === 'locked');
@@ -59,7 +65,9 @@ export function standardsChecklist(args: {
             ? ['not_met', 'In a simulation the code was replaced and no role holder had to sign.']
             : approve && provenPaths(proofs).some((p) => p.step === 'propose')
               ? ['unknown', `Starting an upgrade was proven, but the contract also has ${approve}(). Keyholder does not read how many approvals it needs.`]
-            : (strongest(upgraders, proven.length > 0) ?? ['unknown', 'The code can change, but who authorizes it was not found.']),
+            : (strongest(upgraders, proven.length > 0) ??
+              (behind.some(isTimelock) ? ['met', 'Proven by simulation: changes go through a timelock contract.'] : strongest(behind, true)) ??
+              (selfReported ? ['unknown', `The contract that has to sign reports ${selfReported.by} itself. Keyholder did not check that.`] : ['unknown', 'The code can change, but who authorizes it was not found.'])),
     ),
   );
 
@@ -74,21 +82,27 @@ export function standardsChecklist(args: {
         : accountControls.length
           ? ['met', `Role-holder accounts need ${accountControls.map((c) => (c.type === 'multisig' ? `${c.required} of ${c.total}` : '')).join(', ')} signers. Signer location cannot be read from the ledger.`]
           : controls.some((c) => c.type === 'contract')
-            ? ['unknown', 'Roles are held by contracts; their signer thresholds are not read yet.']
+            ? behind.some((c) => c.type === 'single_key')
+              ? ['not_met', 'Proven by simulation: a single key runs the contract that has to sign.']
+              : behind.some((c) => c.type === 'multisig')
+                ? ['met', 'Proven by simulation: an account that needs several signers runs the contract that has to sign.']
+                : ['unknown', selfReported ? `The contract that has to sign reports ${selfReported.by} itself. Keyholder did not check that.` : 'Roles are held by contracts, and which accounts run them was not proven.']
             : ['n/a', 'No role holder is a signing account.'],
     ),
   );
 
   // 4. Timelock on non-urgent privileged changes.
-  const hasTimelock = [...controls, ...proven].some((c) => c.type === 'contract' && c.contractKind === 'timelock');
+  const hasTimelock = [...controls, ...proven].some(isTimelock);
   const direct = controls.some((c) => c.type === 'single_key' || c.type === 'multisig');
   const delay = proposalDelay(proofs);
-  const immediate = provenPaths(proofs).some((p) => p.step === 'replace' && p.signers.every((s) => s.control.type === 'single_key' || s.control.type === 'multisig'));
+  const immediate = atOnceThrough(proofs, controllers) || provenPaths(proofs).some((p) => p.step === 'replace' && p.signers.every((s) => s.control.type === 'single_key' || s.control.type === 'multisig'));
   const ownQueue = hasTwoStepUpgrade(code) || functions.some((f) => /^(queue|schedule|propose|commit)_/.test(f.name));
   lines.push(
     line('timelock', 'Non-urgent privileged changes go through a timelock.', 'Timelocks on non-urgent privileged changes', 'Governance and upgrade controls',
       hasTimelock
         ? ['met', 'A role is held by a timelock contract.']
+        : behind.some(isTimelock)
+          ? ['met', 'Proven by simulation: a timelock contract runs the contract that has to sign.']
         : delay !== undefined
           ? ['met', `Proven by simulation: starting an upgrade does not change the code and stores a time about ${formatDelay(delay)} ahead. The contract may have ways to change or skip that wait, and other privileged changes are not checked.`]
         : immediate

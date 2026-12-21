@@ -17,6 +17,9 @@
  *
  * A contract that follows a CAP-85 owner stores no code, so there the owner's function that
  * rewrites the tag is simulated. It counts only if the run writes that very tag entry.
+ *
+ * When a contract has to sign, the same is done one step up: a function of that contract is
+ * simulated, and it counts only if the inspected contract's code is replaced or scheduled.
  */
 import { Account, Address, Contract, contract, hash, rpc as rpcApi, StrKey, TransactionBuilder, xdr, type Transaction } from '@stellar/stellar-sdk';
 import { addressToString } from './scval.ts';
@@ -56,11 +59,17 @@ export interface RawProof {
 /**
  * Reads the signers, the `executable_update` event and any scheduled time out of a simulation response.
  * With `tag`, `contractId` is a CAP-85 owner and writing its entry for that tag counts as replacing the code.
+ * With `target`, the call is on `contractId` but the code that has to change is the target's.
  */
-export function readOutcome(sim: rpcApi.Api.SimulateTransactionResponse, contractId: string, nowSeconds = Date.now() / 1000, tag?: string): SimOutcome {
+export function readOutcome(
+  sim: rpcApi.Api.SimulateTransactionResponse,
+  contractId: string,
+  nowSeconds = Date.now() / 1000,
+  { tag, target = contractId }: { tag?: string; target?: string } = {},
+): SimOutcome {
   if (rpcApi.Api.isSimulationError(sim)) return { ok: false, error: shortError(sim.error) };
   const signers = (sim.result?.auth ?? []).map((e) => credentialAddress(e.credentials));
-  const replacedCode = tag === undefined ? sim.events.some((e) => isExecutableUpdate(e, contractId)) : sim.transactionData.getReadWrite().some((k) => isTagEntry(k, contractId, tag));
+  const replacedCode = tag === undefined ? sim.events.some((e) => isExecutableUpdate(e, target)) : sim.transactionData.getReadWrite().some((k) => isTagEntry(k, contractId, tag));
   const out: SimOutcome = { ok: true, signers: [...new Set(signers)], replacedCode };
   const delay = scheduledDelay(sim.stateChanges ?? [], contractId, nowSeconds);
   if (delay !== undefined) out.delaySeconds = delay;
@@ -146,9 +155,13 @@ function shortError(error: string): string {
 }
 
 /** Fills a function's arguments from its spec, or says which argument Keyholder cannot fill. Text arguments are filled only with a CAP-85 tag. */
-export function buildArgs(fn: Fn, wasmHash: string, caller: string, tag?: string): { args: xdr.ScVal[] } | { unsupported: string } {
+export function buildArgs(fn: Fn, wasmHash: string, caller: string, { tag, target }: { tag?: string; target?: string } = {}): { args: xdr.ScVal[] } | { unsupported: string } {
   const args: xdr.ScVal[] = [];
   for (const i of fn.inputs) {
+    if (i.type === 'address' && target !== undefined && !isCallerInput(fn, i.name)) {
+      args.push(new Address(target).toScVal());
+      continue;
+    }
     if (i.type === 'bytes_n<32>') args.push(xdr.ScVal.scvBytes(Buffer.from(wasmHash, 'hex')));
     else if (i.type === 'address') args.push(new Address(caller).toScVal());
     else if (i.type === 'string' && tag !== undefined) args.push(xdr.ScVal.scvString(tag));
@@ -157,6 +170,13 @@ export function buildArgs(fn: Fn, wasmHash: string, caller: string, tag?: string
     else return { unsupported: `${i.name}: ${i.type}` };
   }
   return { args };
+}
+
+const CALLER_NAME = /caller|proposer|admin|operator|executor|sender|owner|signer|user|from|who/;
+
+/** Whether an address input is who calls, when the function also needs to be told which contract to act on. */
+function isCallerInput(fn: Fn, name: string): boolean {
+  return fn.inputs.filter((i) => i.type === 'address').length > 1 && CALLER_NAME.test(name);
 }
 
 export interface ProveArgs {
@@ -171,6 +191,18 @@ export interface ProveArgs {
   simulate: Simulate;
   /** Set for a CAP-85 owner: the tag whose code the inspected contract runs. */
   tag?: string;
+  /** Set when `contractId` is a contract that has to sign: the inspected contract whose code must change. */
+  target?: string;
+}
+
+/** Functions that could pass new code on to another contract. */
+const PASSES_CODE = /upgrade|wasm|code|propose|schedule|queue/;
+
+/** Who can make the contract `a.contractId` change the code of `a.target`. Only real proofs are returned. */
+export async function proveThrough(a: ProveArgs & { target: string }): Promise<RawProof[]> {
+  const fns = a.code.functions.filter((f) => PASSES_CODE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>')).slice(0, MAX_PATHS + 1);
+  const proofs = (await Promise.all(fns.map((f) => proveFunction(a, f, 'replace')))).flat();
+  return proofs.filter((p) => p.status !== 'not_proven');
 }
 
 /** Who can change the code behind a CAP-85 tag. `a.contractId`, `a.code` and `a.callers` describe the owner. */
@@ -212,9 +244,9 @@ async function provePath(a: ProveArgs, path: UpgradePath): Promise<RawProof[]> {
 }
 
 async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Promise<RawProof[]> {
-  const takesCaller = fn.inputs.some((i) => i.type === 'address');
+  const takesCaller = fn.inputs.some((i) => i.type === 'address' && (a.target === undefined || isCallerInput(fn, i.name)));
   const run = async (caller: string) => {
-    const built = buildArgs(fn, a.wasmHash, caller, a.tag);
+    const built = buildArgs(fn, a.wasmHash, caller, { ...(a.tag !== undefined ? { tag: a.tag } : {}), ...(a.target !== undefined ? { target: a.target } : {}) });
     if ('unsupported' in built) return built;
     const tx = new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), { fee: '100', networkPassphrase: a.passphrase })
       .addOperation(new Contract(a.contractId).call(fn.name, ...built.args))
@@ -234,7 +266,7 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
     const delay = !o.replacedCode && o.delaySeconds !== undefined ? { delaySeconds: o.delaySeconds } : {};
     const what = o.replacedCode
       ? a.tag === undefined
-        ? 'the node replaced the code in that same call'
+        ? `the node replaced the ${a.target === undefined ? '' : 'inspected contract’s '}code in that same call`
         : `the call rewrote tag "${a.tag}", which every contract on it runs from`
       : `the contract accepted the new code hash without replacing the code yet${'delaySeconds' in delay ? `, and stored a time about ${formatDelay(delay.delaySeconds!)} ahead` : ''}`;
     return { step: did, delay, what };
@@ -254,7 +286,7 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
         ...base,
         status: 'proven',
         signers,
-        detail: `Simulated ${fn.name}() on the ${a.tag === undefined ? 'live contract' : 'fleet owner'}: ${what}. It asked for ${signers.length === 1 ? 'one signature' : `${signers.length} signatures together`}, and the contract picks the signer itself, so no other address can stand in.`,
+        detail: `Simulated ${fn.name}() on the ${a.target !== undefined ? 'contract that has to sign' : a.tag === undefined ? 'live contract' : 'fleet owner'}: ${what}. It asked for ${signers.length === 1 ? 'one signature' : `${signers.length} signatures together`}, and the contract picks the signer itself, so no other address can stand in.`,
       },
     ];
   }
