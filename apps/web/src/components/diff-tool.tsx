@@ -177,7 +177,7 @@ function DiffView({ result }: { result: Result }) {
     <div className="flex animate-rise flex-col gap-4">
       {result.sample && (
         <Notice title="Sample: two local builds of the Keyholder vault fixture">
-          vault_v1.wasm → vault_v2.wasm, compiled from <span className="font-mono text-[13px]">contracts/vault</span> with soroban-sdk 30.0.0. Not deployed yet.
+          vault_v1.wasm → vault_v2.wasm, compiled from <span className="font-mono text-[13px]">contracts/vault</span> with soroban-sdk 30.0.0. v1 is the code of the single-key vault on the Fixtures page; pnpm demo:upgrade makes this very change on testnet.
         </Notice>
       )}
       <section className="card overflow-hidden">
