@@ -1,0 +1,19 @@
+# Allow list: upload only what the web app needs to build. Everything else stays local,
+# including .env, contract build output and working notes.
+/*
+!/apps
+!/packages
+!/scripts
+!/evidence
+!/package.json
+!/pnpm-lock.yaml
+!/pnpm-workspace.yaml
+!/tsconfig.base.json
+
+.env
+.env.*
+*.md
+*.log
+*.tsbuildinfo
+node_modules
+.next
