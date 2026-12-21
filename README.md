@@ -13,7 +13,7 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 | Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other five role holders are turned away |
 | Unnamed price oracle | an owner with 1 key and an `upgrade()` function | `upgrade()` does not replace the code: it schedules the change about 2 days ahead |
 
-*The live demo link is added once the web app is online. Nothing below is claimed until it runs.*
+**[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: a proven 3-day wait](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
 
 > Status: **in development** for Stellar Hacks: Full Orbit (14–29 Dec 2026). Items marked *not yet* are planned, not built.
 
