@@ -17,7 +17,11 @@ describe('parseWasm', () => {
 
   it('reads imports, exports and custom sections', () => {
     const mod = parseWasm(
-      buildWasm({ imports: IMPORTS, funcs: [{ export: 'upgrade', calls: [1, 0] }], custom: [['contractenvmetav0', envMeta(22)]] }),
+      buildWasm({
+        imports: IMPORTS,
+        funcs: [{ export: 'upgrade', calls: [1, 0] }],
+        custom: [['contractenvmetav0', envMeta(22)]],
+      }),
     );
     expect(mod.imports.map((i) => i.id)).toEqual(['l.6', 'a.0']);
     expect(mod.exports).toEqual([{ name: 'upgrade', kind: 'func', index: 2 }]);
@@ -60,7 +64,10 @@ describe('analyzeWasm', () => {
     const facts = analyzeWasm(
       buildWasm({
         imports: IMPORTS,
-        funcs: [{ export: 'upgrade', calls: [1, 0] }, { export: 'sneaky_upgrade', calls: [0] }],
+        funcs: [
+          { export: 'upgrade', calls: [1, 0] },
+          { export: 'sneaky_upgrade', calls: [0] },
+        ],
         custom: [['contractenvmetav0', envMeta(22)]],
       }),
     );
@@ -71,11 +78,15 @@ describe('analyzeWasm', () => {
       { fn: 'sneaky_upgrade', capability: 'replace_code', via: 'direct', authCheckReachable: false },
       { fn: 'upgrade', capability: 'replace_code', via: 'direct', authCheckReachable: true },
     ]);
-    expect(facts.functions.find((f) => f.name === 'upgrade')?.privileged?.reason).toMatch(/update_current_contract_wasm/);
+    expect(facts.functions.find((f) => f.name === 'upgrade')?.privileged?.reason).toMatch(
+      /update_current_contract_wasm/,
+    );
   });
 
   it('treats code without upgrade imports as immutable', () => {
-    const facts = analyzeWasm(buildWasm({ imports: [['a', '0']], funcs: [{ export: 'deposit', calls: [0] }] }));
+    const facts = analyzeWasm(
+      buildWasm({ imports: [['a', '0']], funcs: [{ export: 'deposit', calls: [0] }] }),
+    );
     expect(facts.capabilities.replace_code).toBe(false);
     expect(facts.upgradePaths).toEqual([]);
   });
@@ -85,14 +96,27 @@ describe('diffCode', () => {
   it('reports a new privileged function and an unguarded upgrade path as violations', () => {
     const base = analyzeWasm(buildWasm({ imports: IMPORTS, funcs: [{ export: 'upgrade', calls: [1, 0] }] }));
     const next = analyzeWasm(
-      buildWasm({ imports: IMPORTS, funcs: [{ export: 'upgrade', calls: [1, 0] }, { export: 'set_fee', calls: [1] }, { export: 'migrate', calls: [0] }] }),
+      buildWasm({
+        imports: IMPORTS,
+        funcs: [
+          { export: 'upgrade', calls: [1, 0] },
+          { export: 'set_fee', calls: [1] },
+          { export: 'migrate', calls: [0] },
+        ],
+      }),
     );
     const d = diffCode(base, next);
     expect(d.added.map((c) => `${c.kind}:${c.subject}`)).toEqual(
-      expect.arrayContaining(['function_added:set_fee', 'privileged_added:set_fee', 'upgrade_path_added:migrate']),
+      expect.arrayContaining([
+        'function_added:set_fee',
+        'privileged_added:set_fee',
+        'upgrade_path_added:migrate',
+      ]),
     );
     expect(d.policyViolations.some((v) => v.includes('set_fee'))).toBe(true);
-    expect(d.policyViolations.some((v) => v.includes('migrate') && v.includes('no reachable authorization'))).toBe(true);
+    expect(
+      d.policyViolations.some((v) => v.includes('migrate') && v.includes('no reachable authorization')),
+    ).toBe(true);
   });
 
   it('is clean when nothing power-relevant changes', () => {

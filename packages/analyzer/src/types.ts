@@ -97,12 +97,7 @@ export interface Thresholds {
 }
 
 export type ContractKind =
-  | 'stellar_asset'
-  | 'custom_account'
-  | 'timelock'
-  | 'multisig'
-  | 'fleet_owner'
-  | 'unknown';
+  'stellar_asset' | 'custom_account' | 'timelock' | 'multisig' | 'fleet_owner' | 'unknown';
 
 export type Control =
   | {
@@ -256,7 +251,12 @@ export interface ContractReport {
   };
   code?: CodeFacts;
   /** Built-in contracts have no spec; their documented interface is listed here instead. */
-  builtin?: { name: 'Stellar Asset Contract'; functions: Fn[]; docs: Evidence; /** `name()` of the SAC, e.g. `USDC:GA5Z…`, read by simulation. */ asset?: string };
+  builtin?: {
+    name: 'Stellar Asset Contract';
+    functions: Fn[];
+    docs: Evidence /** `name()` of the SAC, e.g. `USDC:GA5Z…`, read by simulation. */;
+    asset?: string;
+  };
   summary: Summary;
   powers: Power[];
   /** Empty when the code cannot change or the contract follows a CAP-85 owner. */

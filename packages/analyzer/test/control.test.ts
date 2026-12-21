@@ -17,7 +17,12 @@ describe('classifyAccount (Soroban uses the medium threshold)', () => {
   });
 
   it('locks an account whose signers cannot reach the medium threshold', () => {
-    const c = classifyAccount(acct(10, [['GA', 3], ['GB', 3]]));
+    const c = classifyAccount(
+      acct(10, [
+        ['GA', 3],
+        ['GB', 3],
+      ]),
+    );
     expect(c.type).toBe('locked');
   });
 
@@ -27,12 +32,25 @@ describe('classifyAccount (Soroban uses the medium threshold)', () => {
   });
 
   it('counts the fewest signers needed for m-of-n', () => {
-    const signers: [string, number][] = [['G1', 1], ['G2', 1], ['G3', 1], ['G4', 1], ['G5', 1], ['G6', 1], ['G7', 1]];
+    const signers: [string, number][] = [
+      ['G1', 1],
+      ['G2', 1],
+      ['G3', 1],
+      ['G4', 1],
+      ['G5', 1],
+      ['G6', 1],
+      ['G7', 1],
+    ];
     expect(classifyAccount(acct(4, signers))).toMatchObject({ type: 'multisig', required: 4, total: 7 });
   });
 
   it('notices when any one of several keys can act alone', () => {
-    const c = classifyAccount(acct(1, [['G1', 1], ['G2', 1]]));
+    const c = classifyAccount(
+      acct(1, [
+        ['G1', 1],
+        ['G2', 1],
+      ]),
+    );
     expect(c).toMatchObject({ type: 'single_key', total: 2 });
     expect(c.type === 'single_key' && c.note).toMatch(/Any one of 2/);
   });

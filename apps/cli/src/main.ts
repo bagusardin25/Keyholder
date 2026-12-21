@@ -11,14 +11,14 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   analyzeWasm,
-  describeControl,
-  describeSigners,
-  formatDelay,
-  diffCode,
-  inspectContract,
-  KeyholderError,
   type ContractReport,
   type DiffReport,
+  describeControl,
+  describeSigners,
+  diffCode,
+  formatDelay,
+  inspectContract,
+  KeyholderError,
   type Network,
 } from '@keyholder/analyzer';
 
@@ -60,7 +60,9 @@ async function main(argv: string[]): Promise<number> {
     if (!id || !file) return usage();
     const [report, bytes] = await Promise.all([inspectContract(id, { network }), readFile(file)]);
     if (!report.code) {
-      console.error('The live contract has no Wasm code to compare (Stellar Asset Contract or unresolved reference).');
+      console.error(
+        'The live contract has no Wasm code to compare (Stellar Asset Contract or unresolved reference).',
+      );
       return 2;
     }
     const { metaRaw: _ignored, ...candidate } = analyzeWasm(new Uint8Array(bytes));
@@ -118,17 +120,27 @@ function renderReport(r: ContractReport): string {
     const caps = Object.entries(r.code.capabilities)
       .filter(([, v]) => v)
       .map(([k]) => k);
-    out.push(`  code         ${r.code.sizeBytes} bytes · interface protocol ${r.code.interfaceProtocol ?? '?'} · sdk ${r.code.sdkVersion ?? '?'}`);
+    out.push(
+      `  code         ${r.code.sizeBytes} bytes · interface protocol ${r.code.interfaceProtocol ?? '?'} · sdk ${r.code.sdkVersion ?? '?'}`,
+    );
     out.push(`  host calls   ${caps.join(', ') || 'none of interest'}`);
     for (const p of r.code.upgradePaths) {
-      out.push(`  upgrade path ${p.fn}() → ${p.capability} (${p.via}${p.authCheckReachable ? ', auth check reachable' : ', NO auth check reachable'})`);
+      out.push(
+        `  upgrade path ${p.fn}() → ${p.capability} (${p.via}${p.authCheckReachable ? ', auth check reachable' : ', NO auth check reachable'})`,
+      );
     }
     for (const p of r.proofs) {
       const wait = p.delaySeconds !== undefined ? `, waits about ${formatDelay(p.delaySeconds)}` : '';
-      const by = p.status === 'proven' ? `${describeSigners(p.signers)} (${p.signers.map((s) => s.address).join(', ')})${wait}` : p.status === 'anyone' ? 'ANYONE' : 'not proven';
+      const by =
+        p.status === 'proven'
+          ? `${describeSigners(p.signers)} (${p.signers.map((s) => s.address).join(', ')})${wait}`
+          : p.status === 'anyone'
+            ? 'ANYONE'
+            : 'not proven';
       out.push(`  simulated    ${p.fn}() → ${by}`);
       out.push(`               ${p.detail}`);
-      if (p.rejectedCallers.length && p.status === 'proven') out.push(`               turned away: ${p.rejectedCallers.join(', ')}`);
+      if (p.rejectedCallers.length && p.status === 'proven')
+        out.push(`               turned away: ${p.rejectedCallers.join(', ')}`);
     }
     for (const c of r.controllers) {
       const wait = c.delaySeconds !== undefined ? `, waits about ${formatDelay(c.delaySeconds)}` : '';
@@ -139,13 +151,16 @@ function renderReport(r: ContractReport): string {
     if (priv.length) out.push(`  privileged   ${priv.map((f) => f.name).join(', ')}`);
   }
   for (const p of r.powers) {
-    out.push(`  ${p.role.padEnd(12)} ${p.address}  [${p.storage}: ${p.foundAt}]  → ${describeControl(p.control)}`);
+    out.push(
+      `  ${p.role.padEnd(12)} ${p.address}  [${p.storage}: ${p.foundAt}]  → ${describeControl(p.control)}`,
+    );
     if ('reason' in p.control) out.push(`               ${p.control.reason}`);
     if ('note' in p.control && p.control.note) out.push(`               ${p.control.note}`);
   }
   out.push('');
   out.push('READINESS');
-  for (const c of r.readiness) out.push(`  ${STATUS_MARK[c.status]} ${c.title}${c.cap ? ` (${c.cap})` : ''}: ${c.detail}`);
+  for (const c of r.readiness)
+    out.push(`  ${STATUS_MARK[c.status]} ${c.title}${c.cap ? ` (${c.cap})` : ''}: ${c.detail}`);
   out.push('');
   out.push('SDF STANDARDS (from the ledger; no overall score)');
   for (const s of r.standards) out.push(`  ${STATUS_MARK[s.status]} ${s.requirement} ${s.because}`);
@@ -161,7 +176,12 @@ function renderReport(r: ContractReport): string {
 }
 
 function renderDiff(r: ContractReport, d: DiffReport): string {
-  const out = [`Diff for ${r.contractId} (${r.network})`, `  live      ${d.baseWasmHash}`, `  candidate ${d.candidateWasmHash}`, ''];
+  const out = [
+    `Diff for ${r.contractId} (${r.network})`,
+    `  live      ${d.baseWasmHash}`,
+    `  candidate ${d.candidateWasmHash}`,
+    '',
+  ];
   for (const c of d.added) out.push(`  + ${c.kind.padEnd(22)} ${c.detail}`);
   for (const c of d.removed) out.push(`  - ${c.kind.padEnd(22)} ${c.detail}`);
   for (const c of d.changed) out.push(`  ~ ${c.kind.padEnd(22)} ${c.subject}: ${c.detail}`);

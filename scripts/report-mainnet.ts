@@ -8,7 +8,18 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ANALYZER_VERSION, approvalFunction, chainDelay, inspectContract, KeyholderError, mainHolder, proposalDelay, provenPaths, type ContractReport, type Control } from '@keyholder/analyzer';
+import {
+  ANALYZER_VERSION,
+  approvalFunction,
+  type ContractReport,
+  type Control,
+  chainDelay,
+  inspectContract,
+  KeyholderError,
+  mainHolder,
+  proposalDelay,
+  provenPaths,
+} from '@keyholder/analyzer';
 
 const root = join(import.meta.dirname, '..');
 /** Gentle on the free public endpoints. */
@@ -32,7 +43,13 @@ export interface ReportRow {
   changedBy: string;
   basis: ContractReport['summary']['basis'];
   /** What signs: an account (with the signatures it needs), a contract, or nothing that was found. */
-  signer: { address: string; type: Control['type']; required?: number; total?: number; contractKind?: string }[];
+  signer: {
+    address: string;
+    type: Control['type'];
+    required?: number;
+    total?: number;
+    contractKind?: string;
+  }[];
   upgradeFn?: string;
   delaySeconds?: number;
   /** The contract collects approvals, so whoever starts an upgrade may not be able to finish it. */
@@ -47,9 +64,15 @@ export interface ReportRow {
   asOfLedger: number;
 }
 
-const list = JSON.parse(await readFile(join(root, 'data', 'mainnet-contracts.json'), 'utf8')) as { source: string; commit: string; contracts: Listed[] };
+const list = JSON.parse(await readFile(join(root, 'data', 'mainnet-contracts.json'), 'utf8')) as {
+  source: string;
+  commit: string;
+  contracts: Listed[];
+};
 const named = list.contracts.filter((c): c is Listed & { domain: string } => c.domain !== null);
-const only = process.argv.includes('--domain') ? process.argv[process.argv.indexOf('--domain') + 1] : undefined;
+const only = process.argv.includes('--domain')
+  ? process.argv[process.argv.indexOf('--domain') + 1]
+  : undefined;
 const targets = only === undefined ? named : named.filter((c) => c.domain === only);
 if (!targets.length) throw new Error(`No contract on the list belongs to ${only}`);
 const controls = new Map<string, Promise<Control>>();
@@ -57,9 +80,16 @@ const controls = new Map<string, Promise<Control>>();
 const rows: ReportRow[] = [];
 const unread: { contractId: string; name: string; domain: string; reason: string }[] = [];
 if (only !== undefined) {
-  const last = JSON.parse(await readFile(join(root, 'evidence', 'mainnet-report.json'), 'utf8')) as { analyzerVersion: string; rows: ReportRow[]; unread: typeof unread };
+  const last = JSON.parse(await readFile(join(root, 'evidence', 'mainnet-report.json'), 'utf8')) as {
+    analyzerVersion: string;
+    rows: ReportRow[];
+    unread: typeof unread;
+  };
   // Rows of two analyzer versions cannot be compared, so they are never mixed.
-  if (last.analyzerVersion !== ANALYZER_VERSION) throw new Error(`The report was written by analyzer ${last.analyzerVersion}, this is ${ANALYZER_VERSION}. Run it without --domain.`);
+  if (last.analyzerVersion !== ANALYZER_VERSION)
+    throw new Error(
+      `The report was written by analyzer ${last.analyzerVersion}, this is ${ANALYZER_VERSION}. Run it without --domain.`,
+    );
   rows.push(...last.rows.filter((r) => r.domain !== only));
   unread.push(...last.unread.filter((r) => r.domain !== only));
 }
@@ -73,7 +103,9 @@ async function read(c: Listed & { domain: string }): Promise<void> {
     try {
       const r = await inspectContract(c.contractId, { network: 'mainnet', controls });
       // A lookup that failed is not an answer. Read it again instead of reporting "unknown".
-      const flaky = r.notes.some((n) => n.startsWith('The upgrade could not be simulated')) || r.powers.some((p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason));
+      const flaky =
+        r.notes.some((n) => n.startsWith('The upgrade could not be simulated')) ||
+        r.powers.some((p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason));
       if (flaky && attempt < ATTEMPTS) {
         for (const p of r.powers) if (p.control.type === 'unknown') controls.delete(p.address);
         throw new Error(r.notes[0] ?? 'a signer account could not be read');
@@ -92,7 +124,11 @@ async function read(c: Listed & { domain: string }): Promise<void> {
 function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
   const proofs = provenPaths(r.proofs);
   const holder = mainHolder(r);
-  const signers = proofs.length ? proofs.flatMap((p) => p.signers) : r.summary.codeCanChange === 'no' || !holder ? [] : [{ address: holder.address, control: holder.control }];
+  const signers = proofs.length
+    ? proofs.flatMap((p) => p.signers)
+    : r.summary.codeCanChange === 'no' || !holder
+      ? []
+      : [{ address: holder.address, control: holder.control }];
   const seen = new Set<string>();
   const row: ReportRow = {
     contractId: c.contractId,
@@ -120,7 +156,8 @@ function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
   if (delay !== undefined) row.delaySeconds = delay;
   const approve = approvalFunction(r.code);
   if (approve && proofs.some((p) => p.step === 'propose')) row.approvalFn = approve;
-  if (r.controllers.length) row.controllers = r.controllers.map(({ contractId, basis, by }) => ({ contractId, basis, by }));
+  if (r.controllers.length)
+    row.controllers = r.controllers.map(({ contractId, basis, by }) => ({ contractId, basis, by }));
   const behind = chainDelay(r.controllers);
   if (behind !== undefined) row.behindDelaySeconds = behind;
   const prepared = r.proofs.find((p) => p.status === 'proven' && p.pending);
@@ -133,7 +170,10 @@ await Promise.all(
   Array.from({ length: PARALLEL }, async () => {
     while (next < targets.length) {
       await read(targets[next++]!);
-      if (++done % 25 === 0) console.log(`${done}/${targets.length}  ${Math.round((Date.now() - started) / 1000)} s  unread ${unread.length}`);
+      if (++done % 25 === 0)
+        console.log(
+          `${done}/${targets.length}  ${Math.round((Date.now() - started) / 1000)} s  unread ${unread.length}`,
+        );
     }
   }),
 );
@@ -145,5 +185,7 @@ await writeFile(
   join(root, 'evidence', 'mainnet-report.json'),
   `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: named.length }, unread, rows }, null, 1)}\n`,
 );
-console.log(`Wrote evidence/mainnet-report.json: ${rows.length} read, ${unread.length} unread, ${Math.round((Date.now() - started) / 1000)} s`);
+console.log(
+  `Wrote evidence/mainnet-report.json: ${rows.length} read, ${unread.length} unread, ${Math.round((Date.now() - started) / 1000)} s`,
+);
 process.exit(0);

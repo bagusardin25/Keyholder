@@ -11,7 +11,13 @@ export interface MainnetRow {
   codeCanChange: ContractReport['summary']['codeCanChange'];
   changedBy: string;
   basis: ContractReport['summary']['basis'];
-  signer: { address: string; type: Control['type']; required?: number; total?: number; contractKind?: string }[];
+  signer: {
+    address: string;
+    type: Control['type'];
+    required?: number;
+    total?: number;
+    contractKind?: string;
+  }[];
   upgradeFn?: string;
   delaySeconds?: number;
   behindDelaySeconds?: number;
@@ -24,7 +30,15 @@ export interface MainnetRow {
 /** Contracts of one domain that get the same answer. */
 export interface Setup {
   answer: string;
-  kind: 'one_signature' | 'one_signature_wait' | 'several' | 'contract' | 'fixed' | 'network' | 'unproven' | 'other';
+  kind:
+    | 'one_signature'
+    | 'one_signature_wait'
+    | 'several'
+    | 'contract'
+    | 'fixed'
+    | 'network'
+    | 'unproven'
+    | 'other';
   proven: boolean;
   contracts: { contractId: string; name: string }[];
 }
@@ -72,11 +86,15 @@ function kindOf(r: MainnetRow): Setup['kind'] {
   // Others may have to approve this upgrade, or it only finishes one that is already prepared.
   // Neither shows that one signature is enough in general, so neither is counted as that.
   if (r.approvalFn || (r.preparedFn && r.delaySeconds === undefined)) return 'other';
-  if (r.signer.some((s) => s.type === 'single_key')) return r.delaySeconds === undefined ? 'one_signature' : 'one_signature_wait';
+  if (r.signer.some((s) => s.type === 'single_key'))
+    return r.delaySeconds === undefined ? 'one_signature' : 'one_signature_wait';
   return 'other';
 }
 
-const waits = (r: MainnetRow) => r.delaySeconds !== undefined || r.behindDelaySeconds !== undefined || r.signer.some((s) => s.contractKind === 'timelock');
+const waits = (r: MainnetRow) =>
+  r.delaySeconds !== undefined ||
+  r.behindDelaySeconds !== undefined ||
+  r.signer.some((s) => s.contractKind === 'timelock');
 
 const ANSWER: Record<Setup['kind'], string> = {
   one_signature: 'One signature, at once',
@@ -109,15 +127,25 @@ function build(): EcosystemReport {
       s.contracts.push({ contractId: r.contractId, name: r.name });
       setups.set(answer, s);
     }
-    return { domain, contracts: xs.length, setups: [...setups.values()].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.contracts.length - a.contracts.length) };
+    return {
+      domain,
+      contracts: xs.length,
+      setups: [...setups.values()].sort(
+        (a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.contracts.length - a.contracts.length,
+      ),
+    };
   });
   const first = (p: Protocol) => RANK.indexOf(p.setups[0]!.kind);
-  protocols.sort((a, b) => first(a) - first(b) || b.contracts - a.contracts || a.domain.localeCompare(b.domain));
+  protocols.sort(
+    (a, b) => first(a) - first(b) || b.contracts - a.contracts || a.domain.localeCompare(b.domain),
+  );
 
   const replaceable = rows.filter((r) => r.codeCanChange !== 'no');
   const withReplaceable = [...byDomain.values()].filter((xs) => xs.some((r) => r.codeCanChange !== 'no'));
   const kinds = rows.map(kindOf);
-  const versions = [...new Set(rows.flatMap((r) => (r.interfaceProtocol !== undefined ? [r.interfaceProtocol] : [])))].sort((a, b) => a - b);
+  const versions = [
+    ...new Set(rows.flatMap((r) => (r.interfaceProtocol !== undefined ? [r.interfaceProtocol] : []))),
+  ].sort((a, b) => a - b);
   const ledgers = rows.map((r) => r.asOfLedger);
   return {
     title: 'State of Soroban upgrade powers, December 2026',
@@ -129,11 +157,17 @@ function build(): EcosystemReport {
     replaceable: replaceable.length,
     proven: replaceable.filter((r) => r.basis === 'simulation').length,
     protocolsReplaceable: withReplaceable.length,
-    protocolsOneSignature: withReplaceable.filter((xs) => xs.some((r) => kindOf(r) === 'one_signature')).length,
-    protocolsAllWait: withReplaceable.filter((xs) => xs.filter((r) => r.codeCanChange !== 'no').every(waits)).length,
+    protocolsOneSignature: withReplaceable.filter((xs) => xs.some((r) => kindOf(r) === 'one_signature'))
+      .length,
+    protocolsAllWait: withReplaceable.filter((xs) => xs.filter((r) => r.codeCanChange !== 'no').every(waits))
+      .length,
     protocols,
     byAnswer: RANK.map((k) => ({ key: k, label: ANSWER[k], count: kinds.filter((x) => x === k).length })),
-    interfaceProtocol: versions.map((v) => ({ key: String(v), label: `Protocol ${v}`, count: rows.filter((r) => r.interfaceProtocol === v).length })),
+    interfaceProtocol: versions.map((v) => ({
+      key: String(v),
+      label: `Protocol ${v}`,
+      count: rows.filter((r) => r.interfaceProtocol === v).length,
+    })),
   };
 }
 

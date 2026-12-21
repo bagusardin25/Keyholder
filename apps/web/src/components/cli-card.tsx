@@ -10,7 +10,10 @@ const LINES: { t: Tone; text: string; head?: string }[] = [
   { t: 'dim', text: 'CALFCZ…774APUM  (mainnet, as of ledger 66118630, protocol 30)' },
   { t: 'blank', text: '' },
   { t: 'head', head: 'POWERS', text: '  1 key can replace this contract’s code at once, via upgrade().' },
-  { t: 'ok', text: '  how we know  proven: the upgrade was simulated on the live contract (nothing signed or sent)' },
+  {
+    t: 'ok',
+    text: '  how we know  proven: the upgrade was simulated on the live contract (nothing signed or sent)',
+  },
   { t: 'out', text: '  simulated    upgrade() → 1 key (GCE5…ZWFH)' },
   { t: 'out', text: '               turned away: GABF…YFH2' },
   { t: 'blank', text: '' },
@@ -44,7 +47,9 @@ export function CliCard() {
           </span>
         ))}
       </pre>
-      <figcaption className="sr-only">Keyholder command-line output for the Upshift vault, shortened.</figcaption>
+      <figcaption className="sr-only">
+        Keyholder command-line output for the Upshift vault, shortened.
+      </figcaption>
     </figure>
   );
 }

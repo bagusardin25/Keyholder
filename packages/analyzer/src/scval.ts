@@ -1,5 +1,5 @@
 /** Helpers to render storage keys and find addresses inside Soroban values. */
-import { Address, xdr } from '@stellar/stellar-sdk';
+import { Address, type xdr } from '@stellar/stellar-sdk';
 
 export function addressToString(a: xdr.ScAddress): string | undefined {
   try {
@@ -43,7 +43,9 @@ export function renderScVal(v: xdr.ScVal, depth = 0): string {
       const items = v.vec ?? [];
       const [head, ...rest] = items;
       if (head?.type === 'scvSymbol') {
-        return rest.length ? `${head.sym.toString()}(${rest.map((x) => renderScVal(x, depth + 1)).join(', ')})` : head.sym.toString();
+        return rest.length
+          ? `${head.sym.toString()}(${rest.map((x) => renderScVal(x, depth + 1)).join(', ')})`
+          : head.sym.toString();
       }
       return `[${items.map((x) => renderScVal(x, depth + 1)).join(', ')}]`;
     }
@@ -55,7 +57,11 @@ export function renderScVal(v: xdr.ScVal, depth = 0): string {
 }
 
 /** Every address that appears anywhere inside a value, with the path that leads to it. */
-export function findAddresses(v: xdr.ScVal, path: string[] = [], out: { address: string; path: string[] }[] = []) {
+export function findAddresses(
+  v: xdr.ScVal,
+  path: string[] = [],
+  out: { address: string; path: string[] }[] = [],
+) {
   switch (v.type) {
     case 'scvAddress': {
       const a = addressToString(v.address);

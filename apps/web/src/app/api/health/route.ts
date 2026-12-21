@@ -17,9 +17,20 @@ export async function GET() {
           signal: AbortSignal.timeout(5000),
         });
         const json = (await res.json()) as { result?: { sequence: number; protocolVersion: number } };
-        return { url, ok: Boolean(json.result), latencyMs: Date.now() - started, ledger: json.result?.sequence, protocol: json.result?.protocolVersion };
+        return {
+          url,
+          ok: Boolean(json.result),
+          latencyMs: Date.now() - started,
+          ledger: json.result?.sequence,
+          protocol: json.result?.protocolVersion,
+        };
       } catch (e) {
-        return { url, ok: false, latencyMs: Date.now() - started, error: e instanceof Error ? e.message : String(e) };
+        return {
+          url,
+          ok: false,
+          latencyMs: Date.now() - started,
+          error: e instanceof Error ? e.message : String(e),
+        };
       }
     }),
   );

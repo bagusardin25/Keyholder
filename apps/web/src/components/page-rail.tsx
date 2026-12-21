@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
 import { sceneBus } from './scene/scene-bus';
 
 export interface RailSection {
@@ -45,7 +45,12 @@ export function PageRail({ sections }: { sections: RailSection[] }) {
     const draw = (p: number) => {
       if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
     };
-    const progress = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => draw(self.progress), onRefresh: (self) => draw(self.progress) });
+    const progress = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => draw(self.progress),
+      onRefresh: (self) => draw(self.progress),
+    });
     draw(progress.progress);
     return () => {
       progress.kill();
@@ -60,7 +65,10 @@ export function PageRail({ sections }: { sections: RailSection[] }) {
     if (sceneBus.scrollTo) sceneBus.scrollTo(el, HEADER_OFFSET);
     else {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + HEADER_OFFSET, behavior: reduce ? 'auto' : 'smooth' });
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + window.scrollY + HEADER_OFFSET,
+        behavior: reduce ? 'auto' : 'smooth',
+      });
     }
     history.replaceState(null, '', `#${id}`);
   };
@@ -91,7 +99,9 @@ export function PageRail({ sections }: { sections: RailSection[] }) {
                   </span>
                   <span
                     className={`block h-px transition-all duration-300 ${
-                      on ? 'w-5 bg-accent shadow-[0_0_8px_var(--color-accent)]' : 'w-2.5 bg-line-strong group-hover:w-4 group-hover:bg-ink-2'
+                      on
+                        ? 'w-5 bg-accent shadow-[0_0_8px_var(--color-accent)]'
+                        : 'w-2.5 bg-line-strong group-hover:w-4 group-hover:bg-ink-2'
                     }`}
                   />
                 </a>
@@ -105,8 +115,8 @@ export function PageRail({ sections }: { sections: RailSection[] }) {
         aria-hidden="true"
         className="pointer-events-none fixed left-3 top-1/2 z-30 hidden -translate-y-1/2 rotate-180 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3 [writing-mode:vertical-rl] xl:block"
       >
-        <span className="text-accent">{pad(active + 1)}</span>
-        {' '}/ {pad(sections.length)} · {sections[active]?.label}
+        <span className="text-accent">{pad(active + 1)}</span> / {pad(sections.length)} ·{' '}
+        {sections[active]?.label}
       </p>
     </>
   );

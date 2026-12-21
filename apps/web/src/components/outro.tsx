@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { sceneBus } from './scene/scene-bus';
 import { SceneStage } from './scene/scene-stage';
 
@@ -11,7 +11,14 @@ export function OutroStage({ className = '', fallback }: { className?: string; f
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver((entries) => sceneBus.setStageOn('outro', entries.some((e) => e.isIntersecting)), { threshold: 0.25 });
+    const io = new IntersectionObserver(
+      (entries) =>
+        sceneBus.setStageOn(
+          'outro',
+          entries.some((e) => e.isIntersecting),
+        ),
+      { threshold: 0.25 },
+    );
     io.observe(el);
     return () => {
       io.disconnect();
@@ -34,7 +41,15 @@ export function OutroStage({ className = '', fallback }: { className?: string; f
 }
 
 /** Goes back to the Inspect form at the top of the page and puts the cursor in the contract ID field. */
-export function InspectJump({ targetId, className = '', children }: { targetId: string; className?: string; children: ReactNode }) {
+export function InspectJump({
+  targetId,
+  className = '',
+  children,
+}: {
+  targetId: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const go = () => {
     const section = document.getElementById(targetId);
     if (!section) return;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { currentTheme, onThemeChange } from '@/lib/theme';
-import { sceneBus, type SceneData } from './scene-bus';
+import { type SceneData, sceneBus } from './scene-bus';
 
 /**
  * One fixed, full-viewport WebGL layer behind the page content (z-0), with a static grain layer

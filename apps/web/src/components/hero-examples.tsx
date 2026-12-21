@@ -58,7 +58,9 @@ export function ExampleChips({ items, baseIndex }: { items: ExampleChip[]; baseI
             >
               <Identicon value={item.example.contractId} size={16} />
               {item.example.label}
-              <span className={`font-mono text-[11px] ${item.warn ? 'text-warn' : 'text-ink-3'}`}>{item.tag}</span>
+              <span className={`font-mono text-[11px] ${item.warn ? 'text-warn' : 'text-ink-3'}`}>
+                {item.tag}
+              </span>
             </Link>
           </li>
         );

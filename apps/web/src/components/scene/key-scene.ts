@@ -24,7 +24,6 @@ import gsap from 'gsap';
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
-  NormalBlending,
   BackSide,
   BufferAttribute,
   BufferGeometry,
@@ -44,6 +43,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -59,7 +59,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { PAPER, type Theme } from '@/lib/theme';
-import { sceneBus, type OrbitSet, type SceneData, type StageId } from './scene-bus';
+import { type OrbitSet, type SceneData, type StageId, sceneBus } from './scene-bus';
 
 const FOV = 34;
 const BASE_CAM_Z = 10.2;
@@ -112,10 +112,18 @@ const PALETTES = {
   },
 } as const;
 const paletteOf = (theme: Theme) =>
-  Object.fromEntries(Object.entries(PALETTES[theme]).map(([k, v]) => [k, new Color(v)])) as Record<keyof (typeof PALETTES)['dark'], Color>;
+  Object.fromEntries(Object.entries(PALETTES[theme]).map(([k, v]) => [k, new Color(v)])) as Record<
+    keyof (typeof PALETTES)['dark'],
+    Color
+  >;
 
 const STATUS_GLYPH = { met: '✓', not_met: '✗', unknown: '?', 'n/a': '–' } as const;
-const STATUS_TEXT = { met: 'text-met', not_met: 'text-fail', unknown: 'text-unknown', 'n/a': 'text-ink-3' } as const;
+const STATUS_TEXT = {
+  met: 'text-met',
+  not_met: 'text-fail',
+  unknown: 'text-unknown',
+  'n/a': 'text-ink-3',
+} as const;
 
 /* Per-chapter parameters: [0: hero, 1: bytecode, 2: keys, 3: standards, 4: outro]. */
 type Row = readonly [number, number, number, number, number];
@@ -139,8 +147,8 @@ const CAM_Z_ROW: Row = [10.2, 9.3, 9.6, 10.7, 11.1];
 
 const blend = (row: Row, w: number[]) =>
   row[0] * w[0]! + row[1] * w[1]! + row[2] * w[2]! + row[3] * w[3]! + row[4] * w[4]!;
-const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = (x: number) => 1 - (1 - x) ** 3;
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
 /* ---------- Shaders ---------- */
 
@@ -380,13 +388,23 @@ export interface KeySceneOptions {
 export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, theme }: KeySceneOptions) {
   const light = theme === 'light';
   const COLOR = paletteOf(theme);
-  const STATUS_COLOR = { met: COLOR.met, not_met: COLOR.fail, unknown: COLOR.unknown, 'n/a': COLOR.dim } as const;
+  const STATUS_COLOR = {
+    met: COLOR.met,
+    not_met: COLOR.fail,
+    unknown: COLOR.unknown,
+    'n/a': COLOR.dim,
+  } as const;
   const blending = light ? NormalBlending : AdditiveBlending;
   const uLight = { value: light ? 1 : 0 };
   /** Thin lines need more ink on paper than light on black. */
   const lineGain = light ? 1.5 : 1;
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -504,7 +522,10 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
 
   /* Machined collar joining the bow to the octagonal shaft. */
   const collarX = (12.45 - CX) * S;
-  const collar = new Mesh(track(new CylinderGeometry(STROKE * 1.38, STROKE * 1.24, 0.75 * S, 12)), keyTrimMat);
+  const collar = new Mesh(
+    track(new CylinderGeometry(STROKE * 1.38, STROKE * 1.24, 0.75 * S, 12)),
+    keyTrimMat,
+  );
   collar.rotation.z = Math.PI / 2;
   collar.position.x = collarX;
   const collarRing = new Mesh(track(new TorusGeometry(STROKE * 1.32, 0.12 * S, 10, 32)), keyMat);
@@ -555,7 +576,21 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   groove.rotation.z = Math.PI / 2;
   groove.position.x = (18.95 - CX) * S;
 
-  keyBody.add(bow, bowInner, bowBevelF, bowBevelB, pinRim, pin, collar, collarRing, shaft, tipCap, tooth1, tooth2, groove);
+  keyBody.add(
+    bow,
+    bowInner,
+    bowBevelF,
+    bowBevelB,
+    pinRim,
+    pin,
+    collar,
+    collarRing,
+    shaft,
+    tipCap,
+    tooth1,
+    tooth2,
+    groove,
+  );
   const key = new Group();
   key.add(keyBody);
   key.rotation.z = 0.22;
@@ -580,7 +615,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   );
   const shellFresnel = new Mesh(shellGeo, shellFresnelMat);
   const shellWireMat = track(
-    new LineBasicMaterial({ color: COLOR.accent.clone(), transparent: true, blending, depthWrite: false, toneMapped: false }),
+    new LineBasicMaterial({
+      color: COLOR.accent.clone(),
+      transparent: true,
+      blending,
+      depthWrite: false,
+      toneMapped: false,
+    }),
   );
   const shellWire = new LineSegments(track(new EdgesGeometry(shellGeo, 1)), shellWireMat);
   shellGroup.add(shellFresnel, shellWire);
@@ -610,7 +651,9 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
     return geo;
   };
 
-  const astrolabeMat = track(new LineBasicMaterial({ color: COLOR.dim, transparent: true, depthWrite: false, toneMapped: false }));
+  const astrolabeMat = track(
+    new LineBasicMaterial({ color: COLOR.dim, transparent: true, depthWrite: false, toneMapped: false }),
+  );
   const astrolabeOuter = new LineLoop(makeLoopGeo(128), astrolabeMat);
   astrolabeOuter.scale.setScalar(2.58);
   astrolabeOuter.rotation.set(0.95, 0.25, 0);
@@ -641,7 +684,9 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   tilt.add(astrolabeGroup);
 
   /* ---------- orbit guide + segmented SDF compliance halo ---------- */
-  const orbitMat = track(new LineBasicMaterial({ color: COLOR.dim, transparent: true, depthWrite: false, toneMapped: false }));
+  const orbitMat = track(
+    new LineBasicMaterial({ color: COLOR.dim, transparent: true, depthWrite: false, toneMapped: false }),
+  );
   const orbit = new LineLoop(makeLoopGeo(128), orbitMat);
   tilt.add(orbit);
 
@@ -685,7 +730,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   const STD0 = HOLDER + 1;
   const N = STD0 + stds.length;
 
-  const nodes: NodeState[] = Array.from({ length: N }, () => ({ pos: new Vector3(), vis: 0, size: 0, hollow: 0, color: COLOR.ink }));
+  const nodes: NodeState[] = Array.from({ length: N }, () => ({
+    pos: new Vector3(),
+    vis: 0,
+    size: 0,
+    hollow: 0,
+    color: COLOR.ink,
+  }));
   for (let i = 0; i < NS; i++) {
     nodes[SIG0 + i] = { pos: new Vector3(), vis: 0, size: 0.52, hollow: 1, color: COLOR.ink3.clone() };
   }
@@ -709,7 +760,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   });
   nodes[HOLDER] = { pos: new Vector3(-0.85, 1.15, 0.72), vis: 0, size: 0.82, hollow: 0, color: COLOR.accent };
   stds.forEach((s, i) => {
-    nodes[STD0 + i] = { pos: new Vector3(), vis: 0, size: 0.6, hollow: s.status === 'n/a' ? 1 : 0, color: STATUS_COLOR[s.status] };
+    nodes[STD0 + i] = {
+      pos: new Vector3(),
+      vis: 0,
+      size: 0.6,
+      hollow: s.status === 'n/a' ? 1 : 0,
+      color: STATUS_COLOR[s.status],
+    };
   });
 
   /* Fibonacci shell for the functions; place the upgrade function front-left/center so its callout stays well inside the viewfinder. */
@@ -794,7 +851,17 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
 
   /* ---------- curved 3D custody arcs + signature light pulses ---------- */
   const edges: Edge[] = [];
-  for (let i = 0; i < NS; i++) edges.push({ a: -1, b: SIG0 + i, chapter: 0, color: COLOR.accent, alpha: 0.56, pulse: true, arch: 0.26, signer: i });
+  for (let i = 0; i < NS; i++)
+    edges.push({
+      a: -1,
+      b: SIG0 + i,
+      chapter: 0,
+      color: COLOR.accent,
+      alpha: 0.56,
+      pulse: true,
+      arch: 0.26,
+      signer: i,
+    });
   fns.forEach((f, i) => {
     edges.push({
       a: -1,
@@ -807,11 +874,39 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
     });
   });
   edges.push({ a: -1, b: HOLDER, chapter: 2, color: COLOR.accent, alpha: 0.82, pulse: true, arch: 0.34 });
-  for (let i = 0; i < NS; i++) edges.push({ a: HOLDER, b: SIG0 + i, chapter: 2, color: COLOR.accent, alpha: 0.54, pulse: true, arch: 0.24, signer: i });
+  for (let i = 0; i < NS; i++)
+    edges.push({
+      a: HOLDER,
+      b: SIG0 + i,
+      chapter: 2,
+      color: COLOR.accent,
+      alpha: 0.54,
+      pulse: true,
+      arch: 0.24,
+      signer: i,
+    });
   stds.forEach((s, i) => {
-    edges.push({ a: -1, b: STD0 + i, chapter: 3, color: STATUS_COLOR[s.status], alpha: s.status === 'n/a' ? 0.14 : 0.4, pulse: false, arch: 0.18 });
+    edges.push({
+      a: -1,
+      b: STD0 + i,
+      chapter: 3,
+      color: STATUS_COLOR[s.status],
+      alpha: s.status === 'n/a' ? 0.14 : 0.4,
+      pulse: false,
+      arch: 0.18,
+    });
   });
-  for (let i = 0; i < NS; i++) edges.push({ a: -1, b: SIG0 + i, chapter: 4, color: COLOR.accent, alpha: 0.42, pulse: true, arch: 0.3, signer: i });
+  for (let i = 0; i < NS; i++)
+    edges.push({
+      a: -1,
+      b: SIG0 + i,
+      chapter: 4,
+      color: COLOR.accent,
+      alpha: 0.42,
+      pulse: true,
+      arch: 0.3,
+      signer: i,
+    });
 
   const totalSegments = edges.length * EDGE_SEGMENTS;
   const edgeGeo = track(new BufferGeometry());
@@ -820,7 +915,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   edgeGeo.setAttribute('position', new BufferAttribute(edgePos, 3));
   edgeGeo.setAttribute('color', new BufferAttribute(edgeCol, 4));
   const edgeMat = track(
-    new LineBasicMaterial({ vertexColors: true, transparent: true, blending, depthWrite: false, toneMapped: false }),
+    new LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      blending,
+      depthWrite: false,
+      toneMapped: false,
+    }),
   );
   const edgeLines = new LineSegments(edgeGeo, edgeMat);
   edgeLines.frustumCulled = false;
@@ -831,7 +932,8 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
   const pulses = makePoints(pulseEdges.length * PULSES_PER_EDGE);
   {
     const col = pulses.geometry.getAttribute('aColor') as BufferAttribute;
-    for (let i = 0; i < pulseEdges.length * PULSES_PER_EDGE; i++) col.setXYZ(i, COLOR.accentHot.r, COLOR.accentHot.g, COLOR.accentHot.b);
+    for (let i = 0; i < pulseEdges.length * PULSES_PER_EDGE; i++)
+      col.setXYZ(i, COLOR.accentHot.r, COLOR.accentHot.g, COLOR.accentHot.b);
   }
   tilt.add(pulses);
 
@@ -875,7 +977,12 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
     );
   }
   stds.forEach((s, i) => {
-    makeLabel(STD0 + i, `<span class="${STATUS_TEXT[s.status]}">${STATUS_GLYPH[s.status]}</span> ${esc(s.label)}`, 'centre', 1.24);
+    makeLabel(
+      STD0 + i,
+      `<span class="${STATUS_TEXT[s.status]}">${STATUS_GLYPH[s.status]}</span> ${esc(s.label)}`,
+      'centre',
+      1.24,
+    );
   });
 
   /* ---------- sizing ---------- */
@@ -938,7 +1045,11 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
     const a = inv * inv;
     const b = 2 * inv * u;
     const c = u * u;
-    return out.set(a * p0.x + b * pc.x + c * p1.x, a * p0.y + b * pc.y + c * p1.y, a * p0.z + b * pc.z + c * p1.z);
+    return out.set(
+      a * p0.x + b * pc.x + c * p1.x,
+      a * p0.y + b * pc.y + c * p1.y,
+      a * p0.z + b * pc.z + c * p1.z,
+    );
   };
 
   const stageTarget = (el: HTMLElement, camZ: number) => {
@@ -1023,7 +1134,8 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
 
     /* which orbit to draw: example hovered in hero, else this contract's own */
     const set = sceneBus.active === 'hero' && sceneBus.previewSet ? sceneBus.previewSet : baseSet;
-    const setTotal = set.holder === 'none' ? 0 : Math.min(Math.max(set.total, set.holder === 'contract' ? 1 : 0), NS);
+    const setTotal =
+      set.holder === 'none' ? 0 : Math.min(Math.max(set.total, set.holder === 'contract' ? 1 : 0), NS);
     const setLit = set.holder === 'keys' ? Math.min(set.required, setTotal) : 0;
     const kq = reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5);
     totalF += (setTotal - totalF) * kq;
@@ -1067,7 +1179,8 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
     keyMat.color.copy(keyColorScratch);
     keyMat.roughness = MathUtils.lerp(0.21, 0.34, sealVisual);
     keyMat.emissiveIntensity = MathUtils.lerp(0.15, 0.03, sealVisual);
-    keyCoreMat.emissiveIntensity = MathUtils.lerp(0.62, 0.08, sealVisual) * (reducedMotion ? 1 : 0.88 + 0.12 * Math.sin(t * 2.1));
+    keyCoreMat.emissiveIntensity =
+      MathUtils.lerp(0.62, 0.08, sealVisual) * (reducedMotion ? 1 : 0.88 + 0.12 * Math.sin(t * 2.1));
     bounceLight.intensity = MathUtils.lerp(1.5, 0.45, sealVisual);
 
     /* key float, cage morph, volumetric aura, astrolabe */
@@ -1086,7 +1199,8 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, 
 
     auraMat.uniforms.uTime!.value = t;
     auraMat.uniforms.uSeal!.value = sealVisual;
-    auraMat.uniforms.uIntensity!.value = blend(AURA_INTENSITY, w) * (reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(t * 1.15));
+    auraMat.uniforms.uIntensity!.value =
+      blend(AURA_INTENSITY, w) * (reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(t * 1.15));
 
     astrolabeMat.opacity = Math.min(1, blend(ASTROLABE_ALPHA, w) * (1 - 0.2 * sealVisual) * lineGain);
     astrolabeOuter.rotation.z = t * 0.03;

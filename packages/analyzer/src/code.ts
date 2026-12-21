@@ -3,9 +3,9 @@
  * from which exported functions, and which functions look privileged.
  */
 import { hash } from '@stellar/stellar-sdk';
-import { readContractMeta, type ContractMeta } from './contract-meta.ts';
+import { type ContractMeta, readContractMeta } from './contract-meta.ts';
 import type { Capability, CodeFacts, Fn, UpgradePath } from './types.ts';
-import { parseWasm, reachableImports, type Reachability, type WasmModule } from './wasm.ts';
+import { parseWasm, type Reachability, reachableImports, type WasmModule } from './wasm.ts';
 
 /** Host function ids from rs-soroban-env `env.json` (module export letter + function export). */
 export const CAPABILITY_IMPORTS: Record<Capability, readonly string[]> = {
@@ -44,7 +44,10 @@ const PRIVILEGED_NAMES: { re: RegExp; reason: string }[] = [
     reason: 'changes who holds a privileged role',
   },
   { re: /^(pause|unpause|freeze|unfreeze|halt|shutdown|emergency|kill)/, reason: 'emergency power' },
-  { re: /^(add|remove|set)_(signer|admin|minter|operator|guardian|pauser|keeper)/, reason: 'manages a privileged role' },
+  {
+    re: /^(add|remove|set)_(signer|admin|minter|operator|guardian|pauser|keeper)/,
+    reason: 'manages a privileged role',
+  },
   { re: /^(mint|clawback|set_authorized)$/, reason: 'issuer-style power over balances' },
   { re: /^set_/, reason: 'setter: changes a stored parameter' },
 ];
@@ -55,7 +58,10 @@ export function analyzeWasm(bytes: Uint8Array): CodeFacts & { metaRaw: ContractM
   const reach = mod.callGraphComplete ? reachableImports(mod) : new Map<string, Reachability>();
   const importIds = new Set(mod.imports.filter((i) => i.kind === 'func').map((i) => i.id));
   const has = (c: Capability) => CAPABILITY_IMPORTS[c].some((id) => importIds.has(id));
-  const capabilities = Object.fromEntries(CAPABILITIES.map((c) => [c, has(c)])) as Record<Capability, boolean>;
+  const capabilities = Object.fromEntries(CAPABILITIES.map((c) => [c, has(c)])) as Record<
+    Capability,
+    boolean
+  >;
 
   const exportedFns = new Set(mod.exports.filter((e) => e.kind === 'func').map((e) => e.name));
   const specByName = new Map(meta.functions.map((f) => [f.name, f]));
@@ -105,7 +111,9 @@ export function analyzeWasm(bytes: Uint8Array): CodeFacts & { metaRaw: ContractM
     meta: meta.meta,
     imports: [...importIds].sort(),
     capabilities,
-    upgradePaths: upgradePaths.sort((a, b) => (a.via === b.via ? a.fn.localeCompare(b.fn) : a.via === 'direct' ? -1 : 1)),
+    upgradePaths: upgradePaths.sort((a, b) =>
+      a.via === b.via ? a.fn.localeCompare(b.fn) : a.via === 'direct' ? -1 : 1,
+    ),
     functions,
     callGraphComplete: mod.callGraphComplete,
     isCustomAccount: exportedFns.has('__check_auth'),
@@ -124,10 +132,12 @@ function capsIn(ids: Set<string>): Capability[] {
 }
 
 function privilegeReason(name: string, reaches: Capability[]): string | undefined {
-  if (reaches.includes('replace_code')) return 'calls update_current_contract_wasm (replaces this contract’s code)';
+  if (reaches.includes('replace_code'))
+    return 'calls update_current_contract_wasm (replaces this contract’s code)';
   if (reaches.includes('switch_to_external_ref'))
     return 'calls update_current_contract_executable_ref (moves this contract onto a CAP-85 fleet reference)';
-  if (reaches.includes('create_executable_tag')) return 'writes a CAP-85 executable tag (changes code for a fleet)';
+  if (reaches.includes('create_executable_tag'))
+    return 'writes a CAP-85 executable tag (changes code for a fleet)';
   if (name === '__check_auth') return 'custom account: decides which signatures authorize this address';
   return PRIVILEGED_NAMES.find((p) => p.re.test(name))?.reason;
 }

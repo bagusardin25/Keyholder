@@ -21,16 +21,30 @@
  * When a contract has to sign, the same is done one step up: a function of that contract is
  * simulated, and it counts only if the inspected contract's code is replaced or scheduled.
  */
-import { Account, Address, Contract, contract, hash, rpc as rpcApi, StrKey, TransactionBuilder, xdr, type Transaction } from '@stellar/stellar-sdk';
+import {
+  Account,
+  Address,
+  Contract,
+  contract,
+  hash,
+  rpc as rpcApi,
+  StrKey,
+  type Transaction,
+  TransactionBuilder,
+  xdr,
+} from '@stellar/stellar-sdk';
 import { addressToString } from './scval.ts';
 import { formatDelay } from './summary.ts';
 import type { CodeFacts, Fn, UpgradePath } from './types.ts';
 
 /** A caller with no role anywhere: 32 hashed bytes, so nobody holds a key for it. */
-export const NO_ROLE_CALLER = StrKey.encodeEd25519PublicKey(Buffer.from(hash(Buffer.from('keyholder: a caller with no role'))));
+export const NO_ROLE_CALLER = StrKey.encodeEd25519PublicKey(
+  Buffer.from(hash(Buffer.from('keyholder: a caller with no role'))),
+);
 
 /** First step of a two-step upgrade: records the new hash, does not replace the code yet. */
-const PROPOSE = /^(propose|schedule|queue|commit|request|submit|announce)_?(upgrade|update|wasm|code)|^(upgrade|update)_(propose|schedule|queue|commit|request)/;
+const PROPOSE =
+  /^(propose|schedule|queue|commit|request|submit|announce)_?(upgrade|update|wasm|code)|^(upgrade|update)_(propose|schedule|queue|commit|request)/;
 
 const MAX_PATHS = 3;
 const MAX_CALLERS = 6;
@@ -69,7 +83,10 @@ export function readOutcome(
 ): SimOutcome {
   if (rpcApi.Api.isSimulationError(sim)) return { ok: false, error: shortError(sim.error) };
   const signers = (sim.result?.auth ?? []).map((e) => credentialAddress(e.credentials));
-  const replacedCode = tag === undefined ? sim.events.some((e) => isExecutableUpdate(e, target)) : sim.transactionData.getReadWrite().some((k) => isTagEntry(k, contractId, tag));
+  const replacedCode =
+    tag === undefined
+      ? sim.events.some((e) => isExecutableUpdate(e, target))
+      : sim.transactionData.getReadWrite().some((k) => isTagEntry(k, contractId, tag));
   const out: SimOutcome = { ok: true, signers: [...new Set(signers)], replacedCode };
   const delay = scheduledDelay(sim.stateChanges ?? [], contractId, nowSeconds);
   if (delay !== undefined) out.delaySeconds = delay;
@@ -79,13 +96,19 @@ export function readOutcome(
 function isTagEntry(key: xdr.LedgerKey, owner: string, tag: string): boolean {
   if (key.type !== 'contractData') return false;
   const { contract: holder, key: k } = key.contractData;
-  return addressToString(holder) === owner && k.type === 'scvExecutableTag' && k.executableTag.toString() === tag;
+  return (
+    addressToString(holder) === owner && k.type === 'scvExecutableTag' && k.executableTag.toString() === tag
+  );
 }
 
 const TWO_YEARS = 2 * 365 * 86_400;
 
 /** The nearest future time that the call newly wrote into the contract's own storage, as seconds from now. */
-function scheduledDelay(changes: rpcApi.Api.LedgerEntryChange[], contractId: string, now: number): number | undefined {
+function scheduledDelay(
+  changes: rpcApi.Api.LedgerEntryChange[],
+  contractId: string,
+  now: number,
+): number | undefined {
   const delays: number[] = [];
   for (const c of changes) {
     const after = storedTimes(c.after, contractId);
@@ -155,7 +178,12 @@ function shortError(error: string): string {
 }
 
 /** Fills a function's arguments from its spec, or says which argument Keyholder cannot fill. Text arguments are filled only with a CAP-85 tag. */
-export function buildArgs(fn: Fn, wasmHash: string, caller: string, { tag, target }: { tag?: string; target?: string } = {}): { args: xdr.ScVal[] } | { unsupported: string } {
+export function buildArgs(
+  fn: Fn,
+  wasmHash: string,
+  caller: string,
+  { tag, target }: { tag?: string; target?: string } = {},
+): { args: xdr.ScVal[] } | { unsupported: string } {
   const args: xdr.ScVal[] = [];
   for (const i of fn.inputs) {
     if (i.type === 'address' && target !== undefined && !isCallerInput(fn, i.name)) {
@@ -200,15 +228,21 @@ const PASSES_CODE = /upgrade|wasm|code|propose|schedule|queue/;
 
 /** Who can make the contract `a.contractId` change the code of `a.target`. Only real proofs are returned. */
 export async function proveThrough(a: ProveArgs & { target: string }): Promise<RawProof[]> {
-  const fns = a.code.functions.filter((f) => PASSES_CODE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>')).slice(0, MAX_PATHS + 1);
+  const fns = a.code.functions
+    .filter((f) => PASSES_CODE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'))
+    .slice(0, MAX_PATHS + 1);
   const proofs = (await Promise.all(fns.map((f) => proveFunction(a, f, 'replace')))).flat();
   return proofs.filter((p) => p.status !== 'not_proven');
 }
 
 /** Who can change the code behind a CAP-85 tag. `a.contractId`, `a.code` and `a.callers` describe the owner. */
 export async function proveFleet(a: ProveArgs & { tag: string }): Promise<RawProof[]> {
-  const writers = a.code.functions.filter((f) => f.reaches.includes('create_executable_tag') && f.inputs.some((i) => i.type === 'bytes_n<32>'));
-  const proofs = (await Promise.all(writers.slice(0, MAX_PATHS).map((f) => proveFunction(a, f, 'replace')))).flat();
+  const writers = a.code.functions.filter(
+    (f) => f.reaches.includes('create_executable_tag') && f.inputs.some((i) => i.type === 'bytes_n<32>'),
+  );
+  const proofs = (
+    await Promise.all(writers.slice(0, MAX_PATHS).map((f) => proveFunction(a, f, 'replace')))
+  ).flat();
   // Other functions may touch tags too (deploying from one, for example). Keep them only if nothing was proven.
   const sure = proofs.filter((p) => p.status !== 'not_proven');
   return sure.length ? sure : proofs;
@@ -216,39 +250,61 @@ export async function proveFleet(a: ProveArgs & { tag: string }): Promise<RawPro
 
 export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
   const direct = a.code.upgradePaths.filter((p) => p.via === 'direct');
-  const paths = (direct.length ? direct : a.code.upgradePaths).filter((p) => !p.fn.startsWith('__')).slice(0, MAX_PATHS);
+  const paths = (direct.length ? direct : a.code.upgradePaths)
+    .filter((p) => !p.fn.startsWith('__'))
+    .slice(0, MAX_PATHS);
   const proofs = (await Promise.all(paths.map((p) => provePath(a, p)))).flat();
   if (proofs.length === 0) return proofs;
 
   // The last step of a two-step upgrade takes no new code. It fails while nothing is pending, and
   // succeeds when an upgrade is already prepared. Either way the first step shows the general rule.
-  const propose = a.code.functions.find((f) => PROPOSE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'));
-  const takesCode = (name: string) => a.code.functions.some((f) => f.name === name && f.inputs.some((i) => i.type === 'bytes_n<32>'));
+  const propose = a.code.functions.find(
+    (f) => PROPOSE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'),
+  );
+  const takesCode = (name: string) =>
+    a.code.functions.some((f) => f.name === name && f.inputs.some((i) => i.type === 'bytes_n<32>'));
   if (!propose || proofs.some((p) => p.status !== 'not_proven' && takesCode(p.fn))) return proofs;
   const started = await proveFunction(a, propose, 'propose');
   for (const p of proofs) {
     if (p.status === 'not_proven' || p.step !== 'replace') continue;
     p.pending = true;
-    p.detail += ' It takes no new code, so an upgrade is already prepared on the ledger and this call finishes it.';
+    p.detail +=
+      ' It takes no new code, so an upgrade is already prepared on the ledger and this call finishes it.';
   }
   if (started.some((p) => p.status === 'proven')) {
-    for (const p of proofs.filter((x) => x.status === 'not_proven')) p.detail += ` This is expected while no upgrade is pending; ${propose.name}() starts one.`;
+    for (const p of proofs.filter((x) => x.status === 'not_proven'))
+      p.detail += ` This is expected while no upgrade is pending; ${propose.name}() starts one.`;
   }
   return [...proofs, ...started];
 }
 
 async function provePath(a: ProveArgs, path: UpgradePath): Promise<RawProof[]> {
   const fn = a.code.functions.find((f) => f.name === path.fn);
-  if (!fn) return [notProven(path.fn, 'replace', 'The function is exported but missing from the contract spec, so its arguments are unknown.')];
+  if (!fn)
+    return [
+      notProven(
+        path.fn,
+        'replace',
+        'The function is exported but missing from the contract spec, so its arguments are unknown.',
+      ),
+    ];
   return proveFunction(a, fn, 'replace');
 }
 
 async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Promise<RawProof[]> {
-  const takesCaller = fn.inputs.some((i) => i.type === 'address' && (a.target === undefined || isCallerInput(fn, i.name)));
+  const takesCaller = fn.inputs.some(
+    (i) => i.type === 'address' && (a.target === undefined || isCallerInput(fn, i.name)),
+  );
   const run = async (caller: string) => {
-    const built = buildArgs(fn, a.wasmHash, caller, { ...(a.tag !== undefined ? { tag: a.tag } : {}), ...(a.target !== undefined ? { target: a.target } : {}) });
+    const built = buildArgs(fn, a.wasmHash, caller, {
+      ...(a.tag !== undefined ? { tag: a.tag } : {}),
+      ...(a.target !== undefined ? { target: a.target } : {}),
+    });
     if ('unsupported' in built) return built;
-    const tx = new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), { fee: '100', networkPassphrase: a.passphrase })
+    const tx = new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), {
+      fee: '100',
+      networkPassphrase: a.passphrase,
+    })
       .addOperation(new Contract(a.contractId).call(fn.name, ...built.args))
       .setTimeout(0) // no expiry, so the envelope can be simulated again later
       .build();
@@ -258,9 +314,17 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
   // The no-role caller and the role holders are independent runs, so they go out together.
   const callers = takesCaller ? [...new Set(a.callers)].slice(0, MAX_CALLERS) : [];
   const [control, ...tried] = await Promise.all([run(NO_ROLE_CALLER), ...callers.map(run)]);
-  if ('unsupported' in control) return [notProven(fn.name, step, `Keyholder cannot fill the argument ${control.unsupported}, so it did not simulate this call.`)];
+  if ('unsupported' in control)
+    return [
+      notProven(
+        fn.name,
+        step,
+        `Keyholder cannot fill the argument ${control.unsupported}, so it did not simulate this call.`,
+      ),
+    ];
   /** The call did its job: it replaced the code, or it started a two-step upgrade. */
-  const done = (o: SimOutcome): o is Extract<SimOutcome, { ok: true }> => o.ok && (step === 'propose' || o.replacedCode || o.delaySeconds !== undefined);
+  const done = (o: SimOutcome): o is Extract<SimOutcome, { ok: true }> =>
+    o.ok && (step === 'propose' || o.replacedCode || o.delaySeconds !== undefined);
   const effect = (o: Extract<SimOutcome, { ok: true }>) => {
     const did: RawProof['step'] = o.replacedCode ? 'replace' : 'propose';
     const delay = !o.replacedCode && o.delaySeconds !== undefined ? { delaySeconds: o.delaySeconds } : {};
@@ -276,10 +340,32 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
   if (done(control.outcome)) {
     const signers = control.outcome.signers.filter((s) => s !== NO_ROLE_CALLER);
     const { step: did, delay, what } = effect(control.outcome);
-    const base = { fn: fn.name, step: did, ...delay, exhaustive: true, rejectedCallers: [], txXdr: control.txXdr };
+    const base = {
+      fn: fn.name,
+      step: did,
+      ...delay,
+      exhaustive: true,
+      rejectedCallers: [],
+      txXdr: control.txXdr,
+    };
     if (signers.length === 0) {
-      if (did === 'propose') return [notProven(fn.name, did, `The simulated ${fn.name}() call went through without asking anyone to sign.`, control.txXdr)];
-      return [{ ...base, status: 'anyone', signers: [], detail: `Simulated ${fn.name}() from an address with no role: ${what} and no role holder had to sign.` }];
+      if (did === 'propose')
+        return [
+          notProven(
+            fn.name,
+            did,
+            `The simulated ${fn.name}() call went through without asking anyone to sign.`,
+            control.txXdr,
+          ),
+        ];
+      return [
+        {
+          ...base,
+          status: 'anyone',
+          signers: [],
+          detail: `Simulated ${fn.name}() from an address with no role: ${what} and no role holder had to sign.`,
+        },
+      ];
     }
     return [
       {
@@ -296,8 +382,20 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
   const accepted = runs.filter((r) => done(r.outcome));
   const rejectedCallers = runs.filter((r) => !r.outcome.ok).map((r) => r.caller);
   if (!accepted.length) {
-    const why = runs.length ? `none of the ${runs.length} role holder(s) in storage got through either` : 'no role holder was found in storage to try';
-    return [{ ...notProven(fn.name, step, `${failure(fn.name, control.outcome)} That was an address with no role; ${why}.`, control.txXdr), rejectedCallers }];
+    const why = runs.length
+      ? `none of the ${runs.length} role holder(s) in storage got through either`
+      : 'no role holder was found in storage to try';
+    return [
+      {
+        ...notProven(
+          fn.name,
+          step,
+          `${failure(fn.name, control.outcome)} That was an address with no role; ${why}.`,
+          control.txXdr,
+        ),
+        rejectedCallers,
+      },
+    ];
   }
   return accepted.flatMap((r) => {
     if (!r.outcome.ok) return [];
@@ -306,10 +404,20 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
     const base = { fn: fn.name, step: did, ...delay, signers, rejectedCallers, txXdr: r.txXdr };
     // The contract compares the caller with its admin but never asks that admin to sign.
     if (!signers.length && did === 'propose') {
-      return notProven(fn.name, did, `The simulated ${fn.name}() call went through without asking its caller to sign.`, r.txXdr);
+      return notProven(
+        fn.name,
+        did,
+        `The simulated ${fn.name}() call went through without asking its caller to sign.`,
+        r.txXdr,
+      );
     }
     if (!signers.length) {
-      return { ...base, status: 'anyone' as const, exhaustive: true, detail: `Simulated ${fn.name}() with the role holder’s address as caller: ${what}, but the holder was not asked to sign, so anyone can pass that address.` };
+      return {
+        ...base,
+        status: 'anyone' as const,
+        exhaustive: true,
+        detail: `Simulated ${fn.name}() with the role holder’s address as caller: ${what}, but the holder was not asked to sign, so anyone can pass that address.`,
+      };
     }
     return {
       ...base,
@@ -321,11 +429,21 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
 }
 
 function failure(fn: string, o: SimOutcome): string {
-  return o.ok ? `The simulated ${fn}() call ran, but it did not replace the code.` : `The simulated ${fn}() call was rejected: ${o.error}.`;
+  return o.ok
+    ? `The simulated ${fn}() call ran, but it did not replace the code.`
+    : `The simulated ${fn}() call was rejected: ${o.error}.`;
 }
 
 function notProven(fn: string, step: RawProof['step'], detail: string, txXdr?: string): RawProof {
-  const p: RawProof = { fn, step, status: 'not_proven', signers: [], exhaustive: false, rejectedCallers: [], detail };
+  const p: RawProof = {
+    fn,
+    step,
+    status: 'not_proven',
+    signers: [],
+    exhaustive: false,
+    rejectedCallers: [],
+    detail,
+  };
   if (txXdr) p.txXdr = txXdr;
   return p;
 }

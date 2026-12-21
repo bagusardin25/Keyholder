@@ -1,9 +1,25 @@
 'use client';
 
 /** A small switch between a few options, used wherever one of two or three things is chosen. */
-export function Segmented<T extends string>({ label, value, options, onChange, className = '' }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; className?: string }) {
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className = '',
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  className?: string;
+}) {
   return (
-    <div role="group" aria-label={label} className={`flex shrink-0 items-center gap-0.5 rounded-[6px] bg-paper p-0.5 text-[12.5px] ring-1 ring-inset ring-line ${className}`}>
+    <div
+      role="group"
+      aria-label={label}
+      className={`flex shrink-0 items-center gap-0.5 rounded-[6px] bg-paper p-0.5 text-[12.5px] ring-1 ring-inset ring-line ${className}`}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (

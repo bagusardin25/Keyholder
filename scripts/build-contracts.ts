@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { readWasmFile, ROOT, WASM_DIR } from './testnet.ts';
+import { ROOT, readWasmFile, WASM_DIR } from './testnet.ts';
 
 const BUILDS: { out: string; pkg: string; features?: string; web?: boolean }[] = [
   { out: 'vault_v1', pkg: 'vault', web: true },
@@ -22,7 +22,11 @@ const contracts = join(ROOT, 'contracts');
 const webDir = join(ROOT, 'apps', 'web', 'public', 'fixtures');
 mkdirSync(WASM_DIR, { recursive: true });
 for (const b of BUILDS) {
-  execFileSync('stellar', ['contract', 'build', '--package', b.pkg, ...(b.features ? ['--features', b.features] : [])], { cwd: contracts, stdio: ['ignore', 'ignore', 'pipe'] });
+  execFileSync(
+    'stellar',
+    ['contract', 'build', '--package', b.pkg, ...(b.features ? ['--features', b.features] : [])],
+    { cwd: contracts, stdio: ['ignore', 'ignore', 'pipe'] },
+  );
   const built = join(contracts, 'target', 'wasm32v1-none', 'release', `${b.pkg.replaceAll('-', '_')}.wasm`);
   copyFileSync(built, join(WASM_DIR, `${b.out}.wasm`));
   if (b.web) copyFileSync(built, join(webDir, `${b.out}.wasm`));

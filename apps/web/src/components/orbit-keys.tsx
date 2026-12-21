@@ -9,7 +9,15 @@ const R_OUTER = 200;
  * drawn from the example report's real signer set; spokes are custody lines.
  * Decorative for assistive tech: the same facts are in the caption and the report.
  */
-export function OrbitKeys({ required, total, className = 'h-auto w-full' }: { required: number; total: number; className?: string }) {
+export function OrbitKeys({
+  required,
+  total,
+  className = 'h-auto w-full',
+}: {
+  required: number;
+  total: number;
+  className?: string;
+}) {
   const n = Math.max(total, 1);
   const dots = Array.from({ length: n }, (_, i) => {
     const a = (-90 + (360 / n) * i) * (Math.PI / 180);
@@ -37,7 +45,16 @@ export function OrbitKeys({ required, total, className = 'h-auto w-full' }: { re
 
       <g className="animate-orbit-rev" style={spin}>
         {mid.map((p, i) => (
-          <rect key={i} x={p.x - 5} y={p.y - 5} width={10} height={10} rx={2} fill="var(--color-raised)" stroke="var(--color-line-strong)" />
+          <rect
+            key={i}
+            x={p.x - 5}
+            y={p.y - 5}
+            width={10}
+            height={10}
+            rx={2}
+            fill="var(--color-raised)"
+            stroke="var(--color-line-strong)"
+          />
         ))}
       </g>
 
@@ -45,7 +62,16 @@ export function OrbitKeys({ required, total, className = 'h-auto w-full' }: { re
         {dots
           .filter((d) => d.on)
           .map((d, i) => (
-            <line key={`s${i}`} x1={C} y1={C} x2={d.x} y2={d.y} stroke="var(--color-accent)" strokeOpacity="0.32" strokeWidth="1.2" />
+            <line
+              key={`s${i}`}
+              x1={C}
+              y1={C}
+              x2={d.x}
+              y2={d.y}
+              stroke="var(--color-accent)"
+              strokeOpacity="0.32"
+              strokeWidth="1.2"
+            />
           ))}
         {dots.map((d, i) =>
           d.on ? (
@@ -54,14 +80,34 @@ export function OrbitKeys({ required, total, className = 'h-auto w-full' }: { re
               <circle cx={d.x} cy={d.y} r={7} fill="var(--color-accent)" />
             </g>
           ) : (
-            <circle key={i} cx={d.x} cy={d.y} r={6.5} fill="var(--color-paper)" stroke="var(--color-ink-3)" strokeWidth="1.4" />
+            <circle
+              key={i}
+              cx={d.x}
+              cy={d.y}
+              r={6.5}
+              fill="var(--color-paper)"
+              stroke="var(--color-ink-3)"
+              strokeWidth="1.4"
+            />
           ),
         )}
       </g>
 
-      <circle cx={C} cy={C} r={38} fill="var(--color-accent-soft)" stroke="var(--color-accent)" strokeOpacity="0.45" />
+      <circle
+        cx={C}
+        cy={C}
+        r={38}
+        fill="var(--color-accent-soft)"
+        stroke="var(--color-accent)"
+        strokeOpacity="0.45"
+      />
       {/* Same drawing as KeyholderMark (24-unit grid), scaled to the core. */}
-      <g transform={`translate(${C - 26} ${C - 26}) scale(2.1667)`} fill="none" stroke="var(--color-accent)" strokeWidth="1.6">
+      <g
+        transform={`translate(${C - 26} ${C - 26}) scale(2.1667)`}
+        fill="none"
+        stroke="var(--color-accent)"
+        strokeWidth="1.6"
+      >
         <circle cx="8" cy="12" r="4.25" />
         <path d="M12.25 12H21M17.5 12v3.25M20.5 12v2.25" strokeLinecap="round" />
         <circle cx="8" cy="12" r="1.1" fill="var(--color-accent)" stroke="none" />

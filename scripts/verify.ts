@@ -10,7 +10,8 @@ import { join } from 'node:path';
 const root = join(import.meta.dirname, '..');
 const offline = process.argv.includes('--offline');
 // pnpm is a .cmd file on Windows, which only a shell can start. All arguments below are constants.
-const run = (command: string, cwd = root) => spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const run = (command: string, cwd = root) =>
+  spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const hasCargo = run('cargo --version').status === 0;
 
 interface Step {
@@ -23,8 +24,17 @@ const steps: Step[] = [
   { name: 'TypeScript, strict', command: 'pnpm typecheck' },
   { name: 'Analyzer unit tests', command: 'pnpm test' },
   { name: 'Web production build', command: 'pnpm build' },
-  { name: 'Contract tests (Rust)', command: 'cargo test', cwd: join(root, 'contracts'), skip: !hasCargo && 'Rust is not installed' },
-  { name: 'Live answers for the testnet fixtures', command: 'pnpm fixtures:check', skip: offline && '--offline' },
+  {
+    name: 'Contract tests (Rust)',
+    command: 'cargo test',
+    cwd: join(root, 'contracts'),
+    skip: !hasCargo && 'Rust is not installed',
+  },
+  {
+    name: 'Live answers for the testnet fixtures',
+    command: 'pnpm fixtures:check',
+    skip: offline && '--offline',
+  },
 ];
 
 const rows: string[] = [];

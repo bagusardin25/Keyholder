@@ -5,8 +5,9 @@
  *
  *   pnpm demo:upgrade
  */
+
+import { analyzeWasm, type ContractReport, diffCode, inspectContract } from '@keyholder/analyzer';
 import { Asset, Networks } from '@stellar/stellar-sdk';
-import { analyzeWasm, diffCode, inspectContract, type ContractReport } from '@keyholder/analyzer';
 import { create, invoke, readWasmFile, throwawayAccount, txUrl, upload, val } from './testnet.ts';
 
 const show = (r: ContractReport) => {
@@ -20,7 +21,10 @@ const kp = await throwawayAccount();
 const [v1, v2] = await Promise.all([readWasmFile('vault_v1'), readWasmFile('vault_v2')]);
 await upload(kp, v1);
 await upload(kp, v2);
-const vault = await create(kp, v1.hash, [val.address(kp.publicKey()), val.address(Asset.native().contractId(Networks.TESTNET))]);
+const vault = await create(kp, v1.hash, [
+  val.address(kp.publicKey()),
+  val.address(Asset.native().contractId(Networks.TESTNET)),
+]);
 console.log(`   vault ${vault.contractId}\n   ${txUrl(vault.hash)}`);
 
 console.log('\n2. Keyholder: who can change it?');
@@ -43,5 +47,9 @@ show(after);
 
 const signer = before.proofs.flatMap((p) => p.signers)[0]?.address;
 const ok = signer === kp.publicKey() && before.code?.wasmHash === v1.hash && after.code?.wasmHash === v2.hash;
-console.log(ok ? '\n✓ The key Keyholder named is the key that changed the code.' : '\n✗ The result does not match the prediction.');
+console.log(
+  ok
+    ? '\n✓ The key Keyholder named is the key that changed the code.'
+    : '\n✗ The result does not match the prediction.',
+);
 process.exit(ok ? 0 : 1);

@@ -1,5 +1,5 @@
-import type { NextConfig } from 'next';
 import { fileURLToPath } from 'node:url';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   // The analyzer is a workspace package published as TypeScript source.

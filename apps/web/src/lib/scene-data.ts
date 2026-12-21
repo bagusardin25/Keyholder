@@ -1,4 +1,13 @@
-import { describeControl, formatDelay, mainHolder, proposalDelay, provenPaths, type ContractReport, type Control, type Power } from '@keyholder/analyzer';
+import {
+  type ContractReport,
+  type Control,
+  describeControl,
+  formatDelay,
+  mainHolder,
+  type Power,
+  proposalDelay,
+  provenPaths,
+} from '@keyholder/analyzer';
 import type { OrbitSet, SceneData } from '@/components/scene/scene-bus';
 import { shortId } from './format';
 
@@ -38,7 +47,11 @@ export function sceneDataFrom(report: ContractReport): SceneData | null {
     })),
     upgradeHostCall: path ? HOST_CALL[path.capability] : null,
     holder: { short: shortId(power.address), role: power.role },
-    standards: report.standards.map((s) => ({ id: s.id, label: STANDARD_LABEL[s.id] ?? s.id.replace(/-/g, ' '), status: s.status })),
+    standards: report.standards.map((s) => ({
+      id: s.id,
+      label: STANDARD_LABEL[s.id] ?? s.id.replace(/-/g, ' '),
+      status: s.status,
+    })),
     sealed: report.summary.codeCanChange === 'no',
   };
 }
@@ -47,7 +60,8 @@ function orbitSetFrom(report: ContractReport, holder: Power | undefined): OrbitS
   const sealed = report.summary.codeCanChange === 'no';
   const c = holder?.control;
   if (!c) return { holder: 'none', required: 0, total: 0, sealed };
-  if (c.type === 'multisig' || c.type === 'single_key') return { holder: 'keys', required: c.required, total: c.total, sealed };
+  if (c.type === 'multisig' || c.type === 'single_key')
+    return { holder: 'keys', required: c.required, total: c.total, sealed };
   if (c.type === 'locked') return { holder: 'locked', required: 0, total: c.signers?.length ?? 0, sealed };
   if (c.type === 'contract') return { holder: 'contract', required: 0, total: 1, sealed };
   return { holder: 'none', required: 0, total: 0, sealed };
@@ -58,7 +72,9 @@ function codePhrase(report: ContractReport): string {
   switch (report.summary.codeCanChange) {
     case 'yes': {
       const delay = proposalDelay(report.proofs);
-      return delay === undefined ? 'code can be replaced' : `code can be replaced after ${formatDelay(delay)}`;
+      return delay === undefined
+        ? 'code can be replaced'
+        : `code can be replaced after ${formatDelay(delay)}`;
     }
     case 'no':
       return 'code is fixed';
@@ -88,7 +104,11 @@ export function heroExampleFrom(report: ContractReport, label: string): HeroExam
     contractId: report.contractId,
     label,
     set: orbitSetFrom(report, holder),
-    holderLead: !holder ? null : provenPaths(report.proofs).length ? 'upgrade signed by' : `${holder.role.replace(/_/g, ' ')} held by`,
+    holderLead: !holder
+      ? null
+      : provenPaths(report.proofs).length
+        ? 'upgrade signed by'
+        : `${holder.role.replace(/_/g, ' ')} held by`,
     holderText: holder ? describeControl(holder.control) : 'no role holder found',
     code: codePhrase(report),
     asOfLedger: report.asOfLedger,

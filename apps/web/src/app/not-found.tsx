@@ -5,7 +5,8 @@ export default function NotFound() {
   return (
     <Page>
       <PageHeader eyebrow="404" title="This page does not exist">
-        Contract pages live at <Code>/contract/mainnet/C…</Code> or <Code>/contract/testnet/C…</Code>. Paste an ID to open one.
+        Contract pages live at <Code>/contract/mainnet/C…</Code> or <Code>/contract/testnet/C…</Code>. Paste
+        an ID to open one.
       </PageHeader>
       <div className="card mt-6 p-5">
         <ContractForm />

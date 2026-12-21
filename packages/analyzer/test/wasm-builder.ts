@@ -34,7 +34,9 @@ export function buildWasm(opts: {
   const type = section(1, vec([[0x60, 0x00, 0x00]]));
   const imports = section(2, vec(opts.imports.map(([m, n]) => [...str(m), ...str(n), 0x00, 0x00])));
   const funcs = section(3, vec(opts.funcs.map(() => [0x00])));
-  const exportsList = opts.funcs.flatMap((f, i) => (f.export ? [[...str(f.export), 0x00, ...u32(opts.imports.length + i)]] : []));
+  const exportsList = opts.funcs.flatMap((f, i) =>
+    f.export ? [[...str(f.export), 0x00, ...u32(opts.imports.length + i)]] : [],
+  );
   const exports = section(7, vec(exportsList));
   const elements = opts.table
     ? section(9, vec([[0x00, 0x41, 0x00, 0x0b, ...vec(opts.table.map((i) => u32(i)))]]))
@@ -42,7 +44,9 @@ export function buildWasm(opts: {
   const bodies = opts.funcs.map((f) => {
     const code = [
       0x00, // no locals
-      0x41, 0x05, 0x1a, // i32.const 5; drop (exercises immediates)
+      0x41,
+      0x05,
+      0x1a, // i32.const 5; drop (exercises immediates)
       ...(f.calls ?? []).flatMap((c) => [0x10, ...u32(c)]),
       ...(f.callIndirect ? [0x41, 0x00, 0x11, 0x00, 0x00] : []),
       0x0b,
@@ -51,7 +55,23 @@ export function buildWasm(opts: {
   });
   const code = section(10, vec(bodies));
   const custom = (opts.custom ?? []).flatMap(([name, bytes]) => section(0, [...str(name), ...bytes]));
-  return new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, ...type, ...imports, ...funcs, ...exports, ...elements, ...code, ...custom]);
+  return new Uint8Array([
+    0x00,
+    0x61,
+    0x73,
+    0x6d,
+    0x01,
+    0x00,
+    0x00,
+    0x00,
+    ...type,
+    ...imports,
+    ...funcs,
+    ...exports,
+    ...elements,
+    ...code,
+    ...custom,
+  ]);
 }
 
 /** contractenvmetav0 entry: SC_ENV_META_KIND_INTERFACE_VERSION { protocol, preRelease }. */

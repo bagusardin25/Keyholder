@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Code, PageHeader, Page, SectionTitle, Tag, type Tone } from '@/components/ui';
+import { Code, Page, PageHeader, SectionTitle, Tag, type Tone } from '@/components/ui';
 import { ledger, shortId, utc } from '@/lib/format';
-import { buildEcosystemReport, type Bucket, type Setup } from '@/lib/report';
+import { type Bucket, buildEcosystemReport, type Setup } from '@/lib/report';
 
 export const metadata: Metadata = {
   title: 'State of Soroban upgrade powers',
-  description: 'Who can replace the code of named Soroban contracts on Stellar mainnet, proven by simulating each upgrade.',
+  description:
+    'Who can replace the code of named Soroban contracts on Stellar mainnet, proven by simulating each upgrade.',
 };
 
 const TONE: Record<Setup['kind'], Tone> = {
@@ -39,27 +40,66 @@ export default function ReportPage() {
           </>
         }
       >
-        Who can replace the code of {r.contracts} named mainnet contracts from {r.protocols.length} projects. Each upgrade was simulated on the live
-        contract to see who has to sign it. Nothing was signed or sent.
+        Who can replace the code of {r.contracts} named mainnet contracts from {r.protocols.length} projects.
+        Each upgrade was simulated on the live contract to see who has to sign it. Nothing was signed or sent.
       </PageHeader>
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line ring-1 ring-line lg:grid-cols-4">
-        <Stat label="One signature is enough" value={r.protocolsOneSignature} of={r.protocolsReplaceable} note="projects where one key can replace the code of at least one contract at once" />
-        <Stat label="Every upgrade waits" value={r.protocolsAllWait} of={r.protocolsReplaceable} note="projects where each upgrade has a waiting time or a timelock in between" />
-        <Stat label="Code can be replaced" value={r.replaceable} of={r.contracts} note="contracts with a function that reaches a code-replacing host call" />
-        <Stat label="Signer proven" value={r.proven} of={r.replaceable} note="of those contracts, by a simulated upgrade" />
+        <Stat
+          label="One signature is enough"
+          value={r.protocolsOneSignature}
+          of={r.protocolsReplaceable}
+          note="projects where one key can replace the code of at least one contract at once"
+        />
+        <Stat
+          label="Every upgrade waits"
+          value={r.protocolsAllWait}
+          of={r.protocolsReplaceable}
+          note="projects where each upgrade has a waiting time or a timelock in between"
+        />
+        <Stat
+          label="Code can be replaced"
+          value={r.replaceable}
+          of={r.contracts}
+          note="contracts with a function that reaches a code-replacing host call"
+        />
+        <Stat
+          label="Signer proven"
+          value={r.proven}
+          of={r.replaceable}
+          note="of those contracts, by a simulated upgrade"
+        />
       </dl>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <BarCard title="What it takes to replace the code" buckets={r.byAnswer} total={r.contracts} note="Counted per contract. Large projects weigh more here: the table below counts per project." />
-        <BarCard title="Built for protocol interface" buckets={r.interfaceProtocol} total={r.interfaceProtocol.reduce((s, b) => s + b.count, 0)} note="Contracts with their own Wasm. The network runs protocol 30." />
+        <BarCard
+          title="What it takes to replace the code"
+          buckets={r.byAnswer}
+          total={r.contracts}
+          note="Counted per contract. Large projects weigh more here: the table below counts per project."
+        />
+        <BarCard
+          title="Built for protocol interface"
+          buckets={r.interfaceProtocol}
+          total={r.interfaceProtocol.reduce((s, b) => s + b.count, 0)}
+          note="Contracts with their own Wasm. The network runs protocol 30."
+        />
       </div>
 
       <section className="card mt-4 overflow-hidden" aria-labelledby="projects-title">
-        <SectionTitle id="projects-title" title="Per project" aside={<span className="text-[12.5px] text-ink-2">A project is a web domain in the source list</span>} />
+        <SectionTitle
+          id="projects-title"
+          title="Per project"
+          aside={
+            <span className="text-[12.5px] text-ink-2">A project is a web domain in the source list</span>
+          }
+        />
         <ul className="divide-y divide-line">
           {r.protocols.map((p) => (
-            <li key={p.domain} className="grid grid-cols-1 gap-x-4 gap-y-2 px-5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)]">
+            <li
+              key={p.domain}
+              className="grid grid-cols-1 gap-x-4 gap-y-2 px-5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)]"
+            >
               <div>
                 <h3 className="text-[14px] font-medium">{p.domain}</h3>
                 <p className="text-[12.5px] text-ink-3">
@@ -77,7 +117,12 @@ export default function ReportPage() {
                       {s.contracts.slice(0, SHOWN).map((c, i) => (
                         <span key={c.contractId}>
                           {i > 0 && ' · '}
-                          <Link prefetch={false} className="link" href={`/contract/mainnet/${c.contractId}`} title={c.contractId}>
+                          <Link
+                            prefetch={false}
+                            className="link"
+                            href={`/contract/mainnet/${c.contractId}`}
+                            title={c.contractId}
+                          >
                             {c.name}
                           </Link>{' '}
                           <span className="font-mono text-[11.5px]">{shortId(c.contractId)}</span>
@@ -93,7 +138,11 @@ export default function ReportPage() {
         </ul>
       </section>
 
-      <section id="method" className="section-rule mt-12 grid grid-cols-1 scroll-mt-16 gap-6 border-t border-line pt-8 text-[14px] text-ink-2 md:grid-cols-2" aria-labelledby="method-title">
+      <section
+        id="method"
+        className="section-rule mt-12 grid grid-cols-1 scroll-mt-16 gap-6 border-t border-line pt-8 text-[14px] text-ink-2 md:grid-cols-2"
+        aria-labelledby="method-title"
+      >
         <div>
           <h2 id="method-title" className="text-[16px] font-semibold text-ink">
             Method
@@ -104,14 +153,20 @@ export default function ReportPage() {
               <a className="link" href={directory} target="_blank" rel="noreferrer">
                 StellarExpert’s public directory
               </a>{' '}
-              that has a web domain, {r.list.withDomain} of {r.list.listed}. Names and domains are the directory’s.
+              that has a web domain, {r.list.withDomain} of {r.list.listed}. Names and domains are the
+              directory’s.
             </li>
             <li>
-              Who can replace the code is <strong className="font-medium text-ink">proven by simulation</strong>: Keyholder calls the contract’s own
-              upgrade function through RPC <Code>simulateTransaction</Code>, with the code hash that is already live. It counts as proof only if the
-              node reports the code as replaced, or the call stores a future time for it.
+              Who can replace the code is{' '}
+              <strong className="font-medium text-ink">proven by simulation</strong>: Keyholder calls the
+              contract’s own upgrade function through RPC <Code>simulateTransaction</Code>, with the code hash
+              that is already live. It counts as proof only if the node reports the code as replaced, or the
+              call stores a future time for it.
             </li>
-            <li>When the function takes a caller, each role holder is tried and compared with an address that has no role.</li>
+            <li>
+              When the function takes a caller, each role holder is tried and compared with an address that
+              has no role.
+            </li>
             <li>Account signers and thresholds come from Horizon. Soroban asks for the medium threshold.</li>
             <li>
               Run it yourself: <Code>pnpm report:mainnet</Code>. It takes about five minutes and needs no key.
@@ -121,13 +176,26 @@ export default function ReportPage() {
         <div>
           <h2 className="text-[16px] font-semibold text-ink">Limits</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-4">
-            <li>This describes the contracts on that list, not all of Stellar. The list includes old, test and unused deployments.</li>
-            <li>“1 key” means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.</li>
-            <li>A waiting time is the one the contract applies now. It may have ways to change or skip it, such as an emergency mode.</li>
-            <li>Where a contract collects approvals, the proof covers who can start an upgrade, not how many must approve it.</li>
             <li>
-              When another contract has to sign, Keyholder follows it up to three steps. A step counts as proven only if a simulated call on that contract
-              changes the inspected contract’s code; otherwise it says “likely” or “could not read”.
+              This describes the contracts on that list, not all of Stellar. The list includes old, test and
+              unused deployments.
+            </li>
+            <li>
+              “1 key” means one signature on the ledger. An off-chain setup behind that key, such as MPC or a
+              custodian, is not visible.
+            </li>
+            <li>
+              A waiting time is the one the contract applies now. It may have ways to change or skip it, such
+              as an emergency mode.
+            </li>
+            <li>
+              Where a contract collects approvals, the proof covers who can start an upgrade, not how many
+              must approve it.
+            </li>
+            <li>
+              When another contract has to sign, Keyholder follows it up to three steps. A step counts as
+              proven only if a simulated call on that contract changes the inspected contract’s code;
+              otherwise it says “likely” or “could not read”.
             </li>
             <li>No safety score. A fact here is not an accusation; each project can explain its choices.</li>
           </ul>
@@ -150,7 +218,17 @@ function Stat({ label, value, of, note }: { label: string; value: number; of: nu
   );
 }
 
-function BarCard({ title, buckets, total, note }: { title: string; buckets: Bucket[]; total: number; note?: string }) {
+function BarCard({
+  title,
+  buckets,
+  total,
+  note,
+}: {
+  title: string;
+  buckets: Bucket[];
+  total: number;
+  note?: string;
+}) {
   const shown = buckets.filter((b) => b.count > 0);
   return (
     <section className="card">
@@ -165,8 +243,14 @@ function BarCard({ title, buckets, total, note }: { title: string; buckets: Buck
                   {b.count} of {total}
                 </span>
               </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper ring-1 ring-inset ring-line" aria-hidden="true">
-                <div className="h-full rounded-full bg-mark" style={{ width: `${total ? (b.count / total) * 100 : 0}%` }} />
+              <div
+                className="mt-1 h-2 overflow-hidden rounded-full bg-paper ring-1 ring-inset ring-line"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-mark"
+                  style={{ width: `${total ? (b.count / total) * 100 : 0}%` }}
+                />
               </div>
             </li>
           ))}

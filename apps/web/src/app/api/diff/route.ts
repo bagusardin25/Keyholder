@@ -1,4 +1,4 @@
-import { analyzeWasm, diffCode, isWasm, KeyholderError, type CodeFacts } from '@keyholder/analyzer';
+import { analyzeWasm, type CodeFacts, diffCode, isWasm, KeyholderError } from '@keyholder/analyzer';
 import { errorStatus, getReport, isNetwork } from '@/lib/inspect';
 
 export const runtime = 'nodejs';
@@ -8,7 +8,8 @@ const MAX_BYTES = 256 * 1024;
 function decode(b64: unknown, field: string): Uint8Array {
   if (typeof b64 !== 'string' || !b64) throw new KeyholderError('not_wasm', `${field} is missing.`);
   const bytes = new Uint8Array(Buffer.from(b64, 'base64'));
-  if (bytes.length > MAX_BYTES) throw new KeyholderError('too_large', `${field} is ${bytes.length} bytes; the limit is ${MAX_BYTES}.`);
+  if (bytes.length > MAX_BYTES)
+    throw new KeyholderError('too_large', `${field} is ${bytes.length} bytes; the limit is ${MAX_BYTES}.`);
   if (!isWasm(bytes)) throw new KeyholderError('not_wasm', `${field} is not a WebAssembly file.`);
   return bytes;
 }
@@ -36,7 +37,11 @@ export async function POST(req: Request) {
       const network = String(body.network ?? 'mainnet');
       if (!isNetwork(network)) throw new KeyholderError('invalid_id', 'network must be mainnet or testnet');
       const { report } = await getReport(network, String(body.contractId ?? ''));
-      if (!report.code) throw new KeyholderError('not_wasm', 'The live contract has no Wasm to compare (Stellar Asset Contract or unresolved reference).');
+      if (!report.code)
+        throw new KeyholderError(
+          'not_wasm',
+          'The live contract has no Wasm to compare (Stellar Asset Contract or unresolved reference).',
+        );
       base = report.code;
       baseLabel = `live ${network} contract ${report.contractId} at ledger ${report.asOfLedger}`;
     }

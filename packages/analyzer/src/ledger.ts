@@ -1,8 +1,17 @@
 /** Ledger reads Keyholder needs, all through Soroban RPC `getLedgerEntries`. */
-import { Account, Address, Contract, contract, rpc as rpcApi, scValToNative, TransactionBuilder, xdr } from '@stellar/stellar-sdk';
+import {
+  Account,
+  Address,
+  Contract,
+  contract,
+  rpc as rpcApi,
+  scValToNative,
+  TransactionBuilder,
+  xdr,
+} from '@stellar/stellar-sdk';
 import type { FallbackRpc } from './network.ts';
-import { KeyholderError, type Executable } from './types.ts';
 import { addressToString } from './scval.ts';
+import { type Executable, KeyholderError } from './types.ts';
 
 export interface InstanceRead {
   executable: Executable;
@@ -15,7 +24,8 @@ export interface InstanceRead {
 export async function readInstance(rpc: FallbackRpc, contractId: string): Promise<InstanceRead> {
   const res = await rpc.call((s) => s.getLedgerEntries(new Contract(contractId).getFootprint()));
   const entry = res.entries[0];
-  if (!entry) throw new KeyholderError('not_found', `No contract instance for ${contractId} on ${rpc.config.network}.`);
+  if (!entry)
+    throw new KeyholderError('not_found', `No contract instance for ${contractId} on ${rpc.config.network}.`);
   const data = entry.val;
   if (data.type !== 'contractData') throw new Error('unexpected ledger entry type for contract instance');
   const val = data.contractData.val;
@@ -55,7 +65,11 @@ export async function readWasm(rpc: FallbackRpc, wasmHashHex: string): Promise<U
  * CAP-85: the owner stores the Wasm hash in a persistent entry keyed by
  * `SCV_EXECUTABLE_TAG(tag)`. Returns the hash, or undefined if the entry is missing.
  */
-export async function readExecutableTag(rpc: FallbackRpc, owner: string, tag: string): Promise<string | undefined> {
+export async function readExecutableTag(
+  rpc: FallbackRpc,
+  owner: string,
+  tag: string,
+): Promise<string | undefined> {
   const key = contractDataKey(owner, xdr.ScVal.scvExecutableTag(tag), 'persistent');
   const res = await rpc.call((s) => s.getLedgerEntries(key));
   const entry = res.entries[0];
@@ -72,18 +86,32 @@ export interface ProbedEntry {
 }
 
 /** Reads persistent entries for candidate keys. Missing keys are simply absent from the result. */
-export async function probePersistent(rpc: FallbackRpc, contractId: string, keys: xdr.ScVal[]): Promise<ProbedEntry[]> {
+export async function probePersistent(
+  rpc: FallbackRpc,
+  contractId: string,
+  keys: xdr.ScVal[],
+): Promise<ProbedEntry[]> {
   if (!keys.length) return [];
   const ledgerKeys = keys.slice(0, 100).map((k) => contractDataKey(contractId, k, 'persistent'));
   const res = await rpc.call((s) => s.getLedgerEntries(...ledgerKeys));
   return res.entries.flatMap((e) =>
     e.val.type === 'contractData'
-      ? [{ key: e.val.contractData.key, val: e.val.contractData.val, lastModifiedLedger: e.lastModifiedLedgerSeq ?? 0 }]
+      ? [
+          {
+            key: e.val.contractData.key,
+            val: e.val.contractData.val,
+            lastModifiedLedger: e.lastModifiedLedgerSeq ?? 0,
+          },
+        ]
       : [],
   );
 }
 
-function contractDataKey(contractId: string, key: xdr.ScVal, durability: 'persistent' | 'temporary'): xdr.LedgerKey {
+function contractDataKey(
+  contractId: string,
+  key: xdr.ScVal,
+  durability: 'persistent' | 'temporary',
+): xdr.LedgerKey {
   return xdr.LedgerKey.contractData(
     new xdr.LedgerKeyContractData({
       contract: new Address(contractId).toScAddress(),
@@ -93,7 +121,9 @@ function contractDataKey(contractId: string, key: xdr.ScVal, durability: 'persis
   );
 }
 
-export async function readNetworkProtocol(rpc: FallbackRpc): Promise<{ sequence: number; protocolVersion: number }> {
+export async function readNetworkProtocol(
+  rpc: FallbackRpc,
+): Promise<{ sequence: number; protocolVersion: number }> {
   const l = await rpc.call((s) => s.getLatestLedger());
   return { sequence: l.sequence, protocolVersion: Number(l.protocolVersion) };
 }
