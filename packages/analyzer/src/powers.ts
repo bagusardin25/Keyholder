@@ -23,7 +23,12 @@ const ROLE_PATTERNS: { re: RegExp; role: Role }[] = [
   { re: /operator|keeper|executor|relayer/i, role: 'operator' },
 ];
 
+/** `PendingAdmin`, `proposed_owner`: someone who was offered a role. It is not theirs until they accept it. */
+const OFFERED =
+  /(pending|proposed|nominated|next|future|new)_?(admin|owner|govern|guardian|manager|controller|authority|operator)/i;
+
 export function roleForKey(key: string): Role | undefined {
+  if (OFFERED.test(key)) return undefined;
   return ROLE_PATTERNS.find((p) => p.re.test(key))?.role;
 }
 
@@ -78,7 +83,7 @@ export async function classifyContract(
   rpc: FallbackRpc,
   contractId: string,
 ): Promise<Extract<Control, { type: 'contract' }> | Extract<Control, { type: 'unknown' }>> {
-  let inst;
+  let inst: Awaited<ReturnType<typeof readInstance>>;
   try {
     inst = await readInstance(rpc, contractId);
   } catch (e) {

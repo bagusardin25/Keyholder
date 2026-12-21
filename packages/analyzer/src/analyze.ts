@@ -32,7 +32,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.4.0';
+export const ANALYZER_VERSION = '0.4.1';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
