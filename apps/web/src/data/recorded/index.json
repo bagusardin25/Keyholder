@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-21T21:45:52.572Z",
+  "recordedAt": "2026-12-21T22:18:04.865Z",
   "entries": [
     {
       "network": "mainnet",
@@ -7,7 +7,7 @@
       "label": "Upshift vault",
       "labelSource": "contractmetav0 source_repo = github:upshift-protocol/stellar-upshift-vault-contracts",
       "file": "mainnet-CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM.json",
-      "asOfLedger": 66119629,
+      "asOfLedger": 66120016,
       "headline": "1 key can replace this contract’s code at once, via upgrade().",
       "codeCanChange": "yes"
     },
@@ -17,7 +17,7 @@
       "label": "Aquarius router",
       "labelSource": "https://github.com/stellar-expert/public-directory/blob/master/accounts/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK.json",
       "file": "mainnet-CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK.json",
-      "asOfLedger": 66119628,
+      "asOfLedger": 66120016,
       "headline": "2 of 3 keys can start replacing this contract’s code via commit_upgrade(). The change then has to wait about 3 days.",
       "codeCanChange": "yes"
     },
@@ -27,7 +27,7 @@
       "label": "Unnamed price oracle",
       "labelSource": "exported functions = lastprice, prices, decimals (it declares no name or source)",
       "file": "mainnet-CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U.json",
-      "asOfLedger": 66119629,
+      "asOfLedger": 66120016,
       "headline": "1 key can start replacing this contract’s code via upgrade(). The change then has to wait about 2 days.",
       "codeCanChange": "yes"
     },
@@ -37,7 +37,7 @@
       "label": "RedStone price feeds",
       "labelSource": "https://developers.stellar.org/docs/data/oracles/oracle-providers",
       "file": "mainnet-CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "3 of 5 keys can replace this contract’s code at once, via upgrade().",
       "codeCanChange": "yes"
     },
@@ -47,7 +47,7 @@
       "label": "SolvBTC token",
       "labelSource": "https://github.com/stellar-expert/public-directory/blob/master/accounts/CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN.json",
       "file": "mainnet-CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "1 key can replace this contract’s code at once, via upgrade().",
       "codeCanChange": "yes"
     },
@@ -57,7 +57,7 @@
       "label": "Blend v2 lending pool",
       "labelSource": "contractmetav0 source_repo = github:blend-capital/blend-contracts-v2",
       "file": "mainnet-CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
       "codeCanChange": "no"
     },
@@ -67,7 +67,7 @@
       "label": "Blend v2 backstop",
       "labelSource": "contractmetav0 source_repo = github:blend-capital/blend-contracts-v2",
       "file": "mainnet-CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
       "codeCanChange": "no"
     },
@@ -77,7 +77,7 @@
       "label": "Reflector price oracle",
       "labelSource": "contractmetav0 source_repo = github:reflector-network/reflector-contract",
       "file": "mainnet-CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "4 of 7 keys can replace this contract’s code at once, via update_contract().",
       "codeCanChange": "yes"
     },
@@ -87,7 +87,7 @@
       "label": "USDC (Stellar Asset Contract)",
       "labelSource": "SAC name() = USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
       "file": "mainnet-CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75.json",
-      "asOfLedger": 66119630,
+      "asOfLedger": 66120017,
       "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, another contract, can mint, and (if the issuer allows) claw back or freeze balances.",
       "codeCanChange": "no"
     },
@@ -97,7 +97,7 @@
       "label": "KALE (Stellar Asset Contract)",
       "labelSource": "SAC name() = KALE:GBDVX4VELCDSQ54KQJYTNHXAHFLBCA77ZY2USQBM4CSHTTV7DME7KALE",
       "file": "mainnet-CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV.json",
-      "asOfLedger": 66119631,
+      "asOfLedger": 66120017,
       "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, a custom account contract, can mint, and (if the issuer allows) claw back or freeze balances.",
       "codeCanChange": "no"
     },
@@ -107,7 +107,7 @@
       "label": "Soroswap router",
       "labelSource": "https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json",
       "file": "mainnet-CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH.json",
-      "asOfLedger": 66119631,
+      "asOfLedger": 66120017,
       "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
       "codeCanChange": "no"
     },
@@ -117,7 +117,7 @@
       "label": "Soroswap factory",
       "labelSource": "https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json",
       "file": "mainnet-CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2.json",
-      "asOfLedger": 66119631,
+      "asOfLedger": 66120017,
       "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
       "codeCanChange": "no"
     }

@@ -36,7 +36,7 @@ const SPECS: FixtureSpec[] = [
     name: 'vault-timelock',
     title: 'Vault behind a timelock',
     proves: 'The same vault, but its admin is a timelock contract. Its transactions show a real cycle: propose, wait, execute.',
-    expect: { codeCanChange: 'yes', changedBy: 'a timelock contract (5 min delay)' },
+    expect: { codeCanChange: 'yes', changedBy: '1 key, through a timelock contract (5 min delay)' },
     source: 'contracts/timelock + contracts/vault',
   },
   {
