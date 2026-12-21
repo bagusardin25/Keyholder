@@ -2,7 +2,7 @@ import { errorStatus, getReport, isNetwork } from '@/lib/inspect';
 
 export const runtime = 'nodejs';
 
-/** GET /api/contracts/:network/:id → ContractReport (PRD §8). */
+/** GET /api/contracts/:network/:id → ContractReport. */
 export async function GET(_req: Request, { params }: { params: Promise<{ network: string; id: string }> }) {
   const { network, id } = await params;
   if (!isNetwork(network)) {

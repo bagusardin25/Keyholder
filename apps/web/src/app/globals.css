@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Tokens: see FRONTEND_PLAN.md §4. "Dark on-chain explorer" (revision 21 Dec 2026):
+ * Tokens: "Dark on-chain explorer" (revision 21 Dec 2026):
  * near-black ledger, one gold accent (the key). Contrast checked 21 Dec 2026.
  * `paper` is the deepest level (page, insets); `surface` is one step up (cards).
  */
