@@ -1,22 +1,28 @@
 [package]
 name = "vault"
-version = "0.1.0"
-edition = "2021"
-publish = false
-description = "Keyholder demo fixture: a token vault whose admin powers Keyholder reads from the ledger."
+version = "1.0.0"
+description = "Keyholder demo: a token vault. Its builds differ in who can change the code and what the admin may do."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["lib", "cdylib"]
 doctest = false
 
 [features]
-# v2 adds an admin-only fee setter (the change `keyholder diff` should flag).
-v2 = []
-# immutable drops the upgrade function, so the Wasm never imports update_current_contract_wasm.
-immutable = []
+default = ["upgradeable"]
+# Adds `upgrade`. Without it the Wasm never imports a code-changing host function, so the code is final.
+upgradeable = []
+# Version 1.1: adds a withdrawal fee that the admin sets. This is the new power `keyholder diff` flags.
+fee = []
 
 [dependencies]
+common = { workspace = true }
 soroban-sdk = { workspace = true }
 
 [dev-dependencies]
+proptest = "1"
 soroban-sdk = { workspace = true, features = ["testutils"] }
