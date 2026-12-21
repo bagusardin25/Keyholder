@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["contracts/common", "contracts/fleet-owner", "contracts/timelock", "contracts/vault"]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.91.0"
+license = "Apache-2.0"
+repository = "https://github.com/bagusardin25/Keyholder"
+publish = false
+
+[workspace.dependencies]
+common = { path = "contracts/common" }
+soroban-sdk = "30.0.0"
+vault = { path = "contracts/vault" }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true
