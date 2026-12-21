@@ -24,6 +24,7 @@ import gsap from 'gsap';
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
+  NormalBlending,
   BackSide,
   BufferAttribute,
   BufferGeometry,
@@ -57,6 +58,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { PAPER, type Theme } from '@/lib/theme';
 import { sceneBus, type OrbitSet, type SceneData, type StageId } from './scene-bus';
 
 const FOV = 34;
@@ -69,22 +71,49 @@ const MAX_SIGNERS = 12;
 /** Subdivisions per curved 3D custody edge. */
 const EDGE_SEGMENTS = 10;
 
-const COLOR = {
-  accent: new Color('#f2c14e'),
-  accentHot: new Color('#ffebb8'),
-  accentDeep: new Color('#9e6c1c'),
-  sealedMetal: new Color('#858a99'),
-  sealedCage: new Color('#7e94b8'),
-  gunmetal: new Color('#26221b'),
-  ink: new Color('#ecedf0'),
-  ink3: new Color('#8b919c'),
-  dim: new Color('#636977'),
-  met: new Color('#5fd48f'),
-  fail: new Color('#ff8a7f'),
-  unknown: new Color('#b0b5bf'),
-};
+/**
+ * Scene colours per theme. On dark, light is added to the page (additive blending). On paper
+ * that would vanish, so the light palette is ink-like and drawn with normal blending.
+ */
+const PALETTES = {
+  dark: {
+    accent: '#f2c14e',
+    accentHot: '#ffebb8',
+    accentDeep: '#9e6c1c',
+    metal: '#f2c14e',
+    jewel: '#ffebb8',
+    aura: '#f2c14e',
+    sealedMetal: '#858a99',
+    sealedCage: '#7e94b8',
+    gunmetal: '#26221b',
+    ink: '#ecedf0',
+    ink3: '#8b919c',
+    dim: '#636977',
+    met: '#5fd48f',
+    fail: '#ff8a7f',
+    unknown: '#b0b5bf',
+  },
+  light: {
+    accent: '#9a6700',
+    accentHot: '#c98608',
+    accentDeep: '#9e6c1c',
+    metal: '#edb63c',
+    jewel: '#ffebb8',
+    aura: '#f0bd45',
+    sealedMetal: '#8d93a1',
+    sealedCage: '#4d628a',
+    gunmetal: '#2b261d',
+    ink: '#15171c',
+    ink3: '#5f656f',
+    dim: '#83878f',
+    met: '#136b3b',
+    fail: '#b0241c',
+    unknown: '#50565f',
+  },
+} as const;
+const paletteOf = (theme: Theme) =>
+  Object.fromEntries(Object.entries(PALETTES[theme]).map(([k, v]) => [k, new Color(v)])) as Record<keyof (typeof PALETTES)['dark'], Color>;
 
-const STATUS_COLOR = { met: COLOR.met, not_met: COLOR.fail, unknown: COLOR.unknown, 'n/a': COLOR.dim } as const;
 const STATUS_GLYPH = { met: '✓', not_met: '✗', unknown: '?', 'n/a': '–' } as const;
 const STATUS_TEXT = { met: 'text-met', not_met: 'text-fail', unknown: 'text-unknown', 'n/a': 'text-ink-3' } as const;
 
@@ -143,6 +172,7 @@ const POINT_FRAG = /* glsl */ `
   varying float vHollow;
   varying float vSize;
   varying float vDepthFade;
+  uniform float uLight;
   void main() {
     vec2 uv = gl_PointCoord * 2.0 - 1.0;
     float r = length(uv);
@@ -154,7 +184,9 @@ const POINT_FRAG = /* glsl */ `
     float body = mix(disc, disc * inner, vHollow);
     float halo = pow(max(0.0, 1.0 - r), 2.5) * (1.0 - vHollow * 0.85) * 0.65;
     float a = clamp((body + halo) * vDepthFade, 0.0, 1.0);
-    gl_FragColor = vec4(vColor * (body * 1.15 + halo) * vDepthFade, a);
+    /* Light theme: flat ink with a softer halo, instead of light added to the page. */
+    float ink = clamp((body + halo * 0.35) * vDepthFade, 0.0, 1.0);
+    gl_FragColor = mix(vec4(vColor * (body * 1.15 + halo) * vDepthFade, a), vec4(vColor, ink), uLight);
     #include <colorspace_fragment>
   }
 `;
@@ -174,6 +206,7 @@ const AURA_FRAG = /* glsl */ `
   uniform float uSeal;
   uniform vec3 uWarmColor;
   uniform vec3 uCoolColor;
+  uniform float uLight;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -222,7 +255,7 @@ const AURA_FRAG = /* glsl */ `
     alpha *= smoothstep(1.0, 0.68, r);
 
     vec3 col = tint * (0.55 + 0.65 * coreGlow + 0.35 * wisp);
-    gl_FragColor = vec4(col * alpha, alpha);
+    gl_FragColor = mix(vec4(col * alpha, alpha), vec4(tint, alpha * 0.8), uLight);
     #include <colorspace_fragment>
   }
 `;
@@ -242,24 +275,25 @@ const FRESNEL_VERT = /* glsl */ `
 const FRESNEL_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform float uOpacity;
+  uniform float uLight;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   void main() {
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float rim = pow(clamp(1.0 - ndv, 0.0, 1.0), 2.35);
     float a = rim * uOpacity;
-    gl_FragColor = vec4(uColor * (0.65 + rim * 0.85) * a, a);
+    gl_FragColor = mix(vec4(uColor * (0.65 + rim * 0.85) * a, a), vec4(uColor, a * 0.85), uLight);
     #include <colorspace_fragment>
   }
 `;
 
-/* ---------- High-contrast dark studio environment ---------- */
+/* ---------- Studio environment: black for the dark theme, a bright cyclorama for the light one ---------- */
 
-function buildStudioEnvironment(renderer: WebGLRenderer) {
+function buildStudioEnvironment(renderer: WebGLRenderer, light: boolean) {
   const pmrem = new PMREMGenerator(renderer);
   const envScene = new Scene();
   const roomGeo = new SphereGeometry(12, 16, 12);
-  const roomMat = new MeshBasicMaterial({ color: 0x050608, side: BackSide });
+  const roomMat = new MeshBasicMaterial({ color: light ? 0xb9ae96 : 0x050608, side: BackSide });
   envScene.add(new Mesh(roomGeo, roomMat));
 
   const stripGeos: BufferGeometry[] = [];
@@ -283,6 +317,11 @@ function buildStudioEnvironment(renderer: WebGLRenderer) {
   addPanel(4.2, 1.8, [5.5, -4.4, 3.5], 0xf5b849);
   /* Subtle top-back crown specular bar. */
   addPanel(4.5, 1.2, [0, 5.2, -5.8], 0xd9c293);
+  if (light) {
+    /* A bright room flattens metal, so two dark flags carve the edges back out. */
+    addPanel(3.0, 7.5, [-6.4, -1.2, 3.4], 0x3a2a10);
+    addPanel(8.0, 1.6, [0, -6.2, 1.2], 0x4a3512);
+  }
 
   const rt = pmrem.fromScene(envScene, 0.035);
   roomGeo.dispose();
@@ -335,20 +374,29 @@ export interface KeySceneOptions {
   data: SceneData;
   reducedMotion: boolean;
   compact: boolean;
+  theme: Theme;
 }
 
-export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }: KeySceneOptions) {
+export function createKeyScene({ canvas, overlay, data, reducedMotion, compact, theme }: KeySceneOptions) {
+  const light = theme === 'light';
+  const COLOR = paletteOf(theme);
+  const STATUS_COLOR = { met: COLOR.met, not_met: COLOR.fail, unknown: COLOR.unknown, 'n/a': COLOR.dim } as const;
+  const blending = light ? NormalBlending : AdditiveBlending;
+  const uLight = { value: light ? 1 : 0 };
+  /** Thin lines need more ink on paper than light on black. */
+  const lineGain = light ? 1.5 : 1;
+
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = light ? 1.12 : 1.14;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   camera.position.set(0, 0, BASE_CAM_Z);
 
-  const envTexture = buildStudioEnvironment(renderer);
+  const envTexture = buildStudioEnvironment(renderer, light);
   scene.environment = envTexture;
 
   const disposables: { dispose(): void }[] = [envTexture];
@@ -385,12 +433,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
         uTime: { value: 0 },
         uIntensity: { value: 0.72 },
         uSeal: { value: data.sealed ? 1 : 0 },
-        uWarmColor: { value: COLOR.accent.clone() },
+        uWarmColor: { value: COLOR.aura.clone() },
         uCoolColor: { value: COLOR.sealedCage.clone() },
+        uLight,
       },
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      blending,
     }),
   );
   const aura = new Mesh(track(new PlaneGeometry(6.8, 6.8)), auraMat);
@@ -401,7 +450,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
   /* ---------- machined architectural gold key (faithful KeyholderMark 24-unit silhouette) ---------- */
   const keyMat = track(
     new MeshPhysicalMaterial({
-      color: COLOR.accent.clone(),
+      color: COLOR.metal.clone(),
       metalness: 0.96,
       roughness: 0.21,
       clearcoat: 0.35,
@@ -422,10 +471,10 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
   );
   const keyCoreMat = track(
     new MeshPhysicalMaterial({
-      color: COLOR.accentHot.clone(),
+      color: COLOR.jewel.clone(),
       metalness: 0.85,
       roughness: 0.14,
-      emissive: COLOR.accent.clone(),
+      emissive: COLOR.metal.clone(),
       emissiveIntensity: 0.55,
       envMapIntensity: 1.4,
     }),
@@ -522,15 +571,16 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
       uniforms: {
         uColor: { value: COLOR.accent.clone() },
         uOpacity: { value: 0.16 },
+        uLight,
       },
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      blending,
     }),
   );
   const shellFresnel = new Mesh(shellGeo, shellFresnelMat);
   const shellWireMat = track(
-    new LineBasicMaterial({ color: COLOR.accent.clone(), transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }),
+    new LineBasicMaterial({ color: COLOR.accent.clone(), transparent: true, blending, depthWrite: false, toneMapped: false }),
   );
   const shellWire = new LineSegments(track(new EdgesGeometry(shellGeo, 1)), shellWireMat);
   shellGroup.add(shellFresnel, shellWire);
@@ -611,7 +661,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
         color: STATUS_COLOR[s.status].clone(),
         transparent: true,
         opacity: 0,
-        blending: AdditiveBlending,
+        blending,
         depthWrite: false,
         toneMapped: false,
       }),
@@ -685,10 +735,10 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     new ShaderMaterial({
       vertexShader: POINT_VERT,
       fragmentShader: POINT_FRAG,
-      uniforms: { uPx: { value: 1 } },
+      uniforms: { uPx: { value: 1 }, uLight },
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      blending,
     }),
   );
 
@@ -722,6 +772,8 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     const col = dust.geometry.getAttribute('aColor') as BufferAttribute;
     const size = dust.geometry.getAttribute('aSize') as BufferAttribute;
     const v = new Vector3();
+    const mote = new Color();
+    const paper = new Color(PAPER.light);
     for (let i = 0; i < DUST; i++) {
       v.randomDirection().multiplyScalar(1.95 + Math.random() * 1.45);
       v.y *= 0.72;
@@ -729,7 +781,10 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
       const isGold = Math.random() < 0.32;
       const c = isGold ? COLOR.accent : COLOR.ink;
       const k = isGold ? 0.22 + Math.random() * 0.28 : 0.1 + Math.random() * 0.2;
-      col.setXYZ(i, c.r * k, c.g * k, c.b * k);
+      // Faint dust: scaled towards black where light is added, tinted towards the page on paper.
+      if (light) mote.copy(paper).lerp(c, k + 0.12);
+      else mote.copy(c).multiplyScalar(k);
+      col.setXYZ(i, mote.r, mote.g, mote.b);
       size.setX(i, 0.055 + Math.random() * 0.095);
     }
   }
@@ -765,7 +820,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
   edgeGeo.setAttribute('position', new BufferAttribute(edgePos, 3));
   edgeGeo.setAttribute('color', new BufferAttribute(edgeCol, 4));
   const edgeMat = track(
-    new LineBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }),
+    new LineBasicMaterial({ vertexColors: true, transparent: true, blending, depthWrite: false, toneMapped: false }),
   );
   const edgeLines = new LineSegments(edgeGeo, edgeMat);
   edgeLines.frustumCulled = false;
@@ -1008,7 +1063,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     tilt.rotation.set(poseX + rotX + parY, poseY + rotY + parX + (1 - ie) * 1.15, 0);
 
     /* physical material & lighting morph for sealed vs replaceable contracts */
-    keyColorScratch.copy(COLOR.accent).lerp(COLOR.sealedMetal, sealVisual * 0.72);
+    keyColorScratch.copy(COLOR.metal).lerp(COLOR.sealedMetal, sealVisual * 0.72);
     keyMat.color.copy(keyColorScratch);
     keyMat.roughness = MathUtils.lerp(0.21, 0.34, sealVisual);
     keyMat.emissiveIntensity = MathUtils.lerp(0.15, 0.03, sealVisual);
@@ -1025,7 +1080,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     shellGroup.scale.setScalar(blend(SHELL_SCALE, w) * (1 - 0.14 * sealVisual));
     cageColorScratch.copy(COLOR.accent).lerp(COLOR.sealedCage, sealVisual * 0.82);
     shellWireMat.color.copy(cageColorScratch);
-    shellWireMat.opacity = blend(SHELL_WIRE_ALPHA, w) + 0.34 * sealVisual;
+    shellWireMat.opacity = Math.min(1, (blend(SHELL_WIRE_ALPHA, w) + 0.34 * sealVisual) * lineGain);
     shellFresnelMat.uniforms.uColor!.value.copy(cageColorScratch);
     shellFresnelMat.uniforms.uOpacity!.value = blend(SHELL_FRESNEL_ALPHA, w) + 0.24 * sealVisual;
 
@@ -1033,7 +1088,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     auraMat.uniforms.uSeal!.value = sealVisual;
     auraMat.uniforms.uIntensity!.value = blend(AURA_INTENSITY, w) * (reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(t * 1.15));
 
-    astrolabeMat.opacity = blend(ASTROLABE_ALPHA, w) * (1 - 0.2 * sealVisual);
+    astrolabeMat.opacity = Math.min(1, blend(ASTROLABE_ALPHA, w) * (1 - 0.2 * sealVisual) * lineGain);
     astrolabeOuter.rotation.z = t * 0.03;
     astrolabeTicks.rotation.z = t * 0.03;
     astrolabeMeridian.rotation.z = -t * 0.045;
@@ -1044,7 +1099,7 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
     const sTilt = blend(SIGNER_TILT, w);
     orbit.rotation.x = -sTilt;
     orbit.scale.setScalar(sR);
-    orbitMat.opacity = blend(ORBIT_ALPHA, w) * (0.32 + 0.68 * Math.min(1, totalF));
+    orbitMat.opacity = Math.min(1, blend(ORBIT_ALPHA, w) * (0.32 + 0.68 * Math.min(1, totalF)) * lineGain);
 
     const dVis = blend(STD_VIS, w);
     const dSpin = reducedMotion ? 0 : (t - enteredAt[3]!) * 0.035;
@@ -1129,13 +1184,13 @@ export function createKeyScene({ canvas, overlay, data, reducedMotion, compact }
       ctrl.set((A.x + B.x) * 0.5, (A.y + B.y) * 0.5 + e.arch, (A.z + B.z) * 0.5 + e.arch * 0.55);
 
       let color = e.color;
-      let alpha = e.alpha * v;
+      let alpha = Math.min(1, e.alpha * lineGain) * v;
       let flow = 1;
       if (e.signer !== undefined) {
         const L = lit[e.signer]!;
         const open = e.chapter === 0 || e.chapter === 4 ? 1 - sealF : 1;
         color = edgeTint.copy(COLOR.dim).lerp(COLOR.accent, L);
-        alpha = MathUtils.lerp(0.14, 0.54, L) * (0.45 + 0.55 * open) * v;
+        alpha = Math.min(1, MathUtils.lerp(0.14, 0.54, L) * lineGain) * (0.45 + 0.55 * open) * v;
         flow = L * open;
       }
 

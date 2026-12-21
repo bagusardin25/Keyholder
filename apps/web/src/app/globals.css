@@ -4,6 +4,9 @@
  * Tokens: "Dark on-chain explorer" (revision 21 Dec 2026):
  * near-black ledger, one gold accent (the key). Contrast checked 21 Dec 2026.
  * `paper` is the deepest level (page, insets); `surface` is one step up (cards).
+ * These are the dark values (the default). The light theme overrides them below, at
+ * `[data-theme='light']`; components only use the tokens, never a raw colour.
+ * `accent` is gold for text and lines; `mark` fills bars; `cta` is the gold fill of primary buttons.
  */
 @theme {
   --color-paper: #0b0c0f;
@@ -16,8 +19,11 @@
   --color-line-strong: #636977;
   --color-accent: #f2c14e;
   --color-accent-hover: #f7d27a;
-  --color-on-accent: #17130a;
+  --color-cta: #f2c14e;
+  --color-cta-hover: #f7d27a;
+  --color-on-cta: #17130a;
   --color-accent-soft: #261f10;
+  --color-mark: #f2c14e;
   --color-met: #5fd48f;
   --color-met-bg: #0f2519;
   --color-fail: #ff8a7f;
@@ -38,6 +44,58 @@
   --animate-orbit-rev: orbit 140s linear infinite reverse;
   --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
   --animate-tick: tick 1.4s ease-out both;
+}
+
+/*
+ * Light theme: "paper ledger". The gold is darkened so it stays readable as text and thin
+ * lines. Every text pair is at least 4.5:1 and control borders at least 3:1 (checked 22 Dec 2026).
+ */
+[data-theme='light'] {
+  --color-paper: #f5f4ef;
+  --color-surface: #ffffff;
+  --color-raised: #eceae3;
+  --color-ink: #15171c;
+  --color-ink-2: #484d57;
+  --color-ink-3: #5f656f;
+  --color-line: #dedbd1;
+  --color-line-strong: #83878f;
+  --color-accent: #875a00;
+  --color-accent-hover: #6b4700;
+  --color-cta: #f2c14e;
+  --color-cta-hover: #e8b233;
+  --color-on-cta: #17130a;
+  --color-accent-soft: #faefcf;
+  --color-mark: #b27a0c;
+  --color-met: #136b3b;
+  --color-met-bg: #e0f3e7;
+  --color-fail: #b0241c;
+  --color-fail-bg: #fce7e5;
+  --color-warn: #934700;
+  --color-warn-bg: #fdecd6;
+  --color-unknown: #50565f;
+  --color-unknown-bg: #eae8e1;
+}
+
+/* Values that are not colours of their own but differ per theme. */
+:root {
+  --page-glow: color-mix(in srgb, var(--color-accent) 9.5%, transparent);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+  --guide: rgb(255 255 255 / 0.032);
+  --glow: 45%;
+  --grain-opacity: 0.08;
+  --grain-filter: none;
+  --identicon-fg: 46% 64%;
+  --identicon-bg: 22% 15%;
+}
+[data-theme='light'] {
+  --page-glow: color-mix(in srgb, var(--color-cta) 26%, transparent);
+  --card-shadow: 0 1px 2px rgb(40 32 10 / 0.05);
+  --guide: rgb(40 32 10 / 0.055);
+  --glow: 22%;
+  --grain-opacity: 0.018;
+  --grain-filter: invert(1);
+  --identicon-fg: 44% 40%;
+  --identicon-bg: 42% 90%;
 }
 
 /* A new ledger closed: the number flashes gold, then settles. */
@@ -135,7 +193,12 @@
 
 @layer base {
   html {
+    /* Short pages have no scrollbar; reserving its place keeps every page on the same left edge. */
+    scrollbar-gutter: stable;
     color-scheme: dark;
+    &[data-theme='light'] {
+      color-scheme: light;
+    }
     background: var(--color-paper);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
@@ -145,9 +208,11 @@
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.55;
+    /* Hashes, IDs and host function names have no spaces; break them only when they would leave the screen. */
+    overflow-wrap: break-word;
     /* One warm light source above the fold: the only gradient on the page. */
     background:
-      radial-gradient(920px 440px at 76% -110px, color-mix(in srgb, var(--color-accent) 9.5%, transparent), transparent 70%),
+      radial-gradient(920px 440px at 76% -110px, var(--page-glow), transparent 70%),
       var(--color-paper);
   }
   :focus-visible {
@@ -202,21 +267,22 @@
 @layer components {
   /* Static film grain (no animation). Sits in the fixed scene layer, behind all content. */
   .grain {
-    opacity: 0.08;
+    opacity: var(--grain-opacity);
+    filter: var(--grain-filter);
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -0.35'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
   /* Subtle 3-column architectural hairline rails behind the home page (Totem / Daoism restraint). */
   .grid-guides {
     background-image: linear-gradient(
       to right,
-      rgb(255 255 255 / 0.032) 1px,
+      var(--guide) 1px,
       transparent 1px,
       transparent calc(50% - 0.5px),
-      rgb(255 255 255 / 0.025) calc(50% - 0.5px),
-      rgb(255 255 255 / 0.025) calc(50% + 0.5px),
+      var(--guide) calc(50% - 0.5px),
+      var(--guide) calc(50% + 0.5px),
       transparent calc(50% + 0.5px),
       transparent calc(100% - 1px),
-      rgb(255 255 255 / 0.032) calc(100% - 1px)
+      var(--guide) calc(100% - 1px)
     );
   }
   /* Subtle + crosshair ticks on section top hairlines (Daoism / JOYCO architectural chrome). */
@@ -250,7 +316,7 @@
   }
   .scroll-fill [data-accent] {
     color: var(--color-accent);
-    text-shadow: 0 0 28px color-mix(in srgb, var(--color-accent) 26%, transparent);
+    text-shadow: 0 0 28px color-mix(in srgb, var(--color-accent) calc(var(--glow) * 0.58), transparent);
   }
   .scroll-fill [data-w][data-off] {
     color: var(--color-line-strong);
@@ -289,7 +355,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+    box-shadow: var(--card-shadow);
   }
   .eyebrow {
     font-family: var(--font-mono);
@@ -299,20 +365,79 @@
     text-transform: uppercase;
     color: var(--color-ink-2);
   }
+  /* Page frame and type roles shared by every route. */
+  .page {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 40px 16px 24px;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 24px;
+    }
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  @media (min-width: 640px) {
+    .page-title {
+      font-size: 40px;
+    }
+  }
+  .lead {
+    max-width: 66ch;
+    font-size: 15px;
+    color: var(--color-ink-2);
+  }
+  .btn {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+  }
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.8;
+  }
   .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-cta);
+    color: var(--color-on-cta);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent),
-      0 6px 24px -8px color-mix(in srgb, var(--color-accent) 55%, transparent);
+      0 6px 24px -8px color-mix(in srgb, var(--color-cta) 55%, transparent);
   }
   .btn-primary:hover {
-    background: var(--color-accent-hover);
+    background: var(--color-cta-hover);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    padding: 9px 15px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    background: var(--color-raised);
   }
   .glow-accent {
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
-      0 0 28px -8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+      0 0 28px -8px color-mix(in srgb, var(--color-accent) var(--glow), transparent);
   }
   .link {
     color: var(--color-accent);
@@ -327,6 +452,12 @@
     stroke-dasharray: var(--len, 1000);
     animation: draw 420ms ease-out both;
   }
+}
+
+/* The toggle shows the icon of the theme it switches to. CSS picks it, so the server can render both. */
+[data-theme='light'] .theme-to-light,
+html:not([data-theme='light']) .theme-to-dark {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,9 @@ import { FileUp, LoaderCircle, Minus, Plus, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useId, useState } from 'react';
 import type { Change, CodeFacts, DiffReport } from '@keyholder/analyzer';
 import { CONTRACT_ID_RE, bytes, shortId } from '@/lib/format';
-import { Notice } from './ui';
+import { ContractIdField } from './contract-id-field';
+import { Segmented } from './segmented';
+import { Code, Notice, SectionTitle } from './ui';
 
 type Mode = 'live' | 'files';
 interface Result {
@@ -75,39 +77,35 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
       <form onSubmit={submit} className="card flex flex-col gap-4 self-start p-5" noValidate>
-        <fieldset>
-          <legend className="text-[13px] font-medium">Compare against</legend>
-          <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] bg-paper p-1 ring-1 ring-inset ring-line" role="radiogroup">
-            {(['live', 'files'] as const).map((m) => (
-              <label key={m} className={`cursor-pointer rounded-[6px] px-2 py-1.5 text-center text-[13px] ${mode === m ? 'bg-surface font-medium shadow-sm ring-1 ring-line' : 'text-ink-2'}`}>
-                <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
-                {m === 'live' ? 'Live contract' : 'Another Wasm file'}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div>
+          <p className="text-[13px] font-medium">Compare against</p>
+          <Segmented
+            label="Compare against"
+            value={mode}
+            options={[
+              { value: 'live', label: 'Live contract' },
+              { value: 'files', label: 'Another Wasm file' },
+            ]}
+            onChange={setMode}
+            className="mt-1.5"
+          />
+        </div>
 
         {mode === 'live' ? (
           <div>
-            <label htmlFor={ids.id} className="text-[13px] font-medium">
-              Live contract ID
+            <label htmlFor={ids.id} className="mb-1.5 block text-[13px] font-medium">
+              Contract ID
             </label>
-            <div className="mt-1.5 flex overflow-hidden rounded-[8px] border border-line-strong bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-              <input id={ids.id} value={contractId} onChange={(e) => setContractId(e.target.value)} placeholder="C…" spellCheck={false} className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-[13px] outline-none" />
-              <select aria-label="Network" value={network} onChange={(e) => setNetwork(e.target.value as 'mainnet' | 'testnet')} className="border-l border-line bg-paper px-2 text-[13px] outline-none">
-                <option value="testnet">Testnet</option>
-                <option value="mainnet">Mainnet</option>
-              </select>
-            </div>
+            <ContractIdField id={ids.id} value={contractId} onValue={setContractId} network={network} onNetwork={setNetwork} />
           </div>
         ) : (
           <FilePick id={ids.base} label="Base Wasm (current)" file={base} onPick={setBase} />
         )}
         <FilePick id={ids.cand} label="New Wasm (candidate)" file={candidate} onPick={setCandidate} />
 
-        <button type="submit" disabled={busy} className="inline-flex cursor-pointer items-center justify-center gap-1.5 btn-primary rounded-[8px] px-4 py-2.5 text-[14px] font-semibold transition-colors disabled:cursor-progress disabled:opacity-80">
+        <button type="submit" disabled={busy} className="btn btn-primary">
           {busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
           {busy ? 'Comparing…' : 'Compare powers'}
         </button>
@@ -177,7 +175,7 @@ function DiffView({ result }: { result: Result }) {
     <div className="flex animate-rise flex-col gap-4">
       {result.sample && (
         <Notice title="Sample: two local builds of the Keyholder vault fixture">
-          vault_v1.wasm → vault_v2.wasm, compiled from <span className="font-mono text-[13px]">contracts/vault</span> with soroban-sdk 30.0.0. Not deployed yet.
+          vault_v1.wasm → vault_v2.wasm, compiled from <Code>contracts/vault</Code> with soroban-sdk 30.0.0. v1 is the code of the single-key vault on the Fixtures page; <Code>pnpm demo:upgrade</Code> makes this very change on testnet.
         </Notice>
       )}
       <section className="card overflow-hidden">
@@ -193,14 +191,14 @@ function DiffView({ result }: { result: Result }) {
             </ul>
           )}
         </div>
-        <dl className="grid gap-px bg-line text-[13px] sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-px bg-line text-[13px] sm:grid-cols-2">
           <HashCell label={`Base · ${result.baseLabel}`} code={base} />
           <HashCell label="Candidate" code={candidate} />
         </dl>
       </section>
 
       <section className="card">
-        <h2 className="border-b border-line px-5 py-3 text-[15px] font-semibold">Changes</h2>
+        <SectionTitle title="Changes" />
         {none ? (
           <p className="px-5 py-4 text-[14px] text-ink-2">No power-relevant changes between the two builds.</p>
         ) : (
