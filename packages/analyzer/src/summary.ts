@@ -90,6 +90,22 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     };
   }
   if (executable.kind === 'external_ref') {
+    const fleet = `every contract that follows CAP-85 owner ${short(executable.owner)}, tag "${executable.tag}"`;
+    const signers = provenPaths(proofs);
+    if (proofs.some((p) => p.status === 'anyone')) {
+      return { codeCanChange: 'fleet', changedBy: 'anyone', basis: 'simulation', headline: `Anyone can replace the code of ${fleet}, including this one: in a simulation the tag was rewritten and no role holder had to sign.` };
+    }
+    if (signers.length) {
+      const by = [...new Set(signers.map((p) => describeSigners(p.signers)))].join(' or ');
+      const delay = proposalDelay(proofs);
+      const wait = delay === undefined ? '' : `, after waiting about ${formatDelay(delay)}`;
+      return {
+        codeCanChange: 'fleet',
+        changedBy: `${by}, through the fleet owner${wait}`,
+        basis: 'simulation',
+        headline: `${by.charAt(0).toUpperCase()}${by.slice(1)} can replace the code of ${fleet}, including this one${wait}.`,
+      };
+    }
     const owner = holders.find((h) => h.role === 'external_ref_owner');
     return {
       codeCanChange: 'fleet',
@@ -140,11 +156,14 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
       return { ...base, changedBy: `${signedBy}, after ${wait}`, headline: `${subject} can replace this contract’s code, but only after waiting about ${wait}, started via ${fns}.` };
     }
     // A contract in between may enforce its own delay, so "at once" is only said about accounts.
-    const viaContract = controls.some((c) => c.type === 'contract');
+    const viaContract = controls.some((c) => c.type === 'contract' && c.delaySeconds === undefined);
+    const timelocked = controls.some((c) => c.type === 'contract' && c.delaySeconds !== undefined);
     return {
       ...base,
       headline: viaContract
         ? `${subject} can replace this contract’s code via ${fns}. Any waiting time depends on that contract.`
+        : timelocked
+          ? `${subject} can replace this contract’s code via ${fns}.`
         : `${subject} can replace this contract’s code at once, via ${fns}.`,
     };
   }

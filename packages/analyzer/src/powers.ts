@@ -67,26 +67,11 @@ export async function findPersistentPowers(rpc: FallbackRpc, contractId: string,
   return addressesFromStorage(entries, 'persistent');
 }
 
-export interface KnownContract {
-  contractId: string;
-  name: string;
-  kind: Extract<Control, { type: 'contract' }>['contractKind'];
-  description: string;
-  delaySeconds?: number;
-}
-
 /** Shallow look at a contract that holds power: what kind of contract is it? */
 export async function classifyContract(
   rpc: FallbackRpc,
   contractId: string,
-  known: KnownContract[] = [],
 ): Promise<Extract<Control, { type: 'contract' }> | Extract<Control, { type: 'unknown' }>> {
-  const k = known.find((x) => x.contractId === contractId);
-  if (k) {
-    const c: Extract<Control, { type: 'contract' }> = { type: 'contract', contractKind: k.kind, reason: `Keyholder demo fixture: ${k.description}` };
-    if (k.delaySeconds !== undefined) c.delaySeconds = k.delaySeconds;
-    return c;
-  }
   let inst;
   try {
     inst = await readInstance(rpc, contractId);
@@ -133,9 +118,9 @@ export async function classifyContract(
   return { type: 'contract', contractKind: 'unknown', executable, reason: 'A contract; Keyholder could not tell what governs it.' };
 }
 
-export async function resolveControl(rpc: FallbackRpc, address: string, known: KnownContract[]): Promise<Control> {
+export async function resolveControl(rpc: FallbackRpc, address: string): Promise<Control> {
   if (address.startsWith('G')) return resolveAccountControl(rpc.config, address);
-  if (address.startsWith('C')) return classifyContract(rpc, address, known);
+  if (address.startsWith('C')) return classifyContract(rpc, address);
   return { type: 'unknown', reason: 'Address type not analyzed.' };
 }
 

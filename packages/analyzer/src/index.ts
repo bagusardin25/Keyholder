@@ -1,5 +1,5 @@
 export * from './types.ts';
-export { inspectContract, ANALYZER_VERSION, type InspectOptions } from './analyze.ts';
+export { inspectContract, ANALYZER_VERSION, type FixtureLabel, type InspectOptions } from './analyze.ts';
 export { analyzeWasm, CAPABILITY_IMPORTS, HOST_FUNCTION_NAMES } from './code.ts';
 export { diffCode, DEFAULT_POLICY, type DiffPolicy } from './diff.ts';
 export { classifyAccount, SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
@@ -8,4 +8,3 @@ export { NO_ROLE_CALLER } from './proof.ts';
 export { describeControl, describeSigners, formatDelay, mainHolder, proposalDelay, provenPaths, short } from './summary.ts';
 export { SDF_STANDARDS_URL } from './standards.ts';
 export { parseWasm, isWasm, WasmFormatError } from './wasm.ts';
-export type { KnownContract } from './powers.ts';

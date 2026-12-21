@@ -23,7 +23,7 @@ export function standardsChecklist(args: {
     executable.kind === 'external_ref' ||
     Boolean(code && (code.capabilities.replace_code || code.capabilities.switch_to_external_ref));
   const privileged = functions.filter((f) => f.privileged);
-  const holders = powers.filter((p) => ['admin', 'owner', 'external_ref_owner', 'guardian'].includes(p.role));
+  const holders = powers.filter((p) => ['admin', 'owner', 'external_ref_owner', 'guardian', 'upgrade_signer'].includes(p.role));
   const controls = holders.map((p) => p.control);
   const isSac = executable.kind === 'stellar_asset';
   // Who can replace the code: proven signers when a simulation named them, else every role holder.
@@ -77,7 +77,7 @@ export function standardsChecklist(args: {
   );
 
   // 4. Timelock on non-urgent privileged changes.
-  const hasTimelock = controls.some((c) => c.type === 'contract' && c.contractKind === 'timelock');
+  const hasTimelock = [...controls, ...proven].some((c) => c.type === 'contract' && c.contractKind === 'timelock');
   const direct = controls.some((c) => c.type === 'single_key' || c.type === 'multisig');
   const delay = proposalDelay(proofs);
   const immediate = provenPaths(proofs).some((p) => p.step === 'replace' && p.signers.every((s) => s.control.type === 'single_key' || s.control.type === 'multisig'));

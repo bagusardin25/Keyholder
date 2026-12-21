@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Networks, rpc } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
-import { buildArgs, NO_ROLE_CALLER, proveUpgrades, readOutcome, type SimOutcome } from '../src/proof.ts';
+import { buildArgs, NO_ROLE_CALLER, proveFleet, proveUpgrades, readOutcome, type SimOutcome } from '../src/proof.ts';
 import { standardsChecklist } from '../src/standards.ts';
 import { mainHolder, summarize } from '../src/summary.ts';
 import type { CodeFacts, Control, Fn, Power, UpgradeProof } from '../src/types.ts';
@@ -11,6 +11,7 @@ import type { CodeFacts, Control, Fn, Power, UpgradeProof } from '../src/types.t
 
 interface Recording {
   contractId: string;
+  signer?: string;
   recordedAt: number;
   response: rpc.Api.RawSimulateTransactionResponse;
 }
@@ -50,6 +51,20 @@ describe('readOutcome (recorded mainnet simulations)', () => {
     const r = recording('sim-immediate');
     const o = readOutcome(rpc.parseRawSimulation(r.response), recording('sim-scheduled').contractId, r.recordedAt);
     expect(o.ok && o.replacedCode).toBe(false);
+  });
+});
+
+describe('readOutcome for a CAP-85 owner (recorded testnet simulation)', () => {
+  const r = recording('sim-fleet-publish');
+  const read = (tag: string | undefined) => readOutcome(rpc.parseRawSimulation(r.response), r.contractId, r.recordedAt, tag);
+
+  it('counts rewriting the tag as replacing the code', () => {
+    expect(read('vault')).toEqual({ ok: true, signers: [r.signer], replacedCode: true });
+  });
+
+  it('does not count another tag, or a contract that was not asked about', () => {
+    expect(read('other')).toMatchObject({ replacedCode: false });
+    expect(read(undefined)).toMatchObject({ replacedCode: false });
   });
 });
 
@@ -151,6 +166,31 @@ describe('proveUpgrades', () => {
     expect(p!.txXdr).toBeUndefined();
   });
 
+  it('proves who can rewrite a fleet tag, and drops functions that only read it', async () => {
+    const tagged = (name: string, inputs: Fn['inputs']): Fn => ({ ...fn(name, inputs), reaches: ['create_executable_tag'] });
+    const tag = { name: 'tag', type: 'string' };
+    const owner = codeWith([tagged('current', [tag]), tagged('deploy_vault', [tag, { name: 'salt', type: 'bytes_n<32>' }]), tagged('publish', [tag, hashArg])], []);
+    const called: string[] = [];
+    const proofs = await proveFleet({
+      contractId: CONTRACT,
+      wasmHash: HASH,
+      code: owner,
+      callers: [ADMIN],
+      passphrase: Networks.PUBLIC,
+      tag: 'vault',
+      simulate: async (tx) => {
+        const text = JSON.stringify(tx.toEnvelope().toJSON());
+        const name = /"function_name":"([^"]+)"/.exec(text)![1]!;
+        called.push(name);
+        expect(text).toContain('{"string":"vault"}');
+        return { ok: true, signers: [ADMIN], replacedCode: name === 'publish' };
+      },
+    });
+    expect(called.sort()).toEqual(['deploy_vault', 'publish']);
+    expect(proofs).toHaveLength(1);
+    expect(proofs[0]).toMatchObject({ fn: 'publish', status: 'proven', signers: [ADMIN] });
+  });
+
   it('fills hash, caller and optional arguments', () => {
     const built = buildArgs(fn('upgrade', [hashArg, callerArg, { name: 'note', type: 'option<string>' }]), HASH, ADMIN);
     expect('args' in built && built.args.map((a) => a.type)).toEqual(['scvBytes', 'scvAddress', 'scvVoid']);
@@ -190,6 +230,20 @@ describe('summary and standards with proofs', () => {
   it('reports the waiting period instead of a missing timelock', () => {
     const proofs = [proof({ step: 'propose', delaySeconds: 172_800, signers: [{ address: PAUSER, control: key }] })];
     expect(summarize(wasm, code, powers, proofs)).toMatchObject({ basis: 'simulation', changedBy: '1 key, after 2 days' });
+    expect(line('timelock', proofs).status).toBe('met');
+  });
+
+  it('says that a fleet owner changes every contract on the tag', () => {
+    const ref = { kind: 'external_ref', owner: CONTRACT, tag: 'vault', resolvedWasmHash: HASH } as const;
+    const s = summarize(ref, code, powers, [proof({ fn: 'publish', owner: CONTRACT, signers: [{ address: PAUSER, control: key }] })]);
+    expect(s).toMatchObject({ codeCanChange: 'fleet', basis: 'simulation', changedBy: '1 key, through the fleet owner' });
+    expect(s.headline).toContain('every contract that follows CAP-85 owner');
+  });
+
+  it('names the delay of a timelock contract that has to sign', () => {
+    const timelock: Control = { type: 'contract', contractKind: 'timelock', reason: '', delaySeconds: 300 };
+    const proofs = [proof({ signers: [{ address: CONTRACT, control: timelock }] })];
+    expect(summarize(wasm, code, powers, proofs).headline).toBe('A timelock contract (5 min delay) can replace this contract’s code via upgrade().');
     expect(line('timelock', proofs).status).toBe('met');
   });
 

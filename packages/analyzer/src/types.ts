@@ -148,6 +148,8 @@ export interface ProofSigner {
  */
 export interface UpgradeProof {
   fn: string;
+  /** The CAP-85 owner, when the simulated call is on it and not on the inspected contract. */
+  owner?: string;
   /** `replace`: the code changed in that call. `propose`: the call only started or scheduled the change. */
   step: 'replace' | 'propose';
   status: 'proven' | 'anyone' | 'not_proven';

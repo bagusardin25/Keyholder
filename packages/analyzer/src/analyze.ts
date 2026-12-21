@@ -11,9 +11,8 @@ import {
   powerEvidence,
   resolveControl,
   type AddressRef,
-  type KnownContract,
 } from './powers.ts';
-import { proveUpgrades, readOutcome, type RawProof } from './proof.ts';
+import { proveFleet, proveUpgrades, readOutcome, type RawProof } from './proof.ts';
 import { readinessChecks } from './readiness.ts';
 import { SAC_DOCS, SAC_FUNCTIONS } from './sac.ts';
 import { renderScVal } from './scval.ts';
@@ -37,10 +36,16 @@ const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
 const CALLER_ORDER: Role[] = ['admin', 'owner', 'operator', 'guardian', 'minter'];
 
+export interface FixtureLabel {
+  contractId: string;
+  name: string;
+  description: string;
+}
+
 export interface InspectOptions extends RpcOptions {
   network: Network;
-  /** Contracts Keyholder knows (its own fixtures). Used to label demo contracts and their roles. */
-  known?: (KnownContract & { fixtureName?: string })[];
+  /** Keyholder's own demo contracts. This only adds a label to the report; they are read like any other contract. */
+  fixtures?: FixtureLabel[];
 }
 
 export async function inspectContract(contractId: string, opts: InspectOptions): Promise<ContractReport> {
@@ -50,7 +55,6 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   }
   const config = NETWORKS[opts.network];
   const rpc = new FallbackRpc(config, opts);
-  const known = opts.known ?? [];
   const notes: string[] = [];
 
   const [inst, net] = await Promise.all([readInstance(rpc, id), readNetworkProtocol(rpc)]);
@@ -88,36 +92,39 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   const controls = new Map<string, Control>();
   const resolveAll = async (addresses: string[]) => {
     const todo = [...new Set(addresses)].filter((a) => !controls.has(a));
-    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await resolveControl(rpc, a, known)] as const))) controls.set(a, c);
+    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await resolveControl(rpc, a)] as const))) controls.set(a, c);
   };
   const resolvingFound = resolveAll(unique.map((p) => p.address));
 
-  // Who really authorizes an upgrade: simulate it on the live contract. Only for code the contract stores itself.
+  // Who really authorizes an upgrade: simulate it, on the contract itself or on the CAP-85 owner it follows.
   let raw: RawProof[] = [];
-  if (code && executable.kind === 'wasm' && code.upgradePaths.length) {
-    const callers = [...unique].sort((a, b) => rank(a.role) - rank(b.role)).map((p) => p.address);
+  const fleetOwner = executable.kind === 'external_ref' ? executable.owner : undefined;
+  if (code && (fleetOwner || code.upgradePaths.length)) {
     try {
-      raw = await proveUpgrades({
-        contractId: id,
-        wasmHash: executable.wasmHash,
-        code,
-        callers,
-        passphrase: config.passphrase,
-        simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
-      });
+      raw =
+        executable.kind === 'external_ref'
+          ? await proveOwner(rpc, executable.owner, executable.tag, code.wasmHash)
+          : await proveUpgrades({
+              contractId: id,
+              wasmHash: code.wasmHash,
+              code,
+              callers: callersFrom(unique),
+              passphrase: config.passphrase,
+              simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
+            });
     } catch (e) {
       notes.push(`The upgrade could not be simulated, so who can upgrade is read from storage only. ${e instanceof Error ? e.message : String(e)}`);
     }
     for (const p of raw.filter((x) => x.status === 'proven')) {
       for (const address of p.signers) {
-        if (!unique.some((u) => u.address === address)) unique.push({ address, foundAt: `${p.fn}() simulation`, storage: 'simulation', role: 'upgrade_signer' });
+        if (!unique.some((u) => u.address === address)) unique.push({ address, foundAt: `${p.fn}()${fleetOwner ? ' on the fleet owner' : ''}`, storage: 'simulation', role: 'upgrade_signer' });
       }
     }
   }
 
   await resolvingFound;
   await resolveAll(unique.map((p) => p.address)); // signers that only the simulation showed
-  const proofs: UpgradeProof[] = raw.map((p) => ({ ...p, signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })) }));
+  const proofs: UpgradeProof[] = raw.map((p) => ({ ...p, ...(fleetOwner ? { owner: fleetOwner } : {}), signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })) }));
   const powers: Power[] = unique.map((p) => ({
     ...p,
     control: controls.get(p.address) ?? UNRESOLVED,
@@ -173,9 +180,30 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     asOfLedger: report.asOfLedger,
     ...(inst.liveUntilLedger !== undefined ? { liveUntilLedger: inst.liveUntilLedger } : {}),
   });
-  const fixture = known.find((k) => k.contractId === id && k.fixtureName);
-  if (fixture?.fixtureName) report.fixture = { name: fixture.fixtureName, description: fixture.description };
+  const fixture = opts.fixtures?.find((f) => f.contractId === id);
+  if (fixture) report.fixture = { name: fixture.name, description: fixture.description };
   return report;
+}
+
+/** Reads a CAP-85 owner like any other contract, then simulates the function that rewrites the tag. */
+async function proveOwner(rpc: FallbackRpc, owner: string, tag: string, wasmHash: string): Promise<RawProof[]> {
+  const inst = await readInstance(rpc, owner);
+  if (inst.executable.kind !== 'wasm') return [];
+  const { metaRaw, ...code } = analyzeWasm(await readWasm(rpc, inst.executable.wasmHash));
+  const persistent = await findPersistentPowers(rpc, owner, metaRaw.unions);
+  return proveFleet({
+    contractId: owner,
+    wasmHash,
+    code,
+    callers: callersFrom([...addressesFromStorage(inst.storage, 'instance').powers, ...persistent.powers]),
+    passphrase: rpc.config.passphrase,
+    simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), owner, undefined, tag),
+    tag,
+  });
+}
+
+function callersFrom(powers: { address: string; role: Role }[]): string[] {
+  return [...powers].sort((a, b) => rank(a.role) - rank(b.role)).map((p) => p.address);
 }
 
 function rank(role: Role): number {
