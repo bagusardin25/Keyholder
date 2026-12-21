@@ -1,3 +1,8 @@
 # The same line endings on every system, so running the checks never marks files as changed.
 * text=auto eol=lf
 *.wasm binary
+
+# Written by the tools, not by hand: GitHub folds these in a diff.
+contracts/**/test_snapshots/** linguist-generated
+evidence/*.json linguist-generated
+apps/web/src/data/recorded/** linguist-generated

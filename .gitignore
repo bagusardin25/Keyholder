@@ -29,3 +29,6 @@ Thumbs.db
 
 # Local tool config
 .claude/
+
+# Raw notes from the research phase, not used by any code
+research/

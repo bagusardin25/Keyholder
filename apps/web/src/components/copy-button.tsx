@@ -18,7 +18,11 @@ export function CopyButton({ value, label = 'Copy' }: { value: string; label?: s
       aria-label={done ? 'Copied' : value.length > 80 ? label : `${label} ${value}`}
       title={done ? 'Copied' : label}
     >
-      {done ? <Check aria-hidden="true" className="size-3.5 text-met" /> : <Copy aria-hidden="true" className="size-3.5" />}
+      {done ? (
+        <Check aria-hidden="true" className="size-3.5 text-met" />
+      ) : (
+        <Copy aria-hidden="true" className="size-3.5" />
+      )}
     </button>
   );
 }

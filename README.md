@@ -35,8 +35,8 @@ Results: [Report page](https://keyholder-stellar.vercel.app/report) · [`evidenc
 | Contracts that sign for contracts | follows a manager, timelock or custom account to whoever runs it, with the same simulation | `packages/analyzer/src/controllers.ts`; `proveThrough` in `proof.ts` |
 | Horizon accounts | reads signers and thresholds of role-holder accounts; applies Soroban's medium-threshold rule | `packages/analyzer/src/control.ts` (links the rs-soroban-env source it follows) |
 | CAP-85 external executable refs (Protocol 28) | resolves the fleet owner, the tag and the Wasm it points to, then simulates the owner's function that rewrites the tag to prove who can change the whole fleet | `proveFleet` in `packages/analyzer/src/proof.ts`; fleet of three vaults on testnet (below) |
-| CAP-84 muxed contract addresses (Protocol 30) | flags transfer-style functions whose destination is `Address` instead of `MuxedAddress` | `packages/analyzer/src/readiness.ts`; the testnet vaults' `withdraw(to: Address)` shows the warning |
-| Soroban SDK 30.0.0 · Stellar CLI 30.0.1 | demo contracts: vault, upgrade timelock, CAP-85 fleet owner (`contracts/`) | `cargo test` 9/9; live on testnet, IDs and transactions below |
+| CAP-84 muxed contract addresses (Protocol 30) | flags transfer-style functions whose destination is `Address` instead of `MuxedAddress` | `packages/analyzer/src/readiness.ts`; our own vault takes a `MuxedAddress` in `withdraw` (`contracts/vault/src/contract.rs`) |
+| Soroban SDK 30.0.0 · Stellar CLI 30.0.1 | demo contracts: vault, upgrade timelock, CAP-85 fleet owner; which Stellar guide each convention follows is listed in [`contracts/README.md`](contracts/README.md) | `cargo test --workspace`: 30 tests, among them authorization, lifetimes and a property test; live on testnet, IDs and transactions below |
 
 ## How to run
 
@@ -66,16 +66,31 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `pnpm verify` | everything below that checks: types, tests, web build, contract tests (if Rust is installed) and live answers from testnet |
+| `pnpm verify` | everything below that checks: lint, types, tests, web build, contracts (if Rust is installed) and live answers from testnet |
 | `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 5 minutes, no key). `--domain xoxno.com` reads one project again in seconds |
 | `pnpm test` | analyzer unit tests (vitest) |
-| `pnpm typecheck` | TypeScript strict across all packages |
+| `pnpm typecheck` · `pnpm lint` | TypeScript strict across all packages; Biome for lint and format |
 | `pnpm build` | production build of the web app |
 | `pnpm record` | re-reads the example mainnet contracts and saves their reports to `apps/web/src/data/recorded/` |
 | `pnpm fixtures:check` | reads the four testnet fixtures live and compares Keyholder's answers with what they must be |
 | `pnpm fixtures:deploy` | deploys a fresh set of fixtures (creates and funds a testnet key in `.env` if there is none; about 6 minutes) |
-| `cd contracts && cargo test` | fixture contract tests (needs Rust) |
+| `pnpm contracts:test` | contract tests, the same as `cargo test --workspace --locked` (needs Rust) |
 | `pnpm contracts:build` | rebuilds the fixture Wasm in `fixtures/wasm` (needs Rust + Stellar CLI 30.0.1) |
+
+## Repository layout
+
+```
+apps/web            the website (Next.js): Inspect, Report, Fixtures, Diff
+apps/cli            the `keyholder` command
+packages/analyzer   the core: reads the ledger, simulates upgrades, writes the answer; no UI
+contracts           demo contracts in Rust, with their own README
+fixtures/wasm       the built demo contracts, as deployed on testnet
+scripts             deploy, check and report commands behind the `pnpm` scripts
+data                the public list of mainnet contracts that the Report reads
+evidence            what the tools wrote: transactions, the mainnet report, saved proofs
+```
+
+The website and the command line are thin: both call `inspectContract` from `packages/analyzer`. Start reading at [`analyze.ts`](packages/analyzer/src/analyze.ts), then [`proof.ts`](packages/analyzer/src/proof.ts).
 
 ## Contract IDs and transactions
 
@@ -83,12 +98,12 @@ Demo contracts on **Stellar testnet**, written for this project (`contracts/`) a
 
 | Fixture | Contract ID | What Keyholder must answer | Transactions |
 |---|---|---|---|
-| Vault, single-key admin | [`CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT`](https://stellar.expert/explorer/testnet/contract/CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT) | 1 key can replace the code at once | [deploy](https://stellar.expert/explorer/testnet/tx/48035d7c60106846563055d1bad842435b62a8863f71cb4cc40ae52efcb67214) |
-| Vault behind a timelock | [`CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2`](https://stellar.expert/explorer/testnet/contract/CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2) | a timelock contract with a 5 min delay | [propose](https://stellar.expert/explorer/testnet/tx/0829818054234a8de48583f8e89ab268cde12533cf32ca10bef97e58e5e99210) · [execute after the delay](https://stellar.expert/explorer/testnet/tx/df63393236ca6b45b6df91cf8f3cc89f3202a581bf21ff6adcc1d15b1d3e202f) |
-| ↳ its timelock | [`CBWX5GDHUE26IEOKIPL3TQPKV7OAQU6KYSPSPQR6KB2LPHXNSUQ6FCDO`](https://stellar.expert/explorer/testnet/contract/CBWX5GDHUE26IEOKIPL3TQPKV7OAQU6KYSPSPQR6KB2LPHXNSUQ6FCDO) | | [deploy](https://stellar.expert/explorer/testnet/tx/b2b0db2424c3ade405156ca287b977613d4e9afa3ef332d9141660be89dcbab3) |
-| CAP-85 fleet vault (1 of 3) | [`CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA`](https://stellar.expert/explorer/testnet/contract/CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA) | no upgrade function of its own, yet 1 key can change it through the fleet owner | [one call changed all three](https://stellar.expert/explorer/testnet/tx/70423909cdbc8df9a018b0d8741b225db4a8129e6343143f9d15cd16f8f6e888) |
-| ↳ its fleet owner | [`CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2`](https://stellar.expert/explorer/testnet/contract/CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2) | | [deploy](https://stellar.expert/explorer/testnet/tx/568473e3208b986348b1b80ddcf9fdae1738d697b4b47d251cd2e7705709a3c4) |
-| Immutable vault | [`CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ`](https://stellar.expert/explorer/testnet/contract/CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ) | the code cannot be replaced | [deploy](https://stellar.expert/explorer/testnet/tx/7591cf887ce64d4e7f5ad2e5b701ef80fee9cea79efdf732177060edd404c122) |
+| Vault, single-key admin | [`CBZXOACG2WXJ35GDTCTEMPAWHBTH2EJOPJRMZ7CXLE4JWU7GE54HJUE2`](https://stellar.expert/explorer/testnet/contract/CBZXOACG2WXJ35GDTCTEMPAWHBTH2EJOPJRMZ7CXLE4JWU7GE54HJUE2) | 1 key can replace the code at once | [deploy](https://stellar.expert/explorer/testnet/tx/37202e6818fc8d0851dfe8c50d36be0beb00bbff5b1372892cab03716284d902) |
+| Vault behind a timelock | [`CCQKL2MCM43AN33VXKU7RRZ4MTGKXUHSWXROWNBPKRPEQDPITCUUO5RT`](https://stellar.expert/explorer/testnet/contract/CCQKL2MCM43AN33VXKU7RRZ4MTGKXUHSWXROWNBPKRPEQDPITCUUO5RT) | a timelock contract with a 5 min delay | [propose](https://stellar.expert/explorer/testnet/tx/7d1ec2ee25320a8b89724e80fea6425bb10cc80451a006523a5cf02558f61d77) · [execute after the delay](https://stellar.expert/explorer/testnet/tx/680cb4228415ae26b73ebef47b49729f017a9870a918b0a3b45e487d8cada44f) |
+| ↳ its timelock | [`CBYBGLDMZCXEEFKGYDYQWIU3UTBICCYHUFK5PO6WHHOOQOA3I7UFFPEY`](https://stellar.expert/explorer/testnet/contract/CBYBGLDMZCXEEFKGYDYQWIU3UTBICCYHUFK5PO6WHHOOQOA3I7UFFPEY) | | [deploy](https://stellar.expert/explorer/testnet/tx/0ce306a13066d35eaacbcd9ace33f2a89f235645c7320b7f86a86840caf908f5) |
+| CAP-85 fleet vault (1 of 3) | [`CDSVBFG6ZGA23HIOBHEK5TUCOOZMFNRC7QVH26VXFIBCAC6BGZCKBQ5C`](https://stellar.expert/explorer/testnet/contract/CDSVBFG6ZGA23HIOBHEK5TUCOOZMFNRC7QVH26VXFIBCAC6BGZCKBQ5C) | no upgrade function of its own, yet 1 key can change it through the fleet owner | [one call changed all three](https://stellar.expert/explorer/testnet/tx/20126293219c4767800e11c654ed32fdcb7256ff8caf31d87385c9bed5e11ef3) |
+| ↳ its fleet owner | [`CDH6Z7KI3FUZ4IC6NGFSQC7F3OGA6KJ477QHODIUYKELIXZIVIHDBSAG`](https://stellar.expert/explorer/testnet/contract/CDH6Z7KI3FUZ4IC6NGFSQC7F3OGA6KJ477QHODIUYKELIXZIVIHDBSAG) | | [deploy](https://stellar.expert/explorer/testnet/tx/2af5353d7f23abda5200ad2bcba4f95e3d7ebddda62a9d09f78d46034d84b2e0) |
+| Immutable vault | [`CDH6V6Y34CA6TA5GRVSPSUEPVRG4QBZEOLGKCMDIQUEJO7XDGMD3EFXC`](https://stellar.expert/explorer/testnet/contract/CDH6V6Y34CA6TA5GRVSPSUEPVRG4QBZEOLGKCMDIQUEJO7XDGMD3EFXC) | the code cannot be replaced | [deploy](https://stellar.expert/explorer/testnet/tx/cbaa9dc4b0213468a1ad5d73b70cc8798b95c2765942527be65a6219611d159b) |
 
 Mainnet contracts used as examples (read-only), with where each identity comes from:
 
@@ -137,7 +152,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 
 ## Prior work and credits
 
-No code was written before 14 Dec 2026. Built with AI assistance (Claude Code). Uses `@stellar/stellar-sdk` and `soroban-sdk` (Apache-2.0), Next.js and Tailwind (MIT), lucide icons (ISC).
+No code was written before 14 Dec 2026. Built with AI assistance. Uses `@stellar/stellar-sdk` and `soroban-sdk` (Apache-2.0), Next.js and Tailwind (MIT), lucide icons (ISC).
 
 ## License
 

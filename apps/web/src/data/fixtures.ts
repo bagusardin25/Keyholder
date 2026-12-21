@@ -35,23 +35,25 @@ const SPECS: FixtureSpec[] = [
   {
     name: 'vault-timelock',
     title: 'Vault behind a timelock',
-    proves: 'The same vault, but its admin is a timelock contract. Its transactions show a real cycle: propose, wait, execute.',
+    proves:
+      'The same vault, but its admin is a timelock contract. Its transactions show a real cycle: propose, wait, execute.',
     expect: { codeCanChange: 'yes', changedBy: '1 key, through a timelock contract (5 min delay)' },
     source: 'contracts/timelock + contracts/vault',
   },
   {
     name: 'fleet-owner',
     title: 'CAP-85 fleet: one owner, three vaults',
-    proves: 'Three vaults that store no code and have no upgrade function. One call on their owner still changed the code of all three (Protocol 28).',
+    proves:
+      'Three vaults that store no code and have no upgrade function. One call on their owner still changed the code of all three (Protocol 28).',
     expect: { codeCanChange: 'fleet', changedBy: '1 key, through the fleet owner' },
-    source: 'contracts/fleet-owner + contracts/vault --features immutable',
+    source: 'contracts/fleet-owner + contracts/vault --no-default-features',
   },
   {
     name: 'immutable-vault',
     title: 'Immutable vault',
     proves: 'The vault built without upgrade(): the Wasm has no call that could replace its code.',
     expect: { codeCanChange: 'no', changedBy: 'nobody' },
-    source: 'contracts/vault --features immutable',
+    source: 'contracts/vault --no-default-features',
     wasm: '/fixtures/vault_immutable.wasm',
   },
 ];

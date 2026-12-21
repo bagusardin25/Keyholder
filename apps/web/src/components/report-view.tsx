@@ -1,26 +1,26 @@
-import { Database, ExternalLink, FileCode2, FlaskConical, HelpCircle } from 'lucide-react';
 import {
   atOnceThrough,
-  chainDelay,
-  describeControl,
-  describeSigners,
-  explorerUrl,
-  formatDelay,
-  HOST_FUNCTION_NAMES,
   CAPABILITY_IMPORTS,
-  mainHolder,
-  proposalDelay,
-  provenPaths,
-  SDF_STANDARDS_URL,
-  short,
   type Capability,
   type ContractReport,
   type Control,
   type Controller,
+  chainDelay,
+  describeControl,
+  describeSigners,
+  explorerUrl,
   type Fn,
+  formatDelay,
+  HOST_FUNCTION_NAMES,
+  mainHolder,
   type Power,
+  proposalDelay,
+  provenPaths,
+  SDF_STANDARDS_URL,
+  short,
   type UpgradeProof,
 } from '@keyholder/analyzer';
+import { Database, ExternalLink, FileCode2, FlaskConical, HelpCircle } from 'lucide-react';
 import { bytes, ledger, utc } from '@/lib/format';
 import type { ReportSource } from '@/lib/inspect';
 import { CopyButton } from './copy-button';
@@ -47,10 +47,19 @@ export function ReportView({
 }) {
   return (
     <article className="flex animate-rise flex-col gap-4" aria-label={`Report for ${report.contractId}`}>
-      <ReportHeader report={report} source={source} eyebrow={eyebrow} compact={compact} {...(label ? { label } : {})} />
+      <ReportHeader
+        report={report}
+        source={source}
+        eyebrow={eyebrow}
+        compact={compact}
+        {...(label ? { label } : {})}
+      />
       {source === 'recorded' && (
-        <Notice title={`Recorded report, read at ledger ${ledger(report.asOfLedger)} (${utc(report.fetchedAt)})`}>
-          {fallbackReason ?? 'This is real analyzer output saved earlier, not a live read.'} Open the live report to read the ledger again.
+        <Notice
+          title={`Recorded report, read at ledger ${ledger(report.asOfLedger)} (${utc(report.fetchedAt)})`}
+        >
+          {fallbackReason ?? 'This is real analyzer output saved earlier, not a live read.'} Open the live
+          report to read the ledger again.
         </Notice>
       )}
       {report.notes.length > 0 && (
@@ -86,9 +95,25 @@ export function ReportView({
   );
 }
 
-function ReportHeader({ report, source, label, eyebrow, compact }: { report: ContractReport; source: ReportSource; label?: string; eyebrow?: React.ReactNode; compact: boolean }) {
+function ReportHeader({
+  report,
+  source,
+  label,
+  eyebrow,
+  compact,
+}: {
+  report: ContractReport;
+  source: ReportSource;
+  label?: string;
+  eyebrow?: React.ReactNode;
+  compact: boolean;
+}) {
   const kind =
-    report.executable.kind === 'wasm' ? 'Wasm contract' : report.executable.kind === 'stellar_asset' ? 'Stellar Asset Contract' : 'CAP-85 external reference';
+    report.executable.kind === 'wasm'
+      ? 'Wasm contract'
+      : report.executable.kind === 'stellar_asset'
+        ? 'Stellar Asset Contract'
+        : 'CAP-85 external reference';
   const issuer = report.builtin?.asset?.split(':')[1];
   // On its own page this is the page title; inside the home page it is one section among others.
   const Title = compact ? 'h2' : 'h1';
@@ -102,11 +127,20 @@ function ReportHeader({ report, source, label, eyebrow, compact }: { report: Con
         <div className="min-w-0">
           <Title className={compact ? 'text-[24px] font-semibold tracking-tight' : 'page-title'}>
             {label ?? report.builtin?.asset?.split(':')[0] ?? report.fixture?.name ?? 'Contract'}
-            {issuer && <span className="ml-2 font-mono text-[13px] font-normal tracking-normal text-ink-2">{short(issuer)}</span>}
+            {issuer && (
+              <span className="ml-2 font-mono text-[13px] font-normal tracking-normal text-ink-2">
+                {short(issuer)}
+              </span>
+            )}
           </Title>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <Mono value={report.contractId} />
-            <a className="link inline-flex items-center gap-1 text-[13px]" href={explorerUrl(report.network, 'contract', report.contractId)} target="_blank" rel="noreferrer">
+            <a
+              className="link inline-flex items-center gap-1 text-[13px]"
+              href={explorerUrl(report.network, 'contract', report.contractId)}
+              target="_blank"
+              rel="noreferrer"
+            >
               StellarExpert <ExternalLink aria-hidden="true" className="size-3" />
             </a>
           </div>
@@ -144,7 +178,10 @@ const CODE_CHANGE: Record<ContractReport['summary']['codeCanChange'], string> = 
   unknown: 'Unknown',
 };
 
-const BASIS: Record<ContractReport['summary']['basis'], { label: string; tone: Tone; Icon: typeof Database }> = {
+const BASIS: Record<
+  ContractReport['summary']['basis'],
+  { label: string; tone: Tone; Icon: typeof Database }
+> = {
   simulation: { label: 'Proven by simulating the upgrade', tone: 'met', Icon: FlaskConical },
   storage: { label: 'Read from role names in storage, not proven', tone: 'warn', Icon: Database },
   bytecode: { label: 'Read from the code itself', tone: 'unknown', Icon: FileCode2 },
@@ -157,10 +194,14 @@ function waitingTime(report: ContractReport): string {
   const delay = proposalDelay(report.proofs);
   if (delay !== undefined) return `About ${formatDelay(delay)}`;
   const proven = provenPaths(report.proofs);
-  const timelock = proven.flatMap((p) => p.signers).find((s) => s.control.type === 'contract' && s.control.delaySeconds !== undefined)?.control;
+  const timelock = proven
+    .flatMap((p) => p.signers)
+    .find((s) => s.control.type === 'contract' && s.control.delaySeconds !== undefined)?.control;
   const behind = timelock?.type === 'contract' ? timelock.delaySeconds : chainDelay(report.controllers);
   if (behind !== undefined) return `About ${formatDelay(behind)} (timelock)`;
-  const byAccounts = proven.length > 0 && proven.every((p) => p.step === 'replace' && p.signers.every((s) => s.control.type !== 'contract'));
+  const byAccounts =
+    proven.length > 0 &&
+    proven.every((p) => p.step === 'replace' && p.signers.every((s) => s.control.type !== 'contract'));
   return byAccounts || atOnceThrough(report.proofs, report.controllers) ? 'None' : 'Not known';
 }
 
@@ -173,7 +214,9 @@ function PowersCard({ report }: { report: ContractReport }) {
     <section className="card overflow-hidden" aria-labelledby="powers-title">
       <SectionTitle id="powers-title" eyebrow="Powers" title="Who can change this contract" />
       <div className="px-5 py-5">
-        <p className="max-w-[56ch] font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-ink sm:text-[25px]">{report.summary.headline}</p>
+        <p className="max-w-[56ch] font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-ink sm:text-[25px]">
+          {report.summary.headline}
+        </p>
         <p className="mt-3">
           <Tag tone={BASIS[report.summary.basis].tone} Icon={BASIS[report.summary.basis].Icon}>
             {BASIS[report.summary.basis].label}
@@ -183,7 +226,18 @@ function PowersCard({ report }: { report: ContractReport }) {
           <Fact term="Code can change" value={CODE_CHANGE[report.summary.codeCanChange]} />
           <Fact term="Changed by" value={report.summary.changedBy} />
           <Fact term="Waiting time" value={waitingTime(report)} />
-          <Fact term="Checked by" value={report.summary.basis === 'simulation' ? 'Simulation' : report.summary.basis === 'none' ? 'Not checked' : report.summary.basis === 'storage' ? 'Storage only' : 'Code'} />
+          <Fact
+            term="Checked by"
+            value={
+              report.summary.basis === 'simulation'
+                ? 'Simulation'
+                : report.summary.basis === 'none'
+                  ? 'Not checked'
+                  : report.summary.basis === 'storage'
+                    ? 'Storage only'
+                    : 'Code'
+            }
+          />
         </dl>
         <div className="mt-6 flex flex-col gap-5">
           {paths.map((p, i) => (
@@ -192,7 +246,9 @@ function PowersCard({ report }: { report: ContractReport }) {
         </div>
       </div>
       {report.proofs.length > 0 && <ProofList proofs={report.proofs} />}
-      {report.controllers.length > 0 && <ControllerList controllers={report.controllers} network={report.network} />}
+      {report.controllers.length > 0 && (
+        <ControllerList controllers={report.controllers} network={report.network} />
+      )}
       {holders.length > 0 && (
         <div className="border-t border-line">
           <h3 className="px-5 pt-4 text-[14px] font-semibold">Role holders found on the ledger</h3>
@@ -201,7 +257,9 @@ function PowersCard({ report }: { report: ContractReport }) {
               <HolderRow
                 key={`${h.address}|${h.foundAt}`}
                 power={h}
-                verdict={upgraders.has(h.address) ? 'signs' : turnedAway.has(h.address) ? 'turned_away' : undefined}
+                verdict={
+                  upgraders.has(h.address) ? 'signs' : turnedAway.has(h.address) ? 'turned_away' : undefined
+                }
               />
             ))}
           </ul>
@@ -275,31 +333,52 @@ const CONTROLLER_BASIS: Record<Controller['basis'], { label: string; tone: Tone 
 };
 
 /** When a contract has to sign: who runs that contract, one step after another. */
-function ControllerList({ controllers, network }: { controllers: Controller[]; network: ContractReport['network'] }) {
+function ControllerList({
+  controllers,
+  network,
+}: {
+  controllers: Controller[];
+  network: ContractReport['network'];
+}) {
   return (
     <div className="border-t border-line">
       <h3 className="px-5 pt-4 text-[14px] font-semibold">Who runs the contract that has to sign</h3>
       <p className="px-5 pt-1 text-[13px] text-ink-2">
-        A contract signs only when someone calls it. Keyholder simulates such calls to see whose signature makes it change the inspected contract’s code. Where that
-        shows nothing, it reads what the contract stores or reports, and says so.
+        A contract signs only when someone calls it. Keyholder simulates such calls to see whose signature
+        makes it change the inspected contract’s code. Where that shows nothing, it reads what the contract
+        stores or reports, and says so.
       </p>
       <ol className="mt-2 divide-y divide-line">
         {controllers.map((c) => (
-          <li key={c.contractId} className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[140px_minmax(0,1fr)]">
+          <li
+            key={c.contractId}
+            className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[140px_minmax(0,1fr)]"
+          >
             <div>
               <Tag tone={CONTROLLER_BASIS[c.basis].tone}>{CONTROLLER_BASIS[c.basis].label}</Tag>
             </div>
             <div className="min-w-0 text-[14px]">
               <Mono value={c.contractId} avatar href={explorerUrl(network, 'contract', c.contractId)} />
               <p className="mt-1 font-medium">
-                {c.basis === 'none' ? 'Keyholder could not read who runs it' : `${c.basis === 'storage' ? 'Likely run' : 'Run'} by ${c.by}`}
+                {c.basis === 'none'
+                  ? 'Keyholder could not read who runs it'
+                  : `${c.basis === 'storage' ? 'Likely run' : 'Run'} by ${c.by}`}
                 {c.delaySeconds !== undefined && `, and waits about ${formatDelay(c.delaySeconds)}`}
               </p>
               <p className="mt-0.5 text-ink-2">{c.detail}</p>
               {c.signers.length > 0 && (
                 <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                   {c.signers.map((s) => (
-                    <Mono key={s.address} value={s.address} avatar href={explorerUrl(network, s.address.startsWith('C') ? 'contract' : 'account', s.address)} />
+                    <Mono
+                      key={s.address}
+                      value={s.address}
+                      avatar
+                      href={explorerUrl(
+                        network,
+                        s.address.startsWith('C') ? 'contract' : 'account',
+                        s.address,
+                      )}
+                    />
                   ))}
                 </p>
               )}
@@ -319,7 +398,12 @@ function RunAgain({ xdr }: { xdr: string }) {
       Run it again: copy the unsigned transaction
       <CopyButton value={xdr} label="Copy transaction XDR" />
       and paste it into{' '}
-      <a className="link" href="https://lab.stellar.org/endpoints/rpc/simulate-transaction" target="_blank" rel="noreferrer">
+      <a
+        className="link"
+        href="https://lab.stellar.org/endpoints/rpc/simulate-transaction"
+        target="_blank"
+        rel="noreferrer"
+      >
         simulateTransaction in Stellar Lab
       </a>
     </p>
@@ -370,7 +454,8 @@ function SignerList({ control }: { control: Control }) {
         {t && (
           <>
             {' '}
-            · thresholds low {t.low} / <strong className="font-medium text-ink">med {t.med}</strong> / high {t.high}
+            · thresholds low {t.low} / <strong className="font-medium text-ink">med {t.med}</strong> / high{' '}
+            {t.high}
           </>
         )}
       </summary>
@@ -392,7 +477,9 @@ function SignerList({ control }: { control: Control }) {
                   {s.type !== 'ed25519_public_key' && <span className="text-ink-2">({s.type})</span>}
                 </span>
               </td>
-              <td className={`px-3 py-1.5 text-right tabular-nums ${s.weight === 0 ? 'text-ink-2' : ''}`}>{s.weight}</td>
+              <td className={`px-3 py-1.5 text-right tabular-nums ${s.weight === 0 ? 'text-ink-2' : ''}`}>
+                {s.weight}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -403,13 +490,32 @@ function SignerList({ control }: { control: Control }) {
 
 /** Builds the custody lines shown in the Powers card. */
 function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] }[] {
-  const holders = r.powers.filter((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
+  const holders = r.powers.filter(
+    (p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner',
+  );
   const holderNodes = (): CustodyNode[] => {
     const h = mainHolder(r) ?? holders[0];
-    if (!h) return [{ kicker: 'Holder', title: 'Not found in storage', sub: 'instance + probed persistent keys', tone: 'muted' }];
+    if (!h)
+      return [
+        {
+          kicker: 'Holder',
+          title: 'Not found in storage',
+          sub: 'instance + probed persistent keys',
+          tone: 'muted',
+        },
+      ];
     return [
-      { kicker: `${h.role.replaceAll('_', ' ')} · ${h.foundAt}`, title: short(h.address), mono: true, address: h.address },
-      { kicker: 'Who signs', title: capitalize(describeControl(h.control)), tone: h.control.type === 'locked' ? 'muted' : 'end' },
+      {
+        kicker: `${h.role.replaceAll('_', ' ')} · ${h.foundAt}`,
+        title: short(h.address),
+        mono: true,
+        address: h.address,
+      },
+      {
+        kicker: 'Who signs',
+        title: capitalize(describeControl(h.control)),
+        tone: h.control.type === 'locked' ? 'muted' : 'end',
+      },
     ];
   };
   const fnsLabel = (fns: Fn[]) => {
@@ -419,8 +525,28 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
   const signerNodes = (p: UpgradeProof): CustodyNode[] =>
     p.signers.flatMap((s) => [
       { kicker: 'Has to sign', title: short(s.address), mono: true, address: s.address },
-      { kicker: 'Who signs', title: capitalize(describeControl(s.control)), tone: s.control.type === 'locked' ? ('muted' as const) : s.control.type === 'contract' && r.controllers.length ? ('default' as const) : ('end' as const) },
-      ...(s.control.type === 'contract' ? r.controllers.map((c) => ({ kicker: c.basis === 'storage' ? 'Likely run by' : 'Run by', title: c.basis === 'none' ? 'Not readable' : capitalize(c.by), tone: c === r.controllers.at(-1) ? (c.basis === 'none' ? ('muted' as const) : ('end' as const)) : ('default' as const) })) : []),
+      {
+        kicker: 'Who signs',
+        title: capitalize(describeControl(s.control)),
+        tone:
+          s.control.type === 'locked'
+            ? ('muted' as const)
+            : s.control.type === 'contract' && r.controllers.length
+              ? ('default' as const)
+              : ('end' as const),
+      },
+      ...(s.control.type === 'contract'
+        ? r.controllers.map((c) => ({
+            kicker: c.basis === 'storage' ? 'Likely run by' : 'Run by',
+            title: c.basis === 'none' ? 'Not readable' : capitalize(c.by),
+            tone:
+              c === r.controllers.at(-1)
+                ? c.basis === 'none'
+                  ? ('muted' as const)
+                  : ('end' as const)
+                : ('default' as const),
+          }))
+        : []),
     ]);
   const out: { label: string; nodes: CustodyNode[] }[] = [];
 
@@ -429,11 +555,19 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
       label: 'Code',
       nodes: [
         { kicker: 'Executable', title: 'Stellar Asset Contract', sub: 'implemented by the network itself' },
-        { kicker: 'Can it be replaced?', title: 'Only by a protocol upgrade', sub: 'validators vote on network upgrades', tone: 'stop' },
+        {
+          kicker: 'Can it be replaced?',
+          title: 'Only by a protocol upgrade',
+          sub: 'validators vote on network upgrades',
+          tone: 'stop',
+        },
       ],
     });
     const fns = r.builtin?.functions.filter((f) => f.privileged) ?? [];
-    out.push({ label: 'Asset admin powers', nodes: [{ kicker: 'Admin functions', title: fnsLabel(fns), mono: true }, ...holderNodes()] });
+    out.push({
+      label: 'Asset admin powers',
+      nodes: [{ kicker: 'Admin functions', title: fnsLabel(fns), mono: true }, ...holderNodes()],
+    });
     return out;
   }
 
@@ -444,8 +578,28 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
       label: 'Code reference (CAP-85)',
       nodes: [
         { kicker: 'This contract', title: short(r.contractId), mono: true, sub: 'stores no code of its own' },
-        { kicker: 'Executable reference', title: `tag "${r.executable.tag}"`, sub: `owner ${short(r.executable.owner)}` },
-        ...(proven ? [{ kicker: 'Rewrites the tag', title: `${proven.fn}()`, mono: true, sub: 'on the owner, for every contract that follows it' }, ...signerNodes(proven)] : [{ kicker: 'Who rewrites the tag', title: owner ? capitalize(describeControl(owner.control)) : 'Owner contract', tone: 'end' as const }]),
+        {
+          kicker: 'Executable reference',
+          title: `tag "${r.executable.tag}"`,
+          sub: `owner ${short(r.executable.owner)}`,
+        },
+        ...(proven
+          ? [
+              {
+                kicker: 'Rewrites the tag',
+                title: `${proven.fn}()`,
+                mono: true,
+                sub: 'on the owner, for every contract that follows it',
+              },
+              ...signerNodes(proven),
+            ]
+          : [
+              {
+                kicker: 'Who rewrites the tag',
+                title: owner ? capitalize(describeControl(owner.control)) : 'Owner contract',
+                tone: 'end' as const,
+              },
+            ]),
       ],
     });
     return out;
@@ -460,7 +614,14 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
       label: 'Starting an upgrade, from the simulation',
       nodes: [
         { kicker: 'Exported function', title: `${p.fn}()`, mono: true },
-        { kicker: 'Effect', title: p.delaySeconds !== undefined ? `Scheduled about ${formatDelay(p.delaySeconds)} ahead` : 'Recorded, code unchanged', sub: 'the code does not change in this call' },
+        {
+          kicker: 'Effect',
+          title:
+            p.delaySeconds !== undefined
+              ? `Scheduled about ${formatDelay(p.delaySeconds)} ahead`
+              : 'Recorded, code unchanged',
+          sub: 'the code does not change in this call',
+        },
         ...signerNodes(p),
       ],
     });
@@ -474,14 +635,36 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
       label: `Upgrade path${p.via === 'indirect' ? ' (only through an indirect call)' : ''}`,
       nodes: [
         { kicker: 'Exported function', title: `${p.fn}()`, mono: true },
-        { kicker: `Host call ${id}`, title: HOST_FUNCTION_NAMES[id] ?? id, mono: true, sub: p.capability === 'replace_code' ? 'replaces this contract’s Wasm' : 'moves onto a fleet reference' },
+        {
+          kicker: `Host call ${id}`,
+          title: HOST_FUNCTION_NAMES[id] ?? id,
+          mono: true,
+          sub:
+            p.capability === 'replace_code'
+              ? 'replaces this contract’s Wasm'
+              : 'moves onto a fleet reference',
+        },
         ...(proof?.status === 'anyone'
-          ? [{ kicker: 'Authorization', title: 'Nobody has to sign', sub: 'the simulated call replaced the code', tone: 'alert' as const }]
+          ? [
+              {
+                kicker: 'Authorization',
+                title: 'Nobody has to sign',
+                sub: 'the simulated call replaced the code',
+                tone: 'alert' as const,
+              },
+            ]
           : proof?.status === 'proven'
             ? signerNodes(proof)
             : p.authCheckReachable
-          ? holderNodes()
-          : [{ kicker: 'Authorization', title: 'No auth check reachable', sub: 'from this function, including indirect calls', tone: 'alert' as const }]),
+              ? holderNodes()
+              : [
+                  {
+                    kicker: 'Authorization',
+                    title: 'No auth check reachable',
+                    sub: 'from this function, including indirect calls',
+                    tone: 'alert' as const,
+                  },
+                ]),
       ],
     });
   }
@@ -489,14 +672,37 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
     out.push({
       label: 'Code',
       nodes: [
-        { kicker: 'Wasm', title: short(code.wasmHash), mono: true, sub: `${bytes(code.sizeBytes)} · protocol ${code.interfaceProtocol ?? '?'}` },
-        { kicker: 'Can it be replaced?', title: 'No code-changing host call', sub: 'no l.6 or l.j import in the bytecode', tone: 'stop' },
+        {
+          kicker: 'Wasm',
+          title: short(code.wasmHash),
+          mono: true,
+          sub: `${bytes(code.sizeBytes)} · protocol ${code.interfaceProtocol ?? '?'}`,
+        },
+        {
+          kicker: 'Can it be replaced?',
+          title: 'No code-changing host call',
+          sub: 'no l.6 or l.j import in the bytecode',
+          tone: 'stop',
+        },
       ],
     });
   }
-  const otherPrivileged = code.functions.filter((f) => f.privileged && !f.reaches.includes('replace_code') && !f.reaches.includes('switch_to_external_ref'));
+  const otherPrivileged = code.functions.filter(
+    (f) =>
+      f.privileged && !f.reaches.includes('replace_code') && !f.reaches.includes('switch_to_external_ref'),
+  );
   if (otherPrivileged.length && holders.length) {
-    out.push({ label: 'Other privileged functions', nodes: [{ kicker: `${otherPrivileged.length} function${otherPrivileged.length === 1 ? '' : 's'}`, title: fnsLabel(otherPrivileged), mono: true }, ...holderNodes()] });
+    out.push({
+      label: 'Other privileged functions',
+      nodes: [
+        {
+          kicker: `${otherPrivileged.length} function${otherPrivileged.length === 1 ? '' : 's'}`,
+          title: fnsLabel(otherPrivileged),
+          mono: true,
+        },
+        ...holderNodes(),
+      ],
+    });
   }
   return out;
 }
@@ -550,7 +756,13 @@ function ReadinessCard({ report }: { report: ContractReport }) {
               </p>
               <p className="text-ink-2">{c.detail}</p>
               {c.evidence.map((e) => (
-                <a key={e.url} className="link mt-1 inline-block text-[12.5px]" href={e.url} target="_blank" rel="noreferrer">
+                <a
+                  key={e.url}
+                  className="link mt-1 inline-block text-[12.5px]"
+                  href={e.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {e.label}
                 </a>
               ))}
@@ -578,7 +790,11 @@ function CodeCard({ report }: { report: ContractReport }) {
   const functions = code?.functions ?? report.builtin?.functions ?? [];
   return (
     <section className="card" aria-labelledby="code-title">
-      <SectionTitle id="code-title" eyebrow="Code" title={code ? 'What the bytecode can do' : 'Built-in interface'} />
+      <SectionTitle
+        id="code-title"
+        eyebrow="Code"
+        title={code ? 'What the bytecode can do' : 'Built-in interface'}
+      />
       {code ? (
         <div className="grid grid-cols-1 gap-5 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
@@ -607,11 +823,14 @@ function CodeCard({ report }: { report: ContractReport }) {
                   key={c}
                   className={`rounded-[6px] px-2 py-1 text-[12.5px] ${code.capabilities[c] ? 'bg-ink text-surface' : 'text-ink-2 ring-1 ring-inset ring-line line-through decoration-ink-3/60'}`}
                 >
-                  {CAP_LABEL[c]} <span className="font-mono opacity-80">{CAPABILITY_IMPORTS[c].join('/')}</span>
+                  {CAP_LABEL[c]}{' '}
+                  <span className="font-mono opacity-80">{CAPABILITY_IMPORTS[c].join('/')}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[12.5px] text-ink-2">Struck-through capabilities are absent from the import table, so the code cannot call them.</p>
+            <p className="mt-2 text-[12.5px] text-ink-2">
+              Struck-through capabilities are absent from the import table, so the code cannot call them.
+            </p>
           </div>
         </div>
       ) : (
@@ -631,7 +850,9 @@ function CodeCard({ report }: { report: ContractReport }) {
 }
 
 function FunctionTable({ functions }: { functions: Fn[] }) {
-  const sorted = [...functions].sort((a, b) => Number(Boolean(b.privileged)) - Number(Boolean(a.privileged)) || a.name.localeCompare(b.name));
+  const sorted = [...functions].sort(
+    (a, b) => Number(Boolean(b.privileged)) - Number(Boolean(a.privileged)) || a.name.localeCompare(b.name),
+  );
   return (
     <div className="overflow-x-auto border-t border-line">
       <table className="w-full min-w-[560px] text-left text-[13.5px]">
@@ -648,7 +869,9 @@ function FunctionTable({ functions }: { functions: Fn[] }) {
               <td className="px-5 py-2">
                 <span className="font-mono text-[13px]">
                   {f.name}
-                  <span className="text-ink-2">({f.inputs.map((i) => `${i.name}: ${i.type}`).join(', ')})</span>
+                  <span className="text-ink-2">
+                    ({f.inputs.map((i) => `${i.name}: ${i.type}`).join(', ')})
+                  </span>
                 </span>
               </td>
               <td className="px-3 py-2">
@@ -690,7 +913,9 @@ function StorageCard({ report }: { report: ContractReport }) {
           </ul>
           <p className="mt-3 text-ink-2">
             Last modified at ledger {ledger(report.instance.lastModifiedLedger)}
-            {report.instance.liveUntilLedger !== undefined && <> · live until ledger {ledger(report.instance.liveUntilLedger)}</>}
+            {report.instance.liveUntilLedger !== undefined && (
+              <> · live until ledger {ledger(report.instance.liveUntilLedger)}</>
+            )}
           </p>
         </div>
         <div>
@@ -700,14 +925,25 @@ function StorageCard({ report }: { report: ContractReport }) {
               {refs.map((r) => (
                 <li key={`${r.address}|${r.foundAt}`} className="flex min-w-0 flex-wrap items-center gap-x-2">
                   <Code wrap>{r.foundAt}</Code>
-                  <Mono value={r.address} avatar href={explorerUrl(report.network, r.address.startsWith('G') ? 'account' : 'contract', r.address)} />
+                  <Mono
+                    value={r.address}
+                    avatar
+                    href={explorerUrl(
+                      report.network,
+                      r.address.startsWith('G') ? 'account' : 'contract',
+                      r.address,
+                    )}
+                  />
                 </li>
               ))}
             </ul>
           ) : (
             <p className="mt-2 text-ink-2">None.</p>
           )}
-          <p className="mt-3 text-[12.5px] text-ink-2">Keys that do not look like a role (tokens, oracles, fee recipients) are listed here, not as powers.</p>
+          <p className="mt-3 text-[12.5px] text-ink-2">
+            Keys that do not look like a role (tokens, oracles, fee recipients) are listed here, not as
+            powers.
+          </p>
         </div>
       </div>
     </section>
@@ -727,7 +963,8 @@ function EvidenceCard({ report }: { report: ContractReport }) {
           </li>
         ))}
         <li className="text-ink-2">
-          Read through <span className="font-mono text-[12.5px]">{report.rpcUrl}</span> at {utc(report.fetchedAt)} · analyzer {report.analyzerVersion}
+          Read through <span className="font-mono text-[12.5px]">{report.rpcUrl}</span> at{' '}
+          {utc(report.fetchedAt)} · analyzer {report.analyzerVersion}
         </li>
       </ul>
     </section>

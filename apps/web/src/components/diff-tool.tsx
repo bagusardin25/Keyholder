@@ -1,9 +1,9 @@
 'use client';
 
+import type { Change, CodeFacts, DiffReport } from '@keyholder/analyzer';
 import { FileUp, LoaderCircle, Minus, Plus, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useId, useState } from 'react';
-import type { Change, CodeFacts, DiffReport } from '@keyholder/analyzer';
-import { CONTRACT_ID_RE, bytes, shortId } from '@/lib/format';
+import { bytes, CONTRACT_ID_RE, shortId } from '@/lib/format';
 import { ContractIdField } from './contract-id-field';
 import { Segmented } from './segmented';
 import { Code, Notice, SectionTitle } from './ui';
@@ -41,9 +41,14 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/diff', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/diff', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
       const json = (await res.json()) as Result | { error: { message: string } };
-      if (!res.ok || 'error' in json) throw new Error('error' in json ? json.error.message : `HTTP ${res.status}`);
+      if (!res.ok || 'error' in json)
+        throw new Error('error' in json ? json.error.message : `HTTP ${res.status}`);
       setResult({ ...json, sample });
     } catch (e) {
       setResult(null);
@@ -54,7 +59,9 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   }, []);
 
   const loadSample = useCallback(async () => {
-    const [v1, v2] = await Promise.all(['/fixtures/vault_v1.wasm', '/fixtures/vault_v2.wasm'].map((u) => fetch(u).then((r) => r.blob())));
+    const [v1, v2] = await Promise.all(
+      ['/fixtures/vault_v1.wasm', '/fixtures/vault_v2.wasm'].map((u) => fetch(u).then((r) => r.blob())),
+    );
     await post({ baseWasmBase64: await toBase64(v1!), wasmBase64: await toBase64(v2!) }, true);
   }, [post]);
 
@@ -65,10 +72,12 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!candidate) return setError('Choose the new .wasm file.');
-    if (candidate.size > MAX) return setError(`The new Wasm is ${bytes(candidate.size)}; the limit is 256 KB.`);
+    if (candidate.size > MAX)
+      return setError(`The new Wasm is ${bytes(candidate.size)}; the limit is 256 KB.`);
     if (mode === 'live') {
       const id = contractId.trim().toUpperCase();
-      if (!CONTRACT_ID_RE.test(id)) return setError('Enter the live contract ID (56 characters, starts with C).');
+      if (!CONTRACT_ID_RE.test(id))
+        return setError('Enter the live contract ID (56 characters, starts with C).');
       await post({ network, contractId: id, wasmBase64: await toBase64(candidate) });
     } else {
       if (!base) return setError('Choose the base .wasm file.');
@@ -98,7 +107,13 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
             <label htmlFor={ids.id} className="mb-1.5 block text-[13px] font-medium">
               Contract ID
             </label>
-            <ContractIdField id={ids.id} value={contractId} onValue={setContractId} network={network} onNetwork={setNetwork} />
+            <ContractIdField
+              id={ids.id}
+              value={contractId}
+              onValue={setContractId}
+              network={network}
+              onNetwork={setNetwork}
+            />
           </div>
         ) : (
           <FilePick id={ids.base} label="Base Wasm (current)" file={base} onPick={setBase} />
@@ -110,25 +125,40 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
           {busy ? 'Comparing…' : 'Compare powers'}
         </button>
         <div className="border-t border-line pt-4">
-          <button type="button" onClick={() => void loadSample()} disabled={busy} className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] text-accent hover:underline disabled:opacity-60">
+          <button
+            type="button"
+            onClick={() => void loadSample()}
+            disabled={busy}
+            className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] text-accent hover:underline disabled:opacity-60"
+          >
             <RefreshCw aria-hidden="true" className="size-3.5" /> Load the sample: vault v1 → v2
           </button>
-          <p className="mt-1 text-[12.5px] text-ink-2">Two Wasm files built from <span className="font-mono">contracts/vault</span>; v2 adds an admin fee setter.</p>
+          <p className="mt-1 text-[12.5px] text-ink-2">
+            Two Wasm files built from <span className="font-mono">contracts/vault</span>; v2 adds an admin fee
+            setter.
+          </p>
         </div>
       </form>
 
       <div aria-live="polite" className="min-w-0">
-        {error && <Notice tone="fail" title="Could not compare">{error}</Notice>}
+        {error && (
+          <Notice tone="fail" title="Could not compare">
+            {error}
+          </Notice>
+        )}
         {!error && !result && !busy && (
           <div className="card flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
             <FileUp aria-hidden="true" className="size-6 text-ink-3" />
             <p className="text-[15px] font-medium">No comparison yet</p>
-            <p className="max-w-[44ch] text-[14px] text-ink-2">Pick a live contract and a new .wasm, or load the sample to see what a power diff looks like.</p>
+            <p className="max-w-[44ch] text-[14px] text-ink-2">
+              Pick a live contract and a new .wasm, or load the sample to see what a power diff looks like.
+            </p>
           </div>
         )}
         {busy && !result && (
           <div className="card px-6 py-14 text-center text-[14px] text-ink-2">
-            <LoaderCircle aria-hidden="true" className="mx-auto mb-2 size-5 animate-spin" /> Parsing both Wasm files and walking their call graphs…
+            <LoaderCircle aria-hidden="true" className="mx-auto mb-2 size-5 animate-spin" /> Parsing both Wasm
+            files and walking their call graphs…
           </div>
         )}
         {result && <DiffView result={result} />}
@@ -137,7 +167,17 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   );
 }
 
-function FilePick({ id, label, file, onPick }: { id: string; label: string; file: File | null; onPick: (f: File | null) => void }) {
+function FilePick({
+  id,
+  label,
+  file,
+  onPick,
+}: {
+  id: string;
+  label: string;
+  file: File | null;
+  onPick: (f: File | null) => void;
+}) {
   return (
     <div>
       <label htmlFor={id} className="text-[13px] font-medium">
@@ -150,7 +190,11 @@ function FilePick({ id, label, file, onPick }: { id: string; label: string; file
         onChange={(e) => onPick(e.target.files?.[0] ?? null)}
         className="mt-1.5 block w-full cursor-pointer rounded-[8px] border border-dashed border-line-strong bg-paper/60 px-3 py-2.5 text-[13px] text-ink-2 file:mr-3 file:cursor-pointer file:rounded-[6px] file:border-0 file:bg-surface file:px-2 file:py-1 file:text-[13px] file:font-medium file:text-ink file:ring-1 file:ring-line"
       />
-      {file && <p className="mt-1 text-[12.5px] text-ink-2">{file.name} · {bytes(file.size)}</p>}
+      {file && (
+        <p className="mt-1 text-[12.5px] text-ink-2">
+          {file.name} · {bytes(file.size)}
+        </p>
+      )}
     </div>
   );
 }
@@ -175,13 +219,20 @@ function DiffView({ result }: { result: Result }) {
     <div className="flex animate-rise flex-col gap-4">
       {result.sample && (
         <Notice title="Sample: two local builds of the Keyholder vault fixture">
-          vault_v1.wasm → vault_v2.wasm, compiled from <Code>contracts/vault</Code> with soroban-sdk 30.0.0. v1 is the code of the single-key vault on the Fixtures page; <Code>pnpm demo:upgrade</Code> makes this very change on testnet.
+          vault_v1.wasm → vault_v2.wasm, compiled from <Code>contracts/vault</Code> with soroban-sdk 30.0.0.
+          v1 is the code of the single-key vault on the Fixtures page; <Code>pnpm demo:upgrade</Code> makes
+          this very change on testnet.
         </Notice>
       )}
       <section className="card overflow-hidden">
-        <div className={`border-b px-5 py-4 ${diff.policyViolations.length ? 'border-fail/30 bg-fail-bg' : 'border-met/25 bg-met-bg'}`}>
+        <div
+          className={`border-b px-5 py-4 ${diff.policyViolations.length ? 'border-fail/30 bg-fail-bg' : 'border-met/25 bg-met-bg'}`}
+        >
           <p className={`text-[13px] font-medium ${diff.policyViolations.length ? 'text-fail' : 'text-met'}`}>
-            Policy: {diff.policyViolations.length ? `${diff.policyViolations.length} violation${diff.policyViolations.length === 1 ? '' : 's'} (CLI exits 1)` : 'ok (CLI exits 0)'}
+            Policy:{' '}
+            {diff.policyViolations.length
+              ? `${diff.policyViolations.length} violation${diff.policyViolations.length === 1 ? '' : 's'} (CLI exits 1)`
+              : 'ok (CLI exits 0)'}
           </p>
           {diff.policyViolations.length > 0 && (
             <ul className="mt-1 list-disc pl-4 font-display text-[16px] font-medium leading-snug text-ink">
@@ -200,7 +251,9 @@ function DiffView({ result }: { result: Result }) {
       <section className="card">
         <SectionTitle title="Changes" />
         {none ? (
-          <p className="px-5 py-4 text-[14px] text-ink-2">No power-relevant changes between the two builds.</p>
+          <p className="px-5 py-4 text-[14px] text-ink-2">
+            No power-relevant changes between the two builds.
+          </p>
         ) : (
           <ul className="divide-y divide-line">
             {diff.added.map((c, i) => (
@@ -228,7 +281,10 @@ function HashCell({ label, code }: { label: string; code: CodeFacts }) {
         <span className="font-mono text-[12.5px]" title={code.wasmHash}>
           {shortId(code.wasmHash, 10, 6)}
         </span>
-        <span className="text-ink-2"> · {bytes(code.sizeBytes)} · protocol {code.interfaceProtocol ?? '?'}</span>
+        <span className="text-ink-2">
+          {' '}
+          · {bytes(code.sizeBytes)} · protocol {code.interfaceProtocol ?? '?'}
+        </span>
         <p className="mt-1 text-ink-2">
           Privileged: <span className="font-mono text-[12.5px] text-ink">{priv.join(', ') || 'none'}</span>
         </p>
@@ -238,11 +294,20 @@ function HashCell({ label, code }: { label: string; code: CodeFacts }) {
 }
 
 function ChangeRow({ sign, change }: { sign: '+' | '-' | '~'; change: Change }) {
-  const tone = sign === '+' ? 'text-met bg-met-bg' : sign === '-' ? 'text-fail bg-fail-bg' : 'text-unknown bg-unknown-bg';
+  const tone =
+    sign === '+'
+      ? 'text-met bg-met-bg'
+      : sign === '-'
+        ? 'text-fail bg-fail-bg'
+        : 'text-unknown bg-unknown-bg';
   const Icon = sign === '+' ? Plus : sign === '-' ? Minus : RefreshCw;
   return (
     <li className="flex gap-3 px-5 py-3 text-[14px]">
-      <span className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] ${tone}`} aria-label={sign === '+' ? 'added' : sign === '-' ? 'removed' : 'changed'}>
+      <span
+        className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] ${tone}`}
+        role="img"
+        aria-label={sign === '+' ? 'added' : sign === '-' ? 'removed' : 'changed'}
+      >
         <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
       </span>
       <div className="min-w-0">

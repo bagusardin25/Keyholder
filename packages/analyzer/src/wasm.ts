@@ -289,9 +289,9 @@ function skipImmediates(op: number, r: Reader): void {
     return;
   }
   if (op === 0x3f || op === 0x40) return void r.byte(); // memory.size/grow
-  if (op === 0x41 || op === 0x42) return r.skipLeb();
-  if (op === 0x43) return r.skip(4);
-  if (op === 0x44) return r.skip(8);
+  if (op === 0x41 || op === 0x42) return void r.skipLeb();
+  if (op === 0x43) return void r.skip(4);
+  if (op === 0x44) return void r.skip(8);
   if (op >= 0x45 && op <= 0xc4) return; // numeric and sign-extension ops
   if (op === 0xd0) return void r.byte(); // ref.null
   if (op === 0xd1) return; // ref.is_null

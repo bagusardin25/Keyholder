@@ -6,7 +6,14 @@ import { ThemeToggle } from './theme-toggle';
 export function KeyholderMark({ className = '' }: { className?: string }) {
   // A key bow drawn as a ledger ring with a single bit: the product's only logo element.
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    >
       <circle cx="8" cy="12" r="4.25" />
       <path d="M12.25 12H21M17.5 12v3.25M20.5 12v2.25" strokeLinecap="round" />
       <circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none" />
@@ -39,7 +46,8 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 py-6 text-[13px] text-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          Read-only on mainnet. Facts come from Soroban RPC and Horizon, each with the ledger it was read at. No safety score.
+          Read-only on mainnet. Facts come from Soroban RPC and Horizon, each with the ledger it was read at.
+          No safety score.
         </p>
         <p className="flex gap-4">
           <Link className="link" href="/report#method">

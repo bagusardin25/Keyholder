@@ -26,7 +26,13 @@ export function LedgerPulse() {
           const res = await fetch('/api/ledger?network=mainnet', { cache: 'no-store' });
           if (!res.ok) throw new Error(String(res.status));
           const json = (await res.json()) as { sequence: number; protocolVersion: number; explorer: string };
-          if (!cancelled) setState({ status: 'ok', sequence: json.sequence, protocolVersion: json.protocolVersion, explorer: json.explorer });
+          if (!cancelled)
+            setState({
+              status: 'ok',
+              sequence: json.sequence,
+              protocolVersion: json.protocolVersion,
+              explorer: json.explorer,
+            });
         } catch {
           if (!cancelled) setState((s) => (s.status === 'ok' ? s : { status: 'error' }));
         }
@@ -73,8 +79,18 @@ export function LedgerPulse() {
   }
 
   return (
-    <span className={base} title={state.status === 'error' ? 'Public Soroban RPC did not answer. Reports fall back to recorded data.' : undefined}>
-      <span aria-hidden="true" className={`size-1.5 rounded-full ${state.status === 'error' ? 'bg-fail' : 'bg-ink-3 animate-shimmer'}`} />
+    <span
+      className={base}
+      title={
+        state.status === 'error'
+          ? 'Public Soroban RPC did not answer. Reports fall back to recorded data.'
+          : undefined
+      }
+    >
+      <span
+        aria-hidden="true"
+        className={`size-1.5 rounded-full ${state.status === 'error' ? 'bg-fail' : 'bg-ink-3 animate-shimmer'}`}
+      />
       {state.status === 'error' ? 'RPC unreachable' : 'reading ledger…'}
     </span>
   );

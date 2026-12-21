@@ -4,7 +4,15 @@
  * Contracts (C…) are rounded squares; accounts (G…/M…) are circles.
  * Decorative: the address itself is always shown as text next to it.
  */
-export function Identicon({ value, size = 20, className = '' }: { value: string; size?: number; className?: string }) {
+export function Identicon({
+  value,
+  size = 20,
+  className = '',
+}: {
+  value: string;
+  size?: number;
+  className?: string;
+}) {
   const { cells, hue } = pattern(value);
   const isContract = value.startsWith('C');
   // Saturation and lightness come from the theme; the hue is the address's own.
@@ -21,12 +29,23 @@ export function Identicon({ value, size = 20, className = '' }: { value: string;
       shapeRendering="crispEdges"
     >
       <defs>
-        <clipPath id={clipId}>{isContract ? <rect width="7" height="7" rx="1.6" /> : <circle cx="3.5" cy="3.5" r="3.5" />}</clipPath>
+        <clipPath id={clipId}>
+          {isContract ? <rect width="7" height="7" rx="1.6" /> : <circle cx="3.5" cy="3.5" r="3.5" />}
+        </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
         <rect width="7" height="7" style={{ fill: bg }} />
         {cells.map((on, i) =>
-          on ? <rect key={i} x={1 + (i % 5)} y={1 + Math.floor(i / 5)} width="1" height="1" style={{ fill: fg }} /> : null,
+          on ? (
+            <rect
+              key={i}
+              x={1 + (i % 5)}
+              y={1 + Math.floor(i / 5)}
+              width="1"
+              height="1"
+              style={{ fill: fg }}
+            />
+          ) : null,
         )}
       </g>
     </svg>
@@ -51,7 +70,7 @@ function pattern(value: string): { cells: boolean[]; hue: number } {
   const half: boolean[] = [];
   for (let i = 0; i < 15; i++) half.push((next() & 3) !== 0 ? (next() & 1) === 1 : false);
   // Guarantee a visible mark: at least 4 of the 15 independent cells are on.
-  if (half.filter(Boolean).length < 4) [1, 6, 7, 12].forEach((i) => (half[i] = true));
+  if (half.filter(Boolean).length < 4) for (const i of [1, 6, 7, 12]) half[i] = true;
   const cells: boolean[] = [];
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 5; col++) {

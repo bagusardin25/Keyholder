@@ -69,7 +69,8 @@ export function classifyAccount(account: HorizonAccount | null): Control {
         ? `Any one of ${active.filter((s) => s.weight >= need).length} keys can act alone.`
         : 'One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it.';
   }
-  if (nonKeySigners.length) control.note = `${control.note ? `${control.note} ` : ''}Includes ${nonKeySigners.length} non-key signer(s) (pre-auth tx or hash-x).`;
+  if (nonKeySigners.length)
+    control.note = `${control.note ? `${control.note} ` : ''}Includes ${nonKeySigners.length} non-key signer(s) (pre-auth tx or hash-x).`;
   return control;
 }
 
@@ -77,6 +78,9 @@ export async function resolveAccountControl(config: NetworkConfig, account: stri
   try {
     return classifyAccount(await fetchHorizonAccount(config, account));
   } catch (e) {
-    return { type: 'unknown', reason: `Horizon lookup failed: ${e instanceof Error ? e.message : String(e)}` };
+    return {
+      type: 'unknown',
+      reason: `Horizon lookup failed: ${e instanceof Error ? e.message : String(e)}`,
+    };
   }
 }

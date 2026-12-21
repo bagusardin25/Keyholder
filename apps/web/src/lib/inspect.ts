@@ -1,5 +1,5 @@
 import 'server-only';
-import { inspectContract, KeyholderError, type ContractReport, type Network } from '@keyholder/analyzer';
+import { type ContractReport, inspectContract, KeyholderError, type Network } from '@keyholder/analyzer';
 import { FIXTURE_LABELS } from '@/data/fixtures';
 import { recordedReport } from './recorded';
 
@@ -28,13 +28,20 @@ export async function getReport(network: Network, contractId: string): Promise<S
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return { report: hit.value, source: 'live' };
   try {
-    const report = await inspectContract(contractId, { network, ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}) });
+    const report = await inspectContract(contractId, {
+      network,
+      ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}),
+    });
     cache.set(key, { at: Date.now(), value: report });
     return { report, source: 'live' };
   } catch (e) {
     const recorded = recordedReport(network, contractId);
     if (recorded && e instanceof KeyholderError && e.code === 'rpc_unavailable') {
-      return { report: recorded, source: 'recorded', fallbackReason: 'All public RPC endpoints failed just now.' };
+      return {
+        report: recorded,
+        source: 'recorded',
+        fallbackReason: 'All public RPC endpoints failed just now.',
+      };
     }
     throw e;
   }
@@ -42,7 +49,9 @@ export async function getReport(network: Network, contractId: string): Promise<S
 
 export function errorStatus(e: unknown): { status: number; code: string; message: string } {
   if (e instanceof KeyholderError) {
-    const status = { invalid_id: 400, not_found: 404, rpc_unavailable: 503, not_wasm: 400, too_large: 413 }[e.code];
+    const status = { invalid_id: 400, not_found: 404, rpc_unavailable: 503, not_wasm: 400, too_large: 413 }[
+      e.code
+    ];
     return { status, code: e.code, message: e.message };
   }
   return { status: 500, code: 'internal', message: e instanceof Error ? e.message : 'Unexpected error' };

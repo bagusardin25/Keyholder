@@ -1,38 +1,38 @@
 /** `inspectContract`: one contract ID in, one ContractReport out. */
 import { StrKey } from '@stellar/stellar-sdk';
 import { readCode } from './code-cache.ts';
-import { followControllers } from './controllers.ts';
 import type { SpecUnion } from './contract-meta.ts';
 import { SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
+import { followControllers } from './controllers.ts';
 import { readExecutableTag, readInstance, readNetworkProtocol, simulateRead } from './ledger.ts';
 import { explorerUrl, FallbackRpc, NETWORKS, type RpcOptions } from './network.ts';
 import {
+  type AddressRef,
   addressesFromStorage,
   findPersistentPowers,
   powerEvidence,
   resolveControl,
-  type AddressRef,
 } from './powers.ts';
-import { proveFleet, proveUpgrades, readOutcome, type RawProof } from './proof.ts';
+import { proveFleet, proveUpgrades, type RawProof, readOutcome } from './proof.ts';
 import { readinessChecks } from './readiness.ts';
 import { SAC_DOCS, SAC_FUNCTIONS } from './sac.ts';
 import { renderScVal } from './scval.ts';
 import { standardsChecklist } from './standards.ts';
 import { provenPaths, summarize } from './summary.ts';
 import {
-  KeyholderError,
   type CodeFacts,
   type ContractReport,
   type Control,
   type Controller,
   type Evidence,
+  KeyholderError,
   type Network,
   type Power,
   type Role,
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.4.0';
+export const ANALYZER_VERSION = '0.4.1';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -55,7 +55,10 @@ export interface InspectOptions extends RpcOptions {
 export async function inspectContract(contractId: string, opts: InspectOptions): Promise<ContractReport> {
   const id = contractId.trim();
   if (!StrKey.isValidContract(id)) {
-    throw new KeyholderError('invalid_id', `"${contractId}" is not a valid contract ID (expected a C… strkey).`);
+    throw new KeyholderError(
+      'invalid_id',
+      `"${contractId}" is not a valid contract ID (expected a C… strkey).`,
+    );
   }
   const config = NETWORKS[opts.network];
   const rpc = new FallbackRpc(config, opts);
@@ -81,7 +84,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     code = facts;
     unions = metaRaw.unions;
     if (metaRaw.undecodable.length) notes.push(`Could not decode: ${metaRaw.undecodable.join(', ')}.`);
-    if (!facts.callGraphComplete) notes.push('The code section could not be fully decoded; upgrade paths are based on imports only.');
+    if (!facts.callGraphComplete)
+      notes.push('The code section could not be fully decoded; upgrade paths are based on imports only.');
   }
 
   // Where power lives: instance storage, role-like persistent keys from the spec, and the CAP-85 owner.
@@ -89,7 +93,12 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   const fromPersistent = code ? await findPersistentPowers(rpc, id, unions) : { powers: [], references: [] };
   const found: (AddressRef & { role: Role })[] = [...fromInstance.powers, ...fromPersistent.powers];
   if (executable.kind === 'external_ref') {
-    found.push({ address: executable.owner, foundAt: `executable.external_ref (tag "${executable.tag}")`, storage: 'executable', role: 'external_ref_owner' });
+    found.push({
+      address: executable.owner,
+      foundAt: `executable.external_ref (tag "${executable.tag}")`,
+      storage: 'executable',
+      role: 'external_ref_owner',
+    });
   }
   const unique = dedupe(found);
 
@@ -101,7 +110,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
       opts.controls?.set(a, shared);
       return shared;
     };
-    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await read(a)] as const))) controls.set(a, c);
+    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await read(a)] as const)))
+      controls.set(a, c);
   };
   const resolvingFound = resolveAll(unique.map((p) => p.address));
 
@@ -122,22 +132,36 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
               simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
             });
     } catch (e) {
-      notes.push(`The upgrade could not be simulated, so who can upgrade is read from storage only. ${e instanceof Error ? e.message : String(e)}`);
+      notes.push(
+        `The upgrade could not be simulated, so who can upgrade is read from storage only. ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
     for (const p of raw.filter((x) => x.status === 'proven')) {
       for (const address of p.signers) {
-        if (!unique.some((u) => u.address === address)) unique.push({ address, foundAt: `${p.fn}()${fleetOwner ? ' on the fleet owner' : ''}`, storage: 'simulation', role: 'upgrade_signer' });
+        if (!unique.some((u) => u.address === address))
+          unique.push({
+            address,
+            foundAt: `${p.fn}()${fleetOwner ? ' on the fleet owner' : ''}`,
+            storage: 'simulation',
+            role: 'upgrade_signer',
+          });
       }
     }
   }
 
   await resolvingFound;
   await resolveAll(unique.map((p) => p.address)); // signers that only the simulation showed
-  const proofs: UpgradeProof[] = raw.map((p) => ({ ...p, ...(fleetOwner ? { owner: fleetOwner } : {}), signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })) }));
+  const proofs: UpgradeProof[] = raw.map((p) => ({
+    ...p,
+    ...(fleetOwner ? { owner: fleetOwner } : {}),
+    signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })),
+  }));
 
   // A contract has to sign: find out who runs that contract.
   let controllers: Controller[] = [];
-  const contractSigner = provenPaths(proofs).flatMap((p) => p.signers).find((s) => s.control.type === 'contract' && s.address !== id);
+  const contractSigner = provenPaths(proofs)
+    .flatMap((p) => p.signers)
+    .find((s) => s.control.type === 'contract' && s.address !== id);
   if (contractSigner && code) {
     try {
       controllers = await followControllers({
@@ -151,7 +175,9 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
         },
       });
     } catch (e) {
-      notes.push(`Who runs the contract that has to sign could not be read. ${e instanceof Error ? e.message : String(e)}`);
+      notes.push(
+        `Who runs the contract that has to sign could not be read. ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
   const powers: Power[] = unique.map((p) => ({
@@ -159,17 +185,31 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     control: controls.get(p.address) ?? UNRESOLVED,
     evidence: powerEvidence(rpc, p.address),
   }));
-  if (powers.some((p) => p.control.type === 'single_key' || p.control.type === 'multisig' || p.control.type === 'locked')) {
+  if (
+    powers.some(
+      (p) => p.control.type === 'single_key' || p.control.type === 'multisig' || p.control.type === 'locked',
+    )
+  ) {
     powers.forEach((p) => {
-      if (p.address.startsWith('G')) p.evidence.push({ label: 'How Soroban checks account signatures (medium threshold)', url: SOROBAN_ACCOUNT_AUTH_SOURCE });
+      if (p.address.startsWith('G'))
+        p.evidence.push({
+          label: 'How Soroban checks account signatures (medium threshold)',
+          url: SOROBAN_ACCOUNT_AUTH_SOURCE,
+        });
     });
   }
 
   const functions = code?.functions ?? (executable.kind === 'stellar_asset' ? SAC_FUNCTIONS : []);
   const evidence: Evidence[] = [
     { label: 'Contract on StellarExpert', url: explorerUrl(opts.network, 'contract', id) },
-    { label: `Ledger ${net.sequence} on StellarExpert`, url: explorerUrl(opts.network, 'ledger', net.sequence) },
-    { label: `Instance last modified at ledger ${inst.lastModifiedLedger}`, url: explorerUrl(opts.network, 'ledger', inst.lastModifiedLedger) },
+    {
+      label: `Ledger ${net.sequence} on StellarExpert`,
+      url: explorerUrl(opts.network, 'ledger', net.sequence),
+    },
+    {
+      label: `Instance last modified at ledger ${inst.lastModifiedLedger}`,
+      url: explorerUrl(opts.network, 'ledger', inst.lastModifiedLedger),
+    },
   ];
 
   const report: ContractReport = {
@@ -191,7 +231,14 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     proofs,
     controllers,
     readiness: [],
-    standards: standardsChecklist({ executable, ...(code ? { code } : {}), functions, powers, proofs, controllers }),
+    standards: standardsChecklist({
+      executable,
+      ...(code ? { code } : {}),
+      functions,
+      powers,
+      proofs,
+      controllers,
+    }),
     evidence,
     notes,
   };
@@ -216,7 +263,12 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
 }
 
 /** Reads a CAP-85 owner like any other contract, then simulates the function that rewrites the tag. */
-async function proveOwner(rpc: FallbackRpc, owner: string, tag: string, wasmHash: string): Promise<RawProof[]> {
+async function proveOwner(
+  rpc: FallbackRpc,
+  owner: string,
+  tag: string,
+  wasmHash: string,
+): Promise<RawProof[]> {
   const inst = await readInstance(rpc, owner);
   if (inst.executable.kind !== 'wasm') return [];
   const { metaRaw, ...code } = await readCode(rpc, inst.executable.wasmHash);
@@ -227,7 +279,8 @@ async function proveOwner(rpc: FallbackRpc, owner: string, tag: string, wasmHash
     code,
     callers: callersFrom([...addressesFromStorage(inst.storage, 'instance').powers, ...persistent.powers]),
     passphrase: rpc.config.passphrase,
-    simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), owner, undefined, { tag }),
+    simulate: async (tx) =>
+      readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), owner, undefined, { tag }),
     tag,
   });
 }

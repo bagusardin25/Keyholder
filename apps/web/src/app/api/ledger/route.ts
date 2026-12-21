@@ -1,4 +1,4 @@
-import { FallbackRpc, NETWORKS, explorerUrl } from '@keyholder/analyzer';
+import { explorerUrl, FallbackRpc, NETWORKS } from '@keyholder/analyzer';
 import { isNetwork } from '@/lib/inspect';
 
 export const runtime = 'nodejs';
@@ -8,7 +8,10 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const network = new URL(req.url).searchParams.get('network') ?? 'mainnet';
   if (!isNetwork(network)) {
-    return Response.json({ error: { code: 'invalid_network', message: 'network must be mainnet or testnet' } }, { status: 400 });
+    return Response.json(
+      { error: { code: 'invalid_network', message: 'network must be mainnet or testnet' } },
+      { status: 400 },
+    );
   }
   const rpc = new FallbackRpc(NETWORKS[network], { timeoutMs: 5000 });
   try {

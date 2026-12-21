@@ -21,7 +21,13 @@ export interface FollowArgs {
   resolve: (addresses: string[]) => Promise<Map<string, Control>>;
 }
 
-export async function followControllers({ rpc, target, wasmHash, signer, resolve }: FollowArgs): Promise<Controller[]> {
+export async function followControllers({
+  rpc,
+  target,
+  wasmHash,
+  signer,
+  resolve,
+}: FollowArgs): Promise<Controller[]> {
   const chain: Controller[] = [];
   const seen = new Set([target]);
   let next: string | undefined = signer;
@@ -36,13 +42,29 @@ export async function followControllers({ rpc, target, wasmHash, signer, resolve
   return chain;
 }
 
-async function readController(rpc: FallbackRpc, id: string, target: string, wasmHash: string, resolve: FollowArgs['resolve'], seen: ReadonlySet<string>): Promise<Controller> {
-  const none = (detail: string): Controller => ({ contractId: id, basis: 'none', by: 'unknown', signers: [], detail });
+async function readController(
+  rpc: FallbackRpc,
+  id: string,
+  target: string,
+  wasmHash: string,
+  resolve: FollowArgs['resolve'],
+  seen: ReadonlySet<string>,
+): Promise<Controller> {
+  const none = (detail: string): Controller => ({
+    contractId: id,
+    basis: 'none',
+    by: 'unknown',
+    signers: [],
+    detail,
+  });
   const inst = await readInstance(rpc, id);
-  if (inst.executable.kind !== 'wasm') return none('This contract does not store code of its own, so Keyholder did not read who runs it.');
+  if (inst.executable.kind !== 'wasm')
+    return none('This contract does not store code of its own, so Keyholder did not read who runs it.');
   const { metaRaw, ...code } = await readCode(rpc, inst.executable.wasmHash);
   const persistent = await findPersistentPowers(rpc, id, metaRaw.unions);
-  const roles = [...addressesFromStorage(inst.storage, 'instance').powers, ...persistent.powers].filter((p) => !seen.has(p.address)); // contracts already passed are what this one controls
+  const roles = [...addressesFromStorage(inst.storage, 'instance').powers, ...persistent.powers].filter(
+    (p) => !seen.has(p.address),
+  ); // contracts already passed are what this one controls
 
   const proofs = await proveThrough({
     contractId: id,
@@ -51,12 +73,20 @@ async function readController(rpc: FallbackRpc, id: string, target: string, wasm
     code,
     callers: [...new Set(roles.map((r) => r.address))].slice(0, MAX_CALLERS),
     passphrase: rpc.config.passphrase,
-    simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id, undefined, { target }),
+    simulate: async (tx) =>
+      readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id, undefined, { target }),
   });
   const proof = proofs.find((p) => p.status === 'anyone') ?? proofs[0];
   if (proof) {
     const signers = await withControls(proof.signers, resolve);
-    const step: Controller = { contractId: id, basis: 'simulation', by: proof.status === 'anyone' ? 'anyone' : describeSigners(signers), signers, fn: proof.fn, detail: proof.detail };
+    const step: Controller = {
+      contractId: id,
+      basis: 'simulation',
+      by: proof.status === 'anyone' ? 'anyone' : describeSigners(signers),
+      signers,
+      fn: proof.fn,
+      detail: proof.detail,
+    };
     if (proof.delaySeconds !== undefined) step.delaySeconds = proof.delaySeconds;
     if (proof.txXdr) step.txXdr = proof.txXdr;
     return step;
@@ -64,13 +94,24 @@ async function readController(rpc: FallbackRpc, id: string, target: string, wasm
 
   const set = await readSignerSet(rpc, id, code);
   if (set) {
-    return { contractId: id, basis: 'getters', by: `${set.required} of ${set.total} signers`, signers: [], detail: `The contract’s own ${set.from} report ${set.required} required signatures and ${set.total} signers. Its signers are keys inside the contract, not Stellar accounts.` };
+    return {
+      contractId: id,
+      basis: 'getters',
+      by: `${set.required} of ${set.total} signers`,
+      signers: [],
+      detail: `The contract’s own ${set.from} report ${set.required} required signatures and ${set.total} signers. Its signers are keys inside the contract, not Stellar accounts.`,
+    };
   }
 
   // Prefer keys that say admin or owner. A key such as `Controller` may name something this contract manages.
-  const named = roles.filter((r) => /admin|owner/i.test(r.foundAt) && (r.role === 'admin' || r.role === 'owner'));
+  const named = roles.filter(
+    (r) => /admin|owner/i.test(r.foundAt) && (r.role === 'admin' || r.role === 'owner'),
+  );
   const holders = named.length ? named : roles.filter((r) => r.role === 'admin' || r.role === 'owner');
-  if (!holders.length) return none('Keyholder found no function it can simulate, no signer list and no role holder in this contract’s storage.');
+  if (!holders.length)
+    return none(
+      'Keyholder found no function it can simulate, no signer list and no role holder in this contract’s storage.',
+    );
   const signers = await withControls([...new Set(holders.map((h) => h.address))], resolve);
   return {
     contractId: id,
@@ -83,16 +124,26 @@ async function readController(rpc: FallbackRpc, id: string, target: string, wasm
 
 async function withControls(addresses: string[], resolve: FollowArgs['resolve']): Promise<ProofSigner[]> {
   const controls = await resolve(addresses);
-  return addresses.map((address) => ({ address, control: controls.get(address) ?? { type: 'unknown', reason: 'not resolved' } }));
+  return addresses.map((address) => ({
+    address,
+    control: controls.get(address) ?? { type: 'unknown', reason: 'not resolved' },
+  }));
 }
 
 /** Reads m-of-n from a contract that reports it, such as a custom account with threshold() and total_signers(). */
-async function readSignerSet(rpc: FallbackRpc, id: string, code: CodeFacts): Promise<{ required: number; total: number; from: string } | undefined> {
-  const getter = (names: string[]) => names.find((n) => code.functions.some((f) => f.name === n && f.inputs.length === 0));
+async function readSignerSet(
+  rpc: FallbackRpc,
+  id: string,
+  code: CodeFacts,
+): Promise<{ required: number; total: number; from: string } | undefined> {
+  const getter = (names: string[]) =>
+    names.find((n) => code.functions.some((f) => f.name === n && f.inputs.length === 0));
   const threshold = getter(['threshold', 'get_threshold']);
   const signers = getter(['total_signers', 'get_signers', 'signers', 'get_owners', 'owners']);
   if (!threshold || !signers) return undefined;
-  const [required, list] = await Promise.all([threshold, signers].map((n) => simulateRead(rpc, id, n).catch(() => undefined)));
+  const [required, list] = await Promise.all(
+    [threshold, signers].map((n) => simulateRead(rpc, id, n).catch(() => undefined)),
+  );
   const total = Array.isArray(list) ? list.length : Number(list);
   const need = Number(required);
   if (!Number.isInteger(need) || !Number.isInteger(total) || need < 1 || total < need) return undefined;

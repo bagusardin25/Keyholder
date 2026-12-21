@@ -1,9 +1,16 @@
-import Link from 'next/link';
+import {
+  type ContractReport,
+  type Control,
+  describeSigners,
+  formatDelay,
+  mainHolder,
+  provenPaths,
+} from '@keyholder/analyzer';
 import { ArrowRight, ArrowUp } from 'lucide-react';
-import { describeSigners, formatDelay, mainHolder, provenPaths, type ContractReport, type Control } from '@keyholder/analyzer';
+import Link from 'next/link';
 import { CliCard } from '@/components/cli-card';
 import { ContractForm } from '@/components/contract-form';
-import { ExampleChips, HeroCaption, HeroStageHud, type ExampleChip } from '@/components/hero-examples';
+import { type ExampleChip, ExampleChips, HeroCaption, HeroStageHud } from '@/components/hero-examples';
 import { OrbitKeys } from '@/components/orbit-keys';
 import { InspectJump, OutroStage } from '@/components/outro';
 import { PageRail, type RailSection } from '@/components/page-rail';
@@ -28,8 +35,13 @@ function chipTag(report: ContractReport): string {
   return codeCanChange === 'yes' ? changedBy : codeCanChange === 'no' ? 'fixed code' : codeCanChange;
 }
 
-const HOST_CALL = { replace_code: 'update_current_contract_wasm', switch_to_external_ref: 'update_current_contract_executable_ref' } as const;
-const M = ({ children }: { children: React.ReactNode }) => <span className="font-mono text-[12.5px] text-ink">{children}</span>;
+const HOST_CALL = {
+  replace_code: 'update_current_contract_wasm',
+  switch_to_external_ref: 'update_current_contract_executable_ref',
+} as const;
+const M = ({ children }: { children: React.ReactNode }) => (
+  <span className="font-mono text-[12.5px] text-ink">{children}</span>
+);
 
 /** Sections of this page, in order, for the rail on the right edge. Each `id` is set on its section below. */
 const RAIL: RailSection[] = [
@@ -44,7 +56,11 @@ const RAIL: RailSection[] = [
 type SignerSet = Extract<Control, { type: 'multisig' | 'single_key' }>;
 
 /** The three reads, each with what it found in the example report (no invented numbers). */
-function storyChapters(report: ContractReport, label: string, signers: SignerSet | undefined): StoryChapter[] {
+function storyChapters(
+  report: ContractReport,
+  label: string,
+  signers: SignerSet | undefined,
+): StoryChapter[] {
   const fns = report.code?.functions ?? [];
   const privileged = fns.filter((f) => f.privileged).length;
   const path = report.code?.upgradePaths[0];
@@ -59,17 +75,20 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
       title: 'Can the code change?',
       body: (
         <>
-          It walks the Wasm call graph from every exported function to the host calls that replace code (<M>update_current_contract_wasm</M>,
-          CAP-85 executable references) and to <M>require_auth</M>.
+          It walks the Wasm call graph from every exported function to the host calls that replace code (
+          <M>update_current_contract_wasm</M>, CAP-85 executable references) and to <M>require_auth</M>.
         </>
       ),
       example: (
         <>
-          <span className="text-ink">{label}:</span> {fns.length} exported functions, {privileged} look privileged.{' '}
+          <span className="text-ink">{label}:</span> {fns.length} exported functions, {privileged} look
+          privileged.{' '}
           {path ? (
             <>
               <M>{path.fn}()</M> reaches <M>{HOST_CALL[path.capability]}</M>
-              {path.authCheckReachable ? ', with a require_auth check reachable.' : ', with no require_auth check reachable.'}
+              {path.authCheckReachable
+                ? ', with a require_auth check reachable.'
+                : ', with no require_auth check reachable.'}
             </>
           ) : (
             'No export reaches a host call that replaces code.'
@@ -83,14 +102,16 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
       title: 'Whose signature does it take?',
       body: (
         <>
-          It simulates the upgrade on the live contract and reads which address the network asks to sign, and whether the change waits first.
-          Then it reads how many of that account’s signers reach the medium threshold Soroban uses. Nothing is signed or sent.
+          It simulates the upgrade on the live contract and reads which address the network asks to sign, and
+          whether the change waits first. Then it reads how many of that account’s signers reach the medium
+          threshold Soroban uses. Nothing is signed or sent.
         </>
       ),
       example:
         proof && holder ? (
           <>
-            <span className="text-ink">{label}:</span> the simulated <M>{proof.fn}()</M> asked for <M>{shortId(holder.address)}</M>.{' '}
+            <span className="text-ink">{label}:</span> the simulated <M>{proof.fn}()</M> asked for{' '}
+            <M>{shortId(holder.address)}</M>.{' '}
             <span className="text-accent">That takes {describeSigners(proof.signers)}</span>
             {proof.delaySeconds !== undefined
               ? `, and the change waits about ${formatDelay(proof.delaySeconds)}.`
@@ -100,7 +121,8 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
           </>
         ) : holder && signers ? (
           <>
-            <span className="text-ink">{label}:</span> {holder.storage} key <M>{holder.foundAt}</M> holds <M>{shortId(holder.address)}</M>.{' '}
+            <span className="text-ink">{label}:</span> {holder.storage} key <M>{holder.foundAt}</M> holds{' '}
+            <M>{shortId(holder.address)}</M>.{' '}
             <span className="text-accent">
               {signers.required} of its {signers.total} signers
             </span>{' '}
@@ -118,13 +140,14 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
       title: 'What does it mean?',
       body: (
         <>
-          Each finding maps to a line of SDF’s DeFi security standards and to Protocol 28–30 changes (fleet upgrades, muxed W addresses), with
-          a link to check it yourself. There is no overall score.
+          Each finding maps to a line of SDF’s DeFi security standards and to Protocol 28–30 changes (fleet
+          upgrades, muxed W addresses), with a link to check it yourself. There is no overall score.
         </>
       ),
       example: (
         <>
-          <span className="text-ink">{label}:</span> <span className="whitespace-nowrap text-met">✓ {count('met')} met</span> ·{' '}
+          <span className="text-ink">{label}:</span>{' '}
+          <span className="whitespace-nowrap text-met">✓ {count('met')} met</span> ·{' '}
           <span className="text-fail">
             ✗ {count('not_met')} not met{notMet.length > 0 ? ` (${notMet.join(', ')})` : ''}
           </span>{' '}
@@ -139,12 +162,17 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
 export default function InspectPage() {
   const preview = recordedReport('mainnet', PREVIEW_ID);
   const previewLabel = labelFor('mainnet', PREVIEW_ID);
-  const isSignerSet = (c: Control | undefined): c is SignerSet => c?.type === 'multisig' || c?.type === 'single_key';
+  const isSignerSet = (c: Control | undefined): c is SignerSet =>
+    c?.type === 'multisig' || c?.type === 'single_key';
   const mainControl = preview && mainHolder(preview)?.control;
-  const signerSet = isSignerSet(mainControl) ? mainControl : preview?.powers.map((p) => p.control).find(isSignerSet);
+  const signerSet = isSignerSet(mainControl)
+    ? mainControl
+    : preview?.powers.map((p) => p.control).find(isSignerSet);
   const sceneData = preview ? sceneDataFrom(preview) : null;
   const exampleName = previewLabel?.label ?? 'Example contract';
-  const orbit = signerSet ? <OrbitKeys required={signerSet.required} total={signerSet.total} className="size-full" /> : null;
+  const orbit = signerSet ? (
+    <OrbitKeys required={signerSet.required} total={signerSet.total} className="size-full" />
+  ) : null;
 
   /* Every example chip carries the orbit and caption for its own recorded report. */
   const chips: ExampleChip[] = EXAMPLES.flatMap((e) => {
@@ -167,9 +195,24 @@ export default function InspectPage() {
 
   const eco = buildEcosystemReport();
   const stats = [
-    { label: 'Code can be replaced', count: eco.replaceable, of: eco.contracts, note: 'contracts with a function that swaps the Wasm' },
-    { label: 'Signer proven', count: eco.proven, of: eco.replaceable, note: 'of those, a simulated upgrade showed whose signature it takes' },
-    { label: 'One signature is enough', count: eco.protocolsOneSignature, of: eco.protocolsReplaceable, note: 'projects where one key can replace a contract’s code at once' },
+    {
+      label: 'Code can be replaced',
+      count: eco.replaceable,
+      of: eco.contracts,
+      note: 'contracts with a function that swaps the Wasm',
+    },
+    {
+      label: 'Signer proven',
+      count: eco.proven,
+      of: eco.replaceable,
+      note: 'of those, a simulated upgrade showed whose signature it takes',
+    },
+    {
+      label: 'One signature is enough',
+      count: eco.protocolsOneSignature,
+      of: eco.protocolsReplaceable,
+      note: 'projects where one key can replace a contract’s code at once',
+    },
   ];
 
   return (
@@ -179,7 +222,10 @@ export default function InspectPage() {
       <PageRail sections={RAIL} />
       <div className="relative z-10 mx-auto max-w-[1120px] px-4 sm:px-6">
         {/* Ultra-subtle 3-line architectural column guides behind content (desktop). */}
-        <div aria-hidden="true" className="grid-guides pointer-events-none absolute inset-y-0 inset-x-4 -z-10 hidden sm:inset-x-6 lg:block" />
+        <div
+          aria-hidden="true"
+          className="grid-guides pointer-events-none absolute inset-y-0 inset-x-4 -z-10 hidden sm:inset-x-6 lg:block"
+        />
 
         <section
           id="inspect"
@@ -194,8 +240,9 @@ export default function InspectPage() {
               Who can change <span className="text-accent">this contract?</span>
             </h1>
             <p className="mt-4 max-w-[52ch] text-[16px] text-ink-2">
-              Paste a contract ID. Keyholder simulates an upgrade on the live contract, without signing or sending anything, and shows whose
-              signature the network asks for, how many keys that takes, and how long the change has to wait.
+              Paste a contract ID. Keyholder simulates an upgrade on the live contract, without signing or
+              sending anything, and shows whose signature the network asks for, how many keys that takes, and
+              how long the change has to wait.
             </p>
             <div className="mt-7">
               <ContractForm />
@@ -203,14 +250,22 @@ export default function InspectPage() {
             <div className="mt-1">
               <p className="text-[13px] text-ink-2">
                 Or try a real mainnet contract
-                <span className="hidden [@media(hover:hover)]:lg:inline"> (point at one to see its key state &amp; orbit)</span>:
+                <span className="hidden [@media(hover:hover)]:lg:inline">
+                  {' '}
+                  (point at one to see its key state &amp; orbit)
+                </span>
+                :
               </p>
               <ExampleChips items={chips} baseIndex={baseIndex} />
             </div>
           </div>
           {signerSet && preview && (
             <figure className="order-first mx-auto w-full max-w-[480px] lg:order-none">
-              <SceneStage id="hero" className="mx-auto h-[188px] w-full sm:h-[260px] lg:viewfinder lg:aspect-square lg:h-auto" fallback={orbit}>
+              <SceneStage
+                id="hero"
+                className="mx-auto h-[188px] w-full sm:h-[260px] lg:viewfinder lg:aspect-square lg:h-auto"
+                fallback={orbit}
+              >
                 <HeroStageHud examples={heroExamples} baseIndex={baseIndex} />
                 <p
                   aria-hidden="true"
@@ -229,23 +284,39 @@ export default function InspectPage() {
         {preview && (
           <section id="example" aria-label="Example report" className="scroll-mt-20 pb-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[13px] text-ink-2">Example report: real analyzer output for {previewLabel?.label ?? 'a mainnet contract'}</p>
+              <p className="text-[13px] text-ink-2">
+                Example report: real analyzer output for {previewLabel?.label ?? 'a mainnet contract'}
+              </p>
               <ArrowLink href={`/contract/mainnet/${PREVIEW_ID}`} className="text-[13px]">
                 Read it live, with code and readiness
               </ArrowLink>
             </div>
-            <ReportView report={preview} source="recorded" compact {...(previewLabel ? { label: previewLabel.label } : {})} />
+            <ReportView
+              report={preview}
+              source="recorded"
+              compact
+              {...(previewLabel ? { label: previewLabel.label } : {})}
+            />
           </section>
         )}
 
-        <section id="why" aria-labelledby="why-title" className="section-rule mt-20 scroll-mt-16 border-t border-line pt-12">
+        <section
+          id="why"
+          aria-labelledby="why-title"
+          className="section-rule mt-20 scroll-mt-16 border-t border-line pt-12"
+        >
           <p className="eyebrow">Why read the keys</p>
-          <h2 id="why-title" className="mt-4 max-w-[930px] font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[1.06]">
+          <h2
+            id="why-title"
+            className="mt-4 max-w-[930px] font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[1.06]"
+          >
             <ScrollFill
               parts={[
                 { text: 'If a contract’s code can be replaced,' },
                 { text: 'someone holds the key.', accent: true },
-                { text: 'Role names in storage only suggest who. Keyholder runs the upgrade in a simulation and sees who has to sign.' },
+                {
+                  text: 'Role names in storage only suggest who. Keyholder runs the upgrade in a simulation and sees who has to sign.',
+                },
               ]}
             />
           </h2>
@@ -257,9 +328,12 @@ export default function InspectPage() {
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line ring-1 ring-line lg:grid-cols-4">
               <div className="bg-surface p-4 sm:p-5">
                 <dt className="eyebrow">Contracts read</dt>
-                <dd className="mt-3 font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[58px]">{eco.contracts}</dd>
+                <dd className="mt-3 font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[58px]">
+                  {eco.contracts}
+                </dd>
                 <dd className="mt-3 text-[12.5px] leading-snug text-ink-2">
-                  from {eco.protocols.length} projects, mainnet ledgers {ledger(eco.ledgerRange[0])}–{ledger(eco.ledgerRange[1])}
+                  from {eco.protocols.length} projects, mainnet ledgers {ledger(eco.ledgerRange[0])}–
+                  {ledger(eco.ledgerRange[1])}
                 </dd>
               </div>
               {stats.map((s) => (
@@ -267,9 +341,14 @@ export default function InspectPage() {
                   <dt className="eyebrow">{s.label}</dt>
                   <dd className="mt-3 font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-accent tabular-nums sm:text-[58px]">
                     {s.count}
-                    <span className="ml-1.5 font-mono text-[13px] font-normal tracking-normal text-ink-2">of {s.of}</span>
+                    <span className="ml-1.5 font-mono text-[13px] font-normal tracking-normal text-ink-2">
+                      of {s.of}
+                    </span>
                   </dd>
-                  <dd aria-hidden="true" className="mt-3 h-1 overflow-hidden rounded-full bg-paper ring-1 ring-inset ring-line">
+                  <dd
+                    aria-hidden="true"
+                    className="mt-3 h-1 overflow-hidden rounded-full bg-paper ring-1 ring-inset ring-line"
+                  >
                     <span
                       className="stat-bar-fill block h-full rounded-full bg-mark"
                       style={{ width: `${s.of ? (s.count / s.of) * 100 : 0}%` }}
@@ -292,12 +371,16 @@ export default function InspectPage() {
             heading={
               <div>
                 <p className="eyebrow">How Keyholder reads a contract</p>
-                <h2 id="how-title" className="mt-4 font-display text-[28px] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[44px]">
+                <h2
+                  id="how-title"
+                  className="mt-4 font-display text-[28px] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[44px]"
+                >
                   Three reads of one <span className="text-accent">real contract</span>
                 </h2>
                 <p className="mt-3 max-w-[62ch] text-[15px] text-ink-2">
-                  Scroll to follow what the analyzer did with the {exampleName} on mainnet. Every node in the scene is a fact from
-                  that report: functions, the role holder, its signers, the standards lines.
+                  Scroll to follow what the analyzer did with the {exampleName} on mainnet. Every node in the
+                  scene is a fact from that report: functions, the role holder, its signers, the standards
+                  lines.
                 </p>
               </div>
             }
@@ -314,15 +397,19 @@ export default function InspectPage() {
         >
           <Reveal className="min-w-0">
             <p className="eyebrow">CLI · same analyzer</p>
-            <h2 id="cli-title" className="mt-4 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[36px]">
+            <h2
+              id="cli-title"
+              className="mt-4 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[36px]"
+            >
               The same report in your terminal&nbsp;and&nbsp;CI
             </h2>
             <p className="mt-3 text-[14px] text-ink-2">
-              The web app and the CLI call one library, <Code>packages/analyzer</Code>. Add <Code>--json</Code> for machine-readable output.
+              The web app and the CLI call one library, <Code>packages/analyzer</Code>. Add{' '}
+              <Code>--json</Code> for machine-readable output.
             </p>
             <p className="mt-3 text-[13px] text-ink-3">
-              Upgrading your own contract? <Code>keyholder diff</Code> lists the powers a new Wasm adds. Also on
-              the web in{' '}
+              Upgrading your own contract? <Code>keyholder diff</Code> lists the powers a new Wasm adds. Also
+              on the web in{' '}
               <Link className="link" href="/diff">
                 Diff
               </Link>
@@ -334,26 +421,33 @@ export default function InspectPage() {
           </Reveal>
         </section>
 
-        <section id="start" aria-labelledby="start-title" className="section-rule mt-20 scroll-mt-16 border-t border-line pb-2 pt-10 text-center">
-          {signerSet && <OutroStage className="mx-auto h-[34svh] max-h-[340px] min-h-[220px] w-full max-w-[540px]" fallback={orbit} />}
+        <section
+          id="start"
+          aria-labelledby="start-title"
+          className="section-rule mt-20 scroll-mt-16 border-t border-line pb-2 pt-10 text-center"
+        >
+          {signerSet && (
+            <OutroStage
+              className="mx-auto h-[34svh] max-h-[340px] min-h-[220px] w-full max-w-[540px]"
+              fallback={orbit}
+            />
+          )}
           <p className="eyebrow mt-5">Read-only · no wallet · mainnet and testnet</p>
           <h2
             id="start-title"
             className="mx-auto mt-3 max-w-[15ch] font-display text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[64px] sm:tracking-[-0.04em]"
           >
-            <ScrollFill parts={[{ text: 'Read the keys' }, { text: 'before you trust the code.', accent: true }]} start="top 92%" end="bottom 72%" />
+            <ScrollFill
+              parts={[{ text: 'Read the keys' }, { text: 'before you trust the code.', accent: true }]}
+              start="top 92%"
+              end="bottom 72%"
+            />
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <InspectJump
-              targetId="inspect"
-              className="btn btn-primary"
-            >
+            <InspectJump targetId="inspect" className="btn btn-primary">
               Inspect a contract <ArrowUp aria-hidden="true" className="size-4" />
             </InspectJump>
-            <Link
-              href="/report"
-              className="btn btn-secondary"
-            >
+            <Link href="/report" className="btn btn-secondary">
               See the {eco.contracts}-contract report <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>

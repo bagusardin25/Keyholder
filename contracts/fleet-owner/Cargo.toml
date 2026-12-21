@@ -1,17 +1,21 @@
 [package]
 name = "fleet-owner"
-version = "0.1.0"
-edition = "2021"
-publish = false
-description = "Keyholder demo fixture: owns a CAP-85 executable reference that a fleet of vaults runs from."
+version = "1.0.0"
+description = "Keyholder demo: owns the CAP-85 executable reference that a fleet of vaults runs from."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["lib", "cdylib"]
 doctest = false
 
 [dependencies]
+common = { workspace = true }
 soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
-vault = { path = "../vault" }
+vault = { workspace = true }

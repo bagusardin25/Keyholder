@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { sceneBus, type StageId } from './scene-bus';
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type StageId, sceneBus } from './scene-bus';
 
 const getStatus = () => sceneBus.status;
 const getServerStatus = () => 'idle' as const;
@@ -90,7 +90,10 @@ export function SceneStage({
       className={`relative touch-pan-y select-none ${ready ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
     >
       {fallback && (
-        <div aria-hidden="true" className={`size-full transition-opacity duration-700 ${ready ? 'opacity-0' : 'opacity-100'}`}>
+        <div
+          aria-hidden="true"
+          className={`size-full transition-opacity duration-700 ${ready ? 'opacity-0' : 'opacity-100'}`}
+        >
           {fallback}
         </div>
       )}

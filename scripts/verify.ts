@@ -1,48 +1,106 @@
 /**
- * Runs every check of this repository in order and prints one table. Exits 1 if any fails.
+ * Runs every check of this repository and prints one table. Exits 1 if any fails.
  *
- *   pnpm verify             all checks; the last ones read Stellar testnet and need a network
+ *   pnpm verify             all checks; the last one reads Stellar testnet and needs a network
  *   pnpm verify --offline   without the live testnet check
  */
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
-const root = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..');
 const offline = process.argv.includes('--offline');
-// pnpm is a .cmd file on Windows, which only a shell can start. All arguments below are constants.
-const run = (command: string, cwd = root) => spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const hasCargo = run('cargo --version').status === 0;
+
+interface Result {
+  ok: boolean;
+  seconds: number;
+  output: string;
+}
+
+/** pnpm is a .cmd file on Windows, which only a shell can start. Every command below is a constant. */
+function run(command: string): Promise<Result> {
+  const started = Date.now();
+  return new Promise((resolve) => {
+    let output = '';
+    const child = spawn(command, { cwd: ROOT, shell: true });
+    child.stdout.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.stderr.on('data', (chunk) => {
+      output += chunk;
+    });
+    child.on('close', (code) => resolve({ ok: code === 0, seconds: (Date.now() - started) / 1000, output }));
+  });
+}
 
 interface Step {
   name: string;
-  command: string;
-  cwd?: string;
+  /** Commands that depend on each other, in order. */
+  commands: string[];
   skip?: string | false;
 }
-const steps: Step[] = [
-  { name: 'TypeScript, strict', command: 'pnpm typecheck' },
-  { name: 'Analyzer unit tests', command: 'pnpm test' },
-  { name: 'Web production build', command: 'pnpm build' },
-  { name: 'Contract tests (Rust)', command: 'cargo test', cwd: join(root, 'contracts'), skip: !hasCargo && 'Rust is not installed' },
-  { name: 'Live answers for the testnet fixtures', command: 'pnpm fixtures:check', skip: offline && '--offline' },
+
+const hasCargo = (await run('cargo --version')).ok;
+const noRust = !hasCargo && 'Rust is not installed';
+
+/** Steps in one group run at the same time. Groups run one after another. */
+const GROUPS: Step[][] = [
+  [
+    { name: 'Lint and format (Biome)', commands: ['pnpm lint'] },
+    { name: 'Analyzer unit tests', commands: ['pnpm test'] },
+    // The build writes the route types that the type check of the web app reads.
+    { name: 'Web production build, then types', commands: ['pnpm build', 'pnpm typecheck'] },
+    { name: 'Live testnet fixtures', commands: ['pnpm fixtures:check'], skip: offline && '--offline' },
+  ],
+  [
+    {
+      name: 'Contracts: format and clippy',
+      commands: [
+        'cargo fmt --all --check',
+        'cargo clippy --workspace --all-targets --all-features --locked -- -D warnings',
+      ],
+      skip: noRust,
+    },
+  ],
+  [
+    {
+      name: 'Contracts: tests of every build',
+      commands: [
+        'cargo test --workspace --locked',
+        'cargo test -p vault --locked --all-features',
+        'cargo test -p vault --locked --no-default-features --features fee',
+      ],
+      skip: noRust,
+    },
+  ],
 ];
 
 const rows: string[] = [];
 let failed = 0;
-for (const s of steps) {
-  if (s.skip) {
-    rows.push(`–  ${s.name.padEnd(40)} skipped: ${s.skip}`);
-    continue;
+
+async function check(step: Step): Promise<void> {
+  if (step.skip) {
+    rows.push(`–  ${step.name.padEnd(36)} skipped: ${step.skip}`);
+    return;
   }
-  console.log(`… ${s.name}: ${s.command}`);
-  const t = Date.now();
-  const r = run(s.command, s.cwd);
-  const seconds = ((Date.now() - t) / 1000).toFixed(1).padStart(6);
-  if (r.status !== 0) {
-    failed++;
-    console.log(`${r.stdout}\n${r.stderr}`.split('\n').slice(-60).join('\n'));
+  let seconds = 0;
+  for (const command of step.commands) {
+    const result = await run(command);
+    seconds += result.seconds;
+    if (!result.ok) {
+      failed++;
+      rows.push(`✗  ${step.name.padEnd(36)} ${command}`);
+      console.log(`\n${command}\n${result.output.split('\n').slice(-60).join('\n')}`);
+      return;
+    }
   }
-  rows.push(`${r.status === 0 ? '✓' : '✗'}  ${s.name.padEnd(40)} ${seconds} s`);
+  rows.push(`✓  ${step.name.padEnd(36)} ${seconds.toFixed(1).padStart(6)} s`);
 }
-console.log(`\n${rows.join('\n')}\n\n${failed ? `${failed} check(s) failed` : 'All checks passed'}`);
+
+for (const group of GROUPS) {
+  console.log(`… ${group.map((s) => s.name).join(' · ')}`);
+  await Promise.all(group.map(check));
+}
+console.log(
+  `\n${rows.join('\n')}\n\n${failed ? `${failed} check${failed === 1 ? '' : 's'} failed` : 'All checks passed'}`,
+);
 process.exit(failed ? 1 : 0);

@@ -2,7 +2,19 @@
 import { existsSync } from 'node:fs';
 import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Address, Contract, hash, Keypair, Networks, Operation, rpc, scValToNative, SorobanDataBuilder, TransactionBuilder, xdr } from '@stellar/stellar-sdk';
+import {
+  Address,
+  Contract,
+  hash,
+  Keypair,
+  Networks,
+  Operation,
+  rpc,
+  SorobanDataBuilder,
+  scValToNative,
+  TransactionBuilder,
+  xdr,
+} from '@stellar/stellar-sdk';
 
 export const ROOT = join(import.meta.dirname, '..');
 export const WASM_DIR = join(ROOT, 'fixtures', 'wasm');
@@ -31,22 +43,36 @@ export async function deployerAccount(): Promise<Keypair> {
   const secret = process.env[SECRET];
   if (secret) return Keypair.fromSecret(secret);
   const kp = await throwawayAccount();
-  await appendFile(file, `# Testnet only, no real value. Admin of the demo fixtures.\n${SECRET}=${kp.secret()}\n`);
+  await appendFile(
+    file,
+    `# Testnet only, no real value. Admin of the demo fixtures.\n${SECRET}=${kp.secret()}\n`,
+  );
   console.log(`Created testnet account ${kp.publicKey()} and saved its key to .env`);
   return kp;
 }
 
 /** Simulates, signs, sends and waits. Throws with the reason if any step fails. */
-export async function send(kp: Keypair, op: xdr.Operation, prepare: (b: TransactionBuilder) => TransactionBuilder = (b) => b): Promise<Sent> {
+export async function send(
+  kp: Keypair,
+  op: xdr.Operation,
+  prepare: (b: TransactionBuilder) => TransactionBuilder = (b) => b,
+): Promise<Sent> {
   const account = await server.getAccount(kp.publicKey());
-  const builder = new TransactionBuilder(account, { fee: '1000', networkPassphrase: Networks.TESTNET }).addOperation(op).setTimeout(120);
+  const builder = new TransactionBuilder(account, { fee: '1000', networkPassphrase: Networks.TESTNET })
+    .addOperation(op)
+    .setTimeout(120);
   const tx = await server.prepareTransaction(prepare(builder).build());
   tx.sign(kp);
   const sent = await server.sendTransaction(tx);
   if (sent.status !== 'PENDING') throw new Error(`Transaction ${sent.hash} was not accepted: ${sent.status}`);
   const done = await server.pollTransaction(sent.hash, { attempts: 40, sleepStrategy: () => 1000 });
-  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`Transaction ${sent.hash} ended as ${done.status}`);
-  return { hash: sent.hash, ledger: done.ledger, value: done.returnValue ? scValToNative(done.returnValue) : undefined };
+  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS)
+    throw new Error(`Transaction ${sent.hash} ended as ${done.status}`);
+  return {
+    hash: sent.hash,
+    ledger: done.ledger,
+    value: done.returnValue ? scValToNative(done.returnValue) : undefined,
+  };
 }
 
 export async function readWasmFile(name: string): Promise<{ bytes: Buffer; hash: string }> {
@@ -63,13 +89,22 @@ export async function upload(kp: Keypair, wasm: { bytes: Buffer; hash: string })
   return known ? undefined : send(kp, Operation.uploadContractWasm({ wasm: wasm.bytes }));
 }
 
-export async function create(kp: Keypair, wasmHash: string, constructorArgs: xdr.ScVal[]): Promise<Sent & { contractId: string }> {
-  const op = Operation.createCustomContract({ address: new Address(kp.publicKey()), wasmHash: Buffer.from(wasmHash, 'hex'), constructorArgs });
+export async function create(
+  kp: Keypair,
+  wasmHash: string,
+  constructorArgs: xdr.ScVal[],
+): Promise<Sent & { contractId: string }> {
+  const op = Operation.createCustomContract({
+    address: new Address(kp.publicKey()),
+    wasmHash: Buffer.from(wasmHash, 'hex'),
+    constructorArgs,
+  });
   const sent = await send(kp, op);
   return { ...sent, contractId: String(sent.value) };
 }
 
-export const invoke = (kp: Keypair, contractId: string, fn: string, ...args: xdr.ScVal[]) => send(kp, new Contract(contractId).call(fn, ...args));
+export const invoke = (kp: Keypair, contractId: string, fn: string, ...args: xdr.ScVal[]) =>
+  send(kp, new Contract(contractId).call(fn, ...args));
 
 /** Keeps a contract readable for about `ledgers` ledgers without anyone touching it. */
 export async function extendLife(kp: Keypair, keys: xdr.LedgerKey[], ledgers: number): Promise<Sent> {

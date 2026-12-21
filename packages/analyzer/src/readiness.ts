@@ -15,7 +15,8 @@ function destinationInputs(code: CodeFacts) {
   for (const f of code.functions) {
     if (!/transfer|send|pay|withdraw|deposit/.test(f.name)) continue;
     for (const i of f.inputs) {
-      if (/^(to|recipient|destination|receiver)$/.test(i.name)) out.push({ fn: f.name, input: i.name, type: i.type });
+      if (/^(to|recipient|destination|receiver)$/.test(i.name))
+        out.push({ fn: f.name, input: i.name, type: i.type });
     }
   }
   return out;
@@ -44,7 +45,8 @@ export function readinessChecks(args: {
       title: 'Accepts W and M destinations',
       cap: 'CAP-84',
       status: 'pass',
-      detail: 'The Stellar Asset Contract takes `to: MuxedAddress` in transfer, so payments to M (muxed account) and W (muxed contract) addresses work.',
+      detail:
+        'The Stellar Asset Contract takes `to: MuxedAddress` in transfer, so payments to M (muxed account) and W (muxed contract) addresses work.',
       evidence: [CAP(84)],
     });
   }
@@ -126,7 +128,9 @@ export function readinessChecks(args: {
       status: 'info',
       detail:
         `Code is read from owner ${executable.owner}, tag "${executable.tag}"` +
-        (executable.resolvedWasmHash ? ` (currently Wasm ${executable.resolvedWasmHash.slice(0, 12)}…)` : ' (tag entry not found)') +
+        (executable.resolvedWasmHash
+          ? ` (currently Wasm ${executable.resolvedWasmHash.slice(0, 12)}…)`
+          : ' (tag entry not found)') +
         '. Tools that only call get_address_executable see the resolved hash, not this reference.',
       evidence: [CAP(85)],
     });

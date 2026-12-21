@@ -4,7 +4,7 @@ import { readCode } from './code-cache.ts';
 import type { SpecUnion } from './contract-meta.ts';
 import { resolveAccountControl } from './control.ts';
 import { probePersistent, readInstance } from './ledger.ts';
-import { explorerUrl, horizonAccountUrl, type FallbackRpc } from './network.ts';
+import { explorerUrl, type FallbackRpc, horizonAccountUrl } from './network.ts';
 import { findAddresses, renderScVal } from './scval.ts';
 import type { Control, Evidence, Executable, Power, Role } from './types.ts';
 
@@ -16,11 +16,19 @@ const ROLE_PATTERNS: { re: RegExp; role: Role }[] = [
   { re: /owner/i, role: 'owner' },
   { re: /guardian|pause|emergency|sentinel/i, role: 'guardian' },
   { re: /minter/i, role: 'minter' },
-  { re: /admin|governor|governance|^gov|authority|council|controller|manager|upgrader|setter/i, role: 'admin' },
+  {
+    re: /admin|governor|governance|^gov|authority|council|controller|manager|upgrader|setter/i,
+    role: 'admin',
+  },
   { re: /operator|keeper|executor|relayer/i, role: 'operator' },
 ];
 
+/** `PendingAdmin`, `proposed_owner`: someone who was offered a role. It is not theirs until they accept it. */
+const OFFERED =
+  /(pending|proposed|nominated|next|future|new)_?(admin|owner|govern|guardian|manager|controller|authority|operator)/i;
+
 export function roleForKey(key: string): Role | undefined {
+  if (OFFERED.test(key)) return undefined;
   return ROLE_PATTERNS.find((p) => p.re.test(key))?.role;
 }
 
@@ -75,18 +83,31 @@ export async function classifyContract(
   rpc: FallbackRpc,
   contractId: string,
 ): Promise<Extract<Control, { type: 'contract' }> | Extract<Control, { type: 'unknown' }>> {
-  let inst;
+  let inst: Awaited<ReturnType<typeof readInstance>>;
   try {
     inst = await readInstance(rpc, contractId);
   } catch (e) {
-    return { type: 'unknown', reason: `Could not read contract ${contractId}: ${e instanceof Error ? e.message : String(e)}` };
+    return {
+      type: 'unknown',
+      reason: `Could not read contract ${contractId}: ${e instanceof Error ? e.message : String(e)}`,
+    };
   }
   const executable: Executable = inst.executable;
   if (executable.kind === 'stellar_asset') {
-    return { type: 'contract', contractKind: 'stellar_asset', executable, reason: 'Stellar Asset Contract (built into the network).' };
+    return {
+      type: 'contract',
+      contractKind: 'stellar_asset',
+      executable,
+      reason: 'Stellar Asset Contract (built into the network).',
+    };
   }
   if (executable.kind === 'external_ref') {
-    return { type: 'contract', contractKind: 'unknown', executable, reason: `Runs code from CAP-85 owner ${executable.owner}.` };
+    return {
+      type: 'contract',
+      contractKind: 'unknown',
+      executable,
+      reason: `Runs code from CAP-85 owner ${executable.owner}.`,
+    };
   }
   const code = await readCode(rpc, executable.wasmHash);
   const names = code.functions.map((f) => f.name);
@@ -104,7 +125,8 @@ export async function classifyContract(
       type: 'contract',
       contractKind: 'timelock',
       executable,
-      reason: 'Looks like a timelock (schedule/propose + execute + delay functions). Heuristic from the spec.',
+      reason:
+        'Looks like a timelock (schedule/propose + execute + delay functions). Heuristic from the spec.',
     };
     const delay = inst.storage.find((e) => /delay/i.test(renderScVal(e.key)));
     if (delay?.val.type === 'scvU64') c.delaySeconds = Number(delay.val.u64);
@@ -119,13 +141,31 @@ export async function classifyContract(
     return c;
   }
   // Both names must be about signers: a lending contract has thresholds and approvals too.
-  if (hasName(/^(get_)?(threshold|required_signatures)$/) && hasName(/^(get_|total_|is_)?(signers?|owners?)$/)) {
-    return { type: 'contract', contractKind: 'multisig', executable, reason: 'Looks like a multisig (threshold and signer functions). Heuristic from the spec.' };
+  if (
+    hasName(/^(get_)?(threshold|required_signatures)$/) &&
+    hasName(/^(get_|total_|is_)?(signers?|owners?)$/)
+  ) {
+    return {
+      type: 'contract',
+      contractKind: 'multisig',
+      executable,
+      reason: 'Looks like a multisig (threshold and signer functions). Heuristic from the spec.',
+    };
   }
   if (code.capabilities.create_executable_tag) {
-    return { type: 'contract', contractKind: 'fleet_owner', executable, reason: 'Can write CAP-85 executable tags: it sets the code for contracts that reference it.' };
+    return {
+      type: 'contract',
+      contractKind: 'fleet_owner',
+      executable,
+      reason: 'Can write CAP-85 executable tags: it sets the code for contracts that reference it.',
+    };
   }
-  return { type: 'contract', contractKind: 'unknown', executable, reason: 'Its functions do not show what kind of contract this is.' };
+  return {
+    type: 'contract',
+    contractKind: 'unknown',
+    executable,
+    reason: 'Its functions do not show what kind of contract this is.',
+  };
 }
 
 export async function resolveControl(rpc: FallbackRpc, address: string): Promise<Control> {
@@ -142,6 +182,7 @@ export function powerEvidence(rpc: FallbackRpc, address: string): Evidence[] {
       { label: 'Account on StellarExpert', url: explorerUrl(net, 'account', address) },
     ];
   }
-  if (address.startsWith('C')) return [{ label: 'Contract on StellarExpert', url: explorerUrl(net, 'contract', address) }];
+  if (address.startsWith('C'))
+    return [{ label: 'Contract on StellarExpert', url: explorerUrl(net, 'contract', address) }];
   return [];
 }

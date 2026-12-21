@@ -4,7 +4,13 @@
  */
 import type { Capability, Change, CodeFacts, DiffReport } from './types.ts';
 
-const WATCHED: Capability[] = ['replace_code', 'switch_to_external_ref', 'create_executable_tag', 'deploy_contract', 'verify_ml_dsa'];
+const WATCHED: Capability[] = [
+  'replace_code',
+  'switch_to_external_ref',
+  'create_executable_tag',
+  'deploy_contract',
+  'verify_ml_dsa',
+];
 
 export interface DiffPolicy {
   /** Fail when a new privileged function appears. Default true. */
@@ -24,7 +30,11 @@ export const DEFAULT_POLICY: DiffPolicy = {
   losesMuxedDestination: true,
 };
 
-export function diffCode(base: CodeFacts, candidate: CodeFacts, policy: DiffPolicy = DEFAULT_POLICY): DiffReport {
+export function diffCode(
+  base: CodeFacts,
+  candidate: CodeFacts,
+  policy: DiffPolicy = DEFAULT_POLICY,
+): DiffReport {
   const added: Change[] = [];
   const removed: Change[] = [];
   const changed: Change[] = [];
@@ -39,11 +49,13 @@ export function diffCode(base: CodeFacts, candidate: CodeFacts, policy: DiffPoli
       added.push({ kind: 'function_added', subject: name, detail: signature(name, f.inputs) });
       if (f.privileged) {
         added.push({ kind: 'privileged_added', subject: name, detail: f.privileged.reason });
-        if (policy.newPrivilegedFunction) violations.push(`New privileged function ${name}(): ${f.privileged.reason}.`);
+        if (policy.newPrivilegedFunction)
+          violations.push(`New privileged function ${name}(): ${f.privileged.reason}.`);
       }
     } else if (f.privileged && !before.privileged) {
       added.push({ kind: 'privileged_added', subject: name, detail: f.privileged.reason });
-      if (policy.newPrivilegedFunction) violations.push(`${name}() became privileged: ${f.privileged.reason}.`);
+      if (policy.newPrivilegedFunction)
+        violations.push(`${name}() became privileged: ${f.privileged.reason}.`);
     } else if (!f.privileged && before.privileged) {
       removed.push({ kind: 'privileged_removed', subject: name, detail: before.privileged.reason });
     }
@@ -51,14 +63,16 @@ export function diffCode(base: CodeFacts, candidate: CodeFacts, policy: DiffPoli
   for (const [name, f] of baseFns) {
     if (!candFns.has(name)) {
       removed.push({ kind: 'function_removed', subject: name, detail: signature(name, f.inputs) });
-      if (f.privileged) removed.push({ kind: 'privileged_removed', subject: name, detail: f.privileged.reason });
+      if (f.privileged)
+        removed.push({ kind: 'privileged_removed', subject: name, detail: f.privileged.reason });
     }
   }
 
   for (const c of WATCHED) {
     if (candidate.capabilities[c] && !base.capabilities[c]) {
       added.push({ kind: 'capability_gained', subject: c, detail: `New host capability: ${c}.` });
-      if (policy.gainsCodeChange && c !== 'verify_ml_dsa' && c !== 'deploy_contract') violations.push(`Gains capability ${c}.`);
+      if (policy.gainsCodeChange && c !== 'verify_ml_dsa' && c !== 'deploy_contract')
+        violations.push(`Gains capability ${c}.`);
     }
     if (!candidate.capabilities[c] && base.capabilities[c]) {
       removed.push({ kind: 'capability_lost', subject: c, detail: `Host capability removed: ${c}.` });
@@ -69,11 +83,22 @@ export function diffCode(base: CodeFacts, candidate: CodeFacts, policy: DiffPoli
   const basePaths = new Set(base.upgradePaths.map(key));
   const candPaths = new Set(candidate.upgradePaths.map(key));
   for (const p of candidate.upgradePaths) {
-    if (!basePaths.has(key(p))) added.push({ kind: 'upgrade_path_added', subject: p.fn, detail: `${p.fn}() reaches ${p.capability} (${p.via}).` });
-    if (!p.authCheckReachable && policy.unguardedUpgrade) violations.push(`${p.fn}() reaches ${p.capability} with no reachable authorization check.`);
+    if (!basePaths.has(key(p)))
+      added.push({
+        kind: 'upgrade_path_added',
+        subject: p.fn,
+        detail: `${p.fn}() reaches ${p.capability} (${p.via}).`,
+      });
+    if (!p.authCheckReachable && policy.unguardedUpgrade)
+      violations.push(`${p.fn}() reaches ${p.capability} with no reachable authorization check.`);
   }
   for (const p of base.upgradePaths) {
-    if (!candPaths.has(key(p))) removed.push({ kind: 'upgrade_path_removed', subject: p.fn, detail: `${p.fn}() no longer reaches ${p.capability}.` });
+    if (!candPaths.has(key(p)))
+      removed.push({
+        kind: 'upgrade_path_removed',
+        subject: p.fn,
+        detail: `${p.fn}() no longer reaches ${p.capability}.`,
+      });
   }
 
   if (base.interfaceProtocol !== candidate.interfaceProtocol) {
@@ -91,7 +116,11 @@ export function diffCode(base: CodeFacts, candidate: CodeFacts, policy: DiffPoli
       const prev = before.inputs.find((i) => i.name === input.name);
       if (!prev || prev.type === input.type) continue;
       if (/^(to|recipient|destination|receiver)$/.test(input.name)) {
-        changed.push({ kind: 'transfer_destination_type', subject: `${name}(${input.name})`, detail: `${prev.type} → ${input.type}` });
+        changed.push({
+          kind: 'transfer_destination_type',
+          subject: `${name}(${input.name})`,
+          detail: `${prev.type} → ${input.type}`,
+        });
         if (policy.losesMuxedDestination && prev.type === 'muxed_address' && input.type === 'address') {
           violations.push(`${name}(${input.name}) no longer accepts muxed (M/W) destinations.`);
         }

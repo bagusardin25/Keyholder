@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowDown, Ban } from 'lucide-react';
+import { ArrowDown, ArrowRight, Ban } from 'lucide-react';
 import { Identicon } from './identicon';
 
 export interface CustodyNode {
@@ -16,7 +16,15 @@ export interface CustodyNode {
  * function → host call → holder → who signs for the holder.
  * Stacks vertically on narrow screens.
  */
-export function CustodyLine({ label, nodes, index = 0 }: { label: string; nodes: CustodyNode[]; index?: number }) {
+export function CustodyLine({
+  label,
+  nodes,
+  index = 0,
+}: {
+  label: string;
+  nodes: CustodyNode[];
+  index?: number;
+}) {
   return (
     <figure className="min-w-0">
       <figcaption className="mb-2 text-[13px] text-ink-2">{label}</figcaption>
@@ -44,7 +52,9 @@ function Node({ node }: { node: CustodyNode }) {
   return (
     <div className={`min-w-0 max-w-full rounded-[8px] border px-3 py-2 sm:max-w-[320px] ${cls}`}>
       <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-2">{node.kicker}</p>
-      <p className={`mt-0.5 flex items-center gap-1.5 [overflow-wrap:anywhere] text-[14px] font-medium text-ink ${node.mono ? 'font-mono text-[13px]' : ''}`}>
+      <p
+        className={`mt-0.5 flex items-center gap-1.5 [overflow-wrap:anywhere] text-[14px] font-medium text-ink ${node.mono ? 'font-mono text-[13px]' : ''}`}
+      >
         {tone === 'stop' && <Ban aria-hidden="true" className="size-3.5 shrink-0 text-ink-2" />}
         {node.address && <Identicon value={node.address} size={15} />}
         {node.title}

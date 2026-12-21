@@ -1,13 +1,21 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 
 /**
  * Content that rises into place the first time it scrolls into view. It is hidden only after
  * hydration and only if it starts below the fold, so it is always readable without JavaScript
  * and with reduced motion.
  */
-export function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+export function Reveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +39,11 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
   }, []);
 
   return (
-    <div ref={ref} className={className} style={delay ? ({ '--reveal-delay': `${delay}ms` } as CSSProperties) : undefined}>
+    <div
+      ref={ref}
+      className={className}
+      style={delay ? ({ '--reveal-delay': `${delay}ms` } as CSSProperties) : undefined}
+    >
       {children}
     </div>
   );
