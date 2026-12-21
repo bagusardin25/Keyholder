@@ -12,7 +12,7 @@
 | Format | Virtual |
 | Tema | Bebas: "No required theme, no required tech. Take what 2026 shipped and build whatever you want with it." |
 | Status registrasi | Belum dicek (butuh login user). Tombol Register + Submit Build ada di halaman |
-| Angka saat dibaca | **Builds 494–495** (daftar privat — "Submissions are set private by the hackathon organizer.") · Hackers 1356 |
+| Angka saat dibaca | **Builds 494–495** (daftar privat — "Submissions are set private by the hackathon organizer.") · Hackers 1356 · **dicek ulang 22 Des: Builds 685 · Hackers 1592** |
 
 ## 2. Timeline (UTC → WIB)
 

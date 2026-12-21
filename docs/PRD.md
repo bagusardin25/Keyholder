@@ -2,15 +2,16 @@
 
 > Event: Stellar Hacks: Full Orbit · Track: peringkat umum (top-10) · Deadline: Rab 30 Des 03:00 WIB (29 Des 20:00 UTC) · Submit by: Sel 29 Des 21:00 WIB · Status: **disetujui di G2 (20 Des 2026, "acc prd")** — Product Core dikunci
 > §1 Product Core dikunci sejak G2. Polishing boleh memperbaiki; mengubahnya butuh OK eksplisit dari user.
+> **Diubah 22 Des 2026 atas OK user ("Pertajam idenya"):** inti berpindah dari *membaca nama kunci di storage* ke *membuktikan penanda tangan lewat simulasi*; diff turun jadi fitur pendukung. User dan momen sakitnya tetap.
 
 ## 1. Product Core (dikunci sejak G2)
 
 | Field | Value |
 |---|---|
-| One-line value statement | **"Who can change this Soroban contract — and what will change it next. Read from the ledger, not the docs."** |
+| One-line value statement | **"Who can change this Soroban contract? Proven by simulating the upgrade, not guessed from names."** |
 | Target user | (1) **Integrator**: wallet, agregator, kurator vault yang menambahkan kontrak orang lain sebagai dependensi. (2) **Tim protokol** yang akan meng-upgrade kontraknya. (3) Depositor yang teliti dan tim ekosistem SDF. |
 | Painful moment | Sebelum menaruh dana atau membangun di atas kontrak Soroban, tidak ada cara cepat untuk tahu apakah kodenya bisa diganti, oleh siapa, dengan berapa kunci, dan apakah ada jeda waktu. SDF sendiri menuntut: "Users and integrators should be able to see the full set of powers that exist over a protocol without reading the source or trusting a verbal assurance." (DeFi Security Standards, Jul 2026). Protokol DeFi Stellar "lock hundreds of millions of dollars". |
-| Flagship loop | **Input:** contract ID (mainnet/testnet) atau file WASM baru → **Sistem:** ambil instance + WASM dari RPC, baca import host (`l.6` / `l.j`), tipe executable (WASM / SAC / external ref CAP-85), alamat kuasa di instance storage, signer & threshold akun admin, metadata versi protokol/SDK, dan spec fungsi → **Hasil terlihat:** *Powers card* + *Readiness card* + checklist standar SDF, setiap baris punya bukti yang bisa diklik. Mode diff menampilkan kuasa apa yang **bertambah/hilang** bila WASM baru menggantikan yang live. |
+| Flagship loop | **Input:** contract ID (mainnet/testnet) → **Sistem:** panggil fungsi upgrade kontrak itu di `simulateTransaction` (tanpa tanda tangan, tanpa kirim) dan baca siapa yang diminta tanda tangan, apakah kodenya benar-benar terganti (event `executable_update`), dan berapa lama jedanya; ditambah ambil instance + WASM dari RPC, baca import host (`l.6` / `l.j`), tipe executable (WASM / SAC / external ref CAP-85), alamat kuasa di instance storage, signer & threshold akun admin, metadata versi protokol/SDK, dan spec fungsi → **Hasil terlihat:** *Powers card* + *Readiness card* + checklist standar SDF, setiap baris punya bukti yang bisa diklik. Pendukung: mode diff menampilkan kuasa apa yang **bertambah/hilang** bila WASM baru menggantikan yang live. |
 | Sponsor role (kenapa tidak bisa dihapus) | Seluruh analisis spesifik model eksekusi Soroban: host function imports (env.json), `ContractExecutable` termasuk **external ref CAP-85 (Protocol 28)**, metadata `contractenvmetav0`/`contractmetav0`, tipe `MuxedAddress` **CAP-84 (Protocol 30)**, Soroban RPC, Horizon signers. Tanpa Stellar, produk ini tidak ada. |
 | Track | Peringkat umum Full Orbit |
 | Measured number | (a) **"State of Soroban upgrade powers — Dec 2026"**: % kontrak mainnet yang kodenya bisa diganti, % dikendalikan satu kunci, % dengan admin terkunci/multisig/timelock, % yang menerima alamat W. Sampel N ≥ 30 kontrak dari ≥ 6 protokol, diukur dari ledger dengan nomor ledger. (b) Waktu analisis satu kontrak < 3 dtk (cold) di live URL. (c) Diff menangkap 100% perubahan kuasa pada fixture uji. |
@@ -24,13 +25,14 @@ Kontrak Soroban secara default bisa di-upgrade oleh dirinya sendiri, dan informa
 | Kriteria (bobot) | Fitur / keputusan | Bukti yang bisa dicek juri | Target |
 |---|---|---|---|
 | Working product (30) | `pnpm i && pnpm demo` tanpa kunci rahasia (RPC publik, akun demo dari Friendbot); live URL; analisis kontrak mainnet nyata + fixture testnet milik kita; demo upgrade fixture yang langsung terdeteksi | live URL, `evidence/` (contract ID + tx hash), `pnpm verify` hijau, laporan yang memuat nomor ledger | 8.5 |
-| Innovation (25) | deteksi kemampuan upgrade dari bytecode; membuka owner external-ref CAP-85; diff kuasa sebelum upgrade; cek kesiapan CAP-84 dari spec + simulasi; laporan ekosistem pertama tentang kuasa upgrade Soroban | halaman Report + `keyholder diff` pada fixture | 8.5 |
+| Innovation (25) | **bukti siapa yang bisa meng-upgrade + jedanya lewat simulasi**; deteksi kemampuan upgrade dari bytecode; membuka owner external-ref CAP-85; diff kuasa sebelum upgrade; cek kesiapan CAP-84 dari spec + simulasi; laporan ekosistem pertama tentang kuasa upgrade Soroban | halaman Report + `keyholder diff` pada fixture | 8.5 |
 | Market fit (25) | setiap baris checklist dipetakan ke kalimat standar SDF; API JSON + badge untuk integrator; mode CI untuk tim protokol | tabel standar ↔ bukti di README; contoh output diff di PR fixture | 8.5 |
 | Code quality (20) | monorepo TS strict; analyzer = library murni terpisah dari UI; unit test pada WASM fixture nyata + snapshot mainnet yang direkam; kontrak fixture Rust dengan test; CI GitHub Actions; dokumen heuristik & batasan | badge CI, `pnpm verify`, `docs/how-it-works.md`, `docs/limits.md` | 8.5 |
 
 ## 4. Scope
 
 **Must (dibutuhkan untuk demo)**
+- [x] **Bukti lewat simulasi** (`packages/analyzer/src/proof.ts`, 22 Des). Acceptance: status "proven" hanya bila simulasi benar-benar mengganti kode atau menyimpan waktu jeda; pemanggil tanpa peran selalu dicoba sebagai pembanding; envelope tak bertanda tangan disertakan supaya bisa diulang. Hasil uji: 19 dari 19 kode aktif mainnet yang bisa diganti pada sampel 22 Des terbukti.
 - [ ] **Analyzer** (`packages/analyzer`). Acceptance: untuk satu contract ID, mengembalikan `ContractReport` (§7). Isinya:
   - executable type (wasm / stellar_asset / external_ref + owner + tag).
   - hash & ukuran WASM.
@@ -43,7 +45,7 @@ Kontrak Soroban secara default bisa di-upgrade oleh dirinya sendiri, dan informa
   - `lastModifiedLedger` instance.
   - cek kesiapan (W acceptance, versi protokol).
 - [ ] **Checklist standar SDF** (`packages/analyzer/standards.ts`). Acceptance: 6 baris (privileged roles documented-from-ledger, upgrade path, multisig threshold, timelock, scoped emergency powers, audit-deploy parity). Statusnya `met / not met / unknown` dengan bukti. Tidak ada skor tunggal "aman/tidak aman".
-- [ ] **Diff** (`keyholder diff <contractId> <file.wasm>`). Acceptance: menampilkan fungsi istimewa baru/hilang, perubahan kemampuan upgrade, perubahan interface protocol, dan perubahan penerimaan W. Exit code ≠ 0 bila policy dilanggar.
+- [ ] **Diff, fitur pendukung** (`keyholder diff <contractId> <file.wasm>`). Acceptance: menampilkan fungsi istimewa baru/hilang, perubahan kemampuan upgrade, perubahan interface protocol, dan perubahan penerimaan W. Exit code ≠ 0 bila policy dilanggar.
 - [ ] **CLI** `keyholder inspect <id> [--network mainnet|testnet] [--json]`.
 - [ ] **Web app** (Next.js). Acceptance: halaman Inspect (tempel ID → kartu dalam < 3 dtk), halaman Fixtures (4 kontrak demo), halaman Report (laporan ekosistem bertanggal), halaman Diff (unggah WASM). Responsif 390 px.
 - [ ] **Fixture testnet (Rust, soroban-sdk 30)**. Acceptance: ter-deploy dengan contract ID + tx hash di `evidence/fixtures.json`, bisa di-deploy ulang dengan `pnpm fixtures:deploy`.

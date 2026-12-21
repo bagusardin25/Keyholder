@@ -5,8 +5,8 @@
 | Field | Limit | Count | Text |
 |---|---|---|---|
 | Project name | ? | 9 | Keyholder |
-| Tagline | ? | 84 | Who can change this Soroban contract, and what will change it next. From the ledger. |
-| Short description | ? | — | Keyholder reads any Soroban contract straight from the ledger and shows who can replace its code, with how many keys and how much delay, and whether it is ready for the network's latest protocol changes. Paste a contract ID, or diff a new WASM against the live one before you upgrade. |
+| Tagline | ? | 84 | Who can change this Soroban contract? Proven by simulating the upgrade, not guessed. |
+| Short description | ? | — | Paste a Soroban contract ID. Keyholder simulates an upgrade on the live contract, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait. Every answer can be run again by anyone. |
 | Track | — | — | General ranking (top 10) |
 | Repository URL | — | — | `<public GitHub URL — needs user's OK to make public>` |
 | Live demo URL | — | — | `<Vercel URL after G3>` |
@@ -21,13 +21,14 @@ SDF's DeFi Security Standards (July 2026) ask that "users and integrators should
 
 ## What it does
 
-Input a contract ID (mainnet or testnet), or a new WASM build → Keyholder fetches the instance and code over Soroban RPC and works out the following:
+Input a contract ID (mainnet or testnet) → Keyholder fetches the instance and code over Soroban RPC and works out the following:
+- **who has to sign an upgrade, proven by simulating it**: the recorded authorization names the signer, the `executable_update` event shows the code was replaced, and the simulated state shows any waiting period.
 - whether the bytecode can replace its own code (host imports `l.6` / `l.j`).
 - what kind of executable it runs (WASM, Stellar Asset Contract, or a CAP-85 external reference).
 - which addresses in storage hold power, and how those addresses are controlled (one key, m-of-n, locked, a timelock contract).
 - which protocol and SDK it was built for, and whether its transfer-style functions accept Protocol 30 W addresses.
 
-→ Output: a Powers card, a Readiness card and a line-by-line checklist against the SDF standards, where every line links to its ledger evidence. The diff mode shows which powers a pending upgrade would add or remove.
+→ Output: a Powers card, a Readiness card and a line-by-line checklist against the SDF standards, where every line links to its ledger evidence. For teams upgrading their own contract, a diff mode shows which powers the new Wasm would add or remove.
 
 ## How we built it
 
@@ -37,6 +38,7 @@ Input a contract ID (mainnet or testnet), or a new WASM build → Keyholder fetc
 
 | Primitive | What runs | Proof link |
 |---|---|---|
+| Soroban RPC `simulateTransaction` (auth recording) | proof of who signs an upgrade | `packages/analyzer/src/proof.ts` + recorded mainnet responses in its tests |
 | Soroban RPC (`getLedgerEntries`, contract WASM) | every report | `<report URL with ledger number>` |
 | CAP-85 external executable refs (Protocol 28) | fleet owner detection | `<fixture fleet contract IDs>` |
 | CAP-84 muxed contract addresses (Protocol 30) | W-address readiness check | `<fixture + check output>` |
@@ -48,7 +50,7 @@ Input a contract ID (mainnet or testnet), or a new WASM build → Keyholder fetc
 | Criterion | Evidence | Verify by |
 |---|---|---|
 | Working product | live URL, fixtures on testnet, mainnet reports | `pnpm i && pnpm demo`, `pnpm verify` |
-| Innovation | bytecode-level upgrade detection, CAP-85 owner reveal, pre-upgrade powers diff | `keyholder diff …` on fixture v1 → v2 |
+| Innovation | upgrade signer and waiting period proven by simulation; bytecode-level upgrade detection; CAP-85 owner reveal | `pnpm keyholder inspect CBQDHN…C6QUK`, or simulate the unsigned transaction from the report in Stellar Lab |
 | Market fit | checklist mapped to SDF standards; API/badge; CI mode | README table |
 | Code quality | typed analyzer library, tests on real WASM, CI | GitHub Actions badge |
 
@@ -68,6 +70,7 @@ Input a contract ID (mainnet or testnet), or a new WASM build → Keyholder fetc
 
 - Real: `<fill>`
 - Demo fixtures (labelled in the UI): four testnet contracts we wrote and deployed ourselves.
+- Limits: "1 key" is one signature on the ledger (MPC or custody behind it is not visible); a waiting time is the one the contract applies now.
 - Heuristic: admin discovery for custom storage layouts; shown as "unknown" when unsure.
 - Not yet: `<fill>`
 

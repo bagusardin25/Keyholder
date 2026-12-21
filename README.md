@@ -1,8 +1,17 @@
 # Keyholder
 
-**Who can change this Soroban contract, and what will change it next. Read from the ledger, not the docs.**
+**Who can change this Soroban contract? Proven by simulating the upgrade, not guessed from names.**
 
-Paste a contract ID. Keyholder reads the contract's bytecode, storage and signer thresholds from Stellar and answers: can the code be replaced, by whom, with how many keys, with what delay, and how does the contract meet the latest protocol changes. Before an upgrade, `keyholder diff` shows which powers a new Wasm adds.
+Paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
+
+Who it is for: wallets, aggregators and vault curators who are about to depend on someone else's contract, and depositors who want to check it themselves. Teams that upgrade their own contract can also use `keyholder diff` to see which powers a new Wasm adds.
+
+Why not just read the `Admin` key in storage? Because names mislead. Two mainnet contracts from the examples below:
+
+| Contract | What storage names suggest | What the simulation proves |
+|---|---|---|
+| Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other five role holders are turned away |
+| Unnamed price oracle | an owner with 1 key and an `upgrade()` function | `upgrade()` does not replace the code: it schedules the change about 2 days ahead |
 
 [Live demo](#) · [Ecosystem report](#) · [Submission](#) — *links are added once deployed; nothing below is claimed until it runs.*
 
@@ -12,7 +21,8 @@ Paste a contract ID. Keyholder reads the contract's bytecode, storage and signer
 
 | Stellar tech | What it does here | Proof |
 |---|---|---|
-| Soroban RPC (`getLedgerEntries`, contract code, `simulateTransaction`) | reads instances, Wasm, role keys and SAC `name()` for every report, mainnet and testnet | `packages/analyzer/src/ledger.ts`; every report carries the ledger it was read at |
+| Soroban RPC `simulateTransaction` (auth recording) | runs the contract's upgrade function on live state; the recorded auth entries name the signer, the `executable_update` system event proves the code was replaced, and the simulated state changes show a waiting period | `packages/analyzer/src/proof.ts`; tests replay recorded mainnet responses (`packages/analyzer/test/proof.test.ts`) |
+| Soroban RPC `getLedgerEntries`, contract code | reads instances, Wasm and role keys for every report, mainnet and testnet | `packages/analyzer/src/ledger.ts`; every report carries the ledger it was read at |
 | Host function imports (`env.json` of rs-soroban-env) | finds `update_current_contract_wasm` (l.6), `update_current_contract_executable_ref` (l.j), `create_executable_tag` (l.h) and `require_auth`, and which exported function reaches them | `packages/analyzer/src/wasm.ts`, `code.ts`; tests in `packages/analyzer/test/` |
 | Horizon accounts | reads signers and thresholds of role-holder accounts; applies Soroban's medium-threshold rule | `packages/analyzer/src/control.ts` (links the rs-soroban-env source it follows) |
 | CAP-85 external executable refs (Protocol 28) | resolves fleet owner + tag and the Wasm it points to | detection in `ledger.ts`; testnet fixture *not yet* |
@@ -31,7 +41,8 @@ pnpm dev                     # web app on http://localhost:3100
 Command line:
 
 ```bash
-pnpm keyholder inspect CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M          # Reflector oracle, mainnet
+pnpm keyholder inspect CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK          # Aquarius router: 2 of 3 keys, after 3 days
+pnpm keyholder inspect CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M          # Reflector oracle: 4 of 7 keys
 pnpm keyholder inspect <contractId> --network testnet --json
 pnpm keyholder diff <contractId> path/to/new.wasm --network testnet                       # exit 1 on a policy violation
 ```
@@ -57,6 +68,11 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 
 | Contract | ID | Identity source |
 |---|---|---|
+| Upshift vault | `CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM` | contract metadata `source_repo` |
+| Aquarius router | `CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK` | [StellarExpert public directory](https://github.com/stellar-expert/public-directory/blob/master/accounts/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK.json) |
+| RedStone price feeds | `CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG` | [Stellar docs, oracle providers](https://developers.stellar.org/docs/data/oracles/oracle-providers) |
+| SolvBTC token | `CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN` | [StellarExpert public directory](https://github.com/stellar-expert/public-directory/blob/master/accounts/CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN.json) |
+| Unnamed price oracle | `CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U` | none declared; described by its exported functions |
 | Reflector price oracle | `CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M` | contract metadata `source_repo` |
 | Blend v2 lending pool | `CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD` | contract metadata `source_repo` |
 | Blend v2 backstop | `CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7` | contract metadata `source_repo` |
@@ -67,22 +83,27 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 ## How it works
 
 1. **Bytecode.** The analyzer parses the Wasm import table and code section, builds a call graph, and reports which exported functions reach a code-changing host call and whether `require_auth` is reachable from them. Indirect calls are tracked separately.
-2. **Storage and accounts.** Role addresses come from instance storage and from persistent keys built from the contract's own spec (`DataKey::Admin` → `vec[symbol("Admin")]`). Each account's signers are checked against the medium threshold that Soroban uses for account authorization; an account whose signers cannot reach it is reported as locked.
-3. **Standards and readiness.** Findings map to lines of SDF's DeFi security standards post (met / not met / unknown, no overall score) and to Protocol 28–30 changes.
+2. **Simulation.** It calls that upgrade function through `simulateTransaction`, passing the code hash that is already live. The node runs the real code on the real state and records who must authorize the call. Only a run in which the node reports the code as replaced, or in which the call stores a future time for the change, counts as proof. If the function takes a caller, every role holder is tried next to an address that has no role; a holder counts only if the no-role address is rejected. Each result includes the unsigned transaction, so anyone can run it again.
+3. **Storage and accounts.** Role addresses come from instance storage and from persistent keys built from the contract's own spec (`DataKey::Admin` → `vec[symbol("Admin")]`). Each account's signers are checked against the medium threshold that Soroban uses for account authorization; an account whose signers cannot reach it is reported as locked.
+4. **Standards and readiness.** Findings map to lines of SDF's DeFi security standards post (met / not met / unknown, no overall score) and to Protocol 28–30 changes.
 
 ## What's real vs demo fixtures
 
 | Part | Status |
 |---|---|
 | Mainnet contract data | read-only, live, stamped with the ledger number |
-| Home-page example and Report page | real analyzer output saved earlier, labelled "Recorded" with its ledger; the Report is a 7-contract preview sample |
+| Home-page example and Report page | real analyzer output saved earlier, labelled "Recorded" with its ledger; the Report is a 12-contract preview sample |
 | Diff sample | two local builds of `contracts/vault` (v1 → v2), labelled as such |
 | Testnet fixtures | contracts we wrote for the demo, labelled "Demo fixture"; *not deployed yet* |
 | Role discovery for unusual storage layouts | key-name heuristic; shown as "not found" rather than guessed |
 
 ## Honest limits
 
-- A reachable `require_auth` does not prove it guards the upgrade; the UI says "auth check reachable".
+- When a simulation cannot prove the signer, the report says "likely" and "not proven" and falls back to role names in storage.
+- "1 key" means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.
+- A waiting time is the one the contract applies now. The contract may have ways to change or skip it, such as an emergency mode.
+- When a contract has to sign, Keyholder names it but does not yet read who controls that contract.
+- Upgrade functions with custom argument types are not simulated.
 - Timelock and multisig contracts are recognised from their function names.
 - Audit-to-deployment parity is shown as "unknown" (the deployed hash and declared source are shown, not yet matched to audits).
 

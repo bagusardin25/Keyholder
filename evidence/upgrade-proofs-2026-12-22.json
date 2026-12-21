@@ -1,0 +1,490 @@
+{
+ "what": "Keyholder run on one contract per distinct Wasm hash, for Wasm contracts that emitted events on mainnet in about one day before 22 Dec 2026. A small sample, not an ecosystem statistic.",
+ "analyzerVersion": "0.2.0",
+ "createdAt": "2026-12-21T20:31:11.915Z",
+ "summary": {
+  "distinctCodes": 31,
+  "errors": 0,
+  "codeCanChange": 19,
+  "provenBySimulation": 19,
+  "oneSignatureEnough": 8,
+  "oneSignatureAtOnce": 7,
+  "withWaitingTime": 5
+ },
+ "rows": [
+  {
+   "contractId": "CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118733,
+   "codeCanChange": "yes",
+   "changedBy": "3 of 5 keys",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABO69jTYWNatYfiUrzAyynvPlhO6C0ydQV5mn3M6FzzjsAAAAHdXBncmFkZQAAAAABAAAADQAAACDwzN/8KZMavtbXfu81lFCxg1hBA6NmW+HwgPX3ErFULgAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+   "contractsWithSameCodeInSample": 4,
+   "asOfLedger": 66118732,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 3 keys, after 3 days",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "commit_upgrade",
+     "step": "propose",
+     "status": "proven",
+     "signers": [
+      "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+     ],
+     "delaySeconds": 259200,
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABPPolYcKyqhFLylig5WRT9OmcDRkdaRS84WcsLVB6ECEAAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAQAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAgui4lebcLs78d8M5HkItMSQuxepJtODb9X8Az5Zi1VrUAAAANAAAAILouJXm3C7O/HfDOR5CLTEkLsXqSbTg2/V/AM+WYtVa1AAAADQAAACC6LiV5twuzvx3wzkeQi0xJC7F6km04Nv1fwDPlmLVWtQAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118734,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 4 keys",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GD5AKQIZT5EK3ZSQGOESDBHALSRFREXNE452FYWBGP6PFXVLSTWXF4PM"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABBMI0pUvSyQwJgu/I/VuRcotpaZE3HVGLNKxynlvuy1sAAAAHdXBncmFkZQAAAAACAAAADQAAACCZvQ3cUG7hP8T0M/BicJIDTcOPR3PsFpMKGCOhF0Qx1AAAABIAAAAAAAAAAOkxfwHWn2Ewzlcn63QyYp7OmY3W+TPAGHtsqpy8OAGsAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118734,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 4 keys",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GC6MMEW6C6P44QRTMCOK4KJC3HC4L6DN4RT6XE7WYNSVUQJWGNZSPSVH"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABCaN3P/0f82H4MV1imt8X0+RzD9AKaQBxVDHtSxQq3tIAAAAHdXBncmFkZQAAAAACAAAADQAAACCmwazG42fkZTVzPOinMgxxhhbtQvdizy8aCqd6xuBW9gAAABIAAAAAAAAAAOkxfwHWn2Ewzlcn63QyYp7OmY3W+TPAGHtsqpy8OAGsAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CAHCUKBPTW5DR5RNXOHCTJD5U76A6EEZXYZAQFRQEEQRXQ3CRUZ6Z3MO",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118734,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABFlFnk8aEs4ztTYWb+SrBqPr9+zNhulQBu0nUiron/8AAAAAHdXBncmFkZQAAAAACAAAADQAAACA70F36K/ZSmdNZ6GpGcqRZAOjFdo2fBWrY2lzNd5vNEgAAABIAAAAAAAAAAInVmz4A7sUcfixwsMWuDTHFgyW6QCLIIW+A6RSzil6cAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABI1hcr+JL0i13oyHhgXHfPYqYLIOOHhGg/KVbgwAN1hEAAAAHdXBncmFkZQAAAAABAAAADQAAACByE41yDC2JgxkGpfbojc+DKr2gISX6Munw6/FxQEGQHwAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CATUJXDUO7SSSTAKSUV5YU6RSTB4B5AVIHQDV26QTCXOB46T6SLMWNMY",
+   "contractsWithSameCodeInSample": 3,
+   "asOfLedger": 66118734,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CAYEDQP77XRVCJU47XYI23W5JQSHI72Q2SNAO3HVLY7OKB36JQRM2HQ2",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GAKP4TZTELSMY2TKEZ2FUVNGNGBMFB4DZPB5QTCDEEKRAWBZIXL6HDFF"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABMEHB//3jUSac/fCNbt1MJHR/UNSaB2z1Xj7lB35MIs0AAAAHdXBncmFkZQAAAAABAAAADQAAACAweOQdzXGk1nQEt+i8Y6CSUjIJ78wgkau1CLIJJ/gEQwAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CB2THYH3SMWJQJUIDTZ6IJU5GJHIIBVBI4SI5NCNBG6BPQJL6UJSWGKE",
+   "contractsWithSameCodeInSample": 2,
+   "asOfLedger": 66118734,
+   "codeCanChange": "yes",
+   "changedBy": "another contract",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "CBXBQ7SI5UOCDFGUKBAQS4HIZOUSVTSJYY4L2ZJRBHIYCKDDC3PQ3QTB"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABdTPg+5MsmCaIHPPkJp0yToQGoUckjrRNCbwXwSv1EysAAAAHdXBncmFkZQAAAAABAAAADQAAACCuNAmkCQvAh7hrTptETSuAF8zZe5CwadRNAFq5+OFGiwAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CBHT7ZUEB7SGFIXH2YJAUER75ELDI7UD5DP3LD4C3USUP6Y7XZ6CL2C4",
+   "contractsWithSameCodeInSample": 3,
+   "asOfLedger": 66118734,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
+   "contractsWithSameCodeInSample": 2,
+   "asOfLedger": 66118734,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GCM5S5UWZTXBGDKVTAOTIGBBDZ3RY6Z57MUFKFCS22H7LEMKILOFGJOR"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABUJCNuWl5ffQp4UubCGGQlOf1oePWbkmkbFiwPwbj+lYAAAAHdXBncmFkZQAAAAACAAAADQAAACDxEHg5T9BrOZK0J0YRp8R4CXB73OYSVM/6bdQPyq02TwAAABIAAAAAAAAAAJnZdpbM7hMNVZgdNBghHnccez37KFUUUtaP9ZGKQtxTAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CBNPFXQT7BMMAZSCAP4Z3VWBXMSFRDRUFABPABPIKPGHGN7IHV3J2MD3",
+   "contractsWithSameCodeInSample": 9,
+   "asOfLedger": 66118732,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 3 keys, after 3 days",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "commit_upgrade",
+     "step": "propose",
+     "status": "proven",
+     "signers": [
+      "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+     ],
+     "delaySeconds": 259200,
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABWvLeE/hYwGZCA/md1sG7JFiONCgC8AXoU8xzN+g9dp0AAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAUAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAg6hvMjmj97Yg4rwXJysXeEJ8szjCjGLcGUhhVyjvzsXoAAAANAAAAIOobzI5o/e2IOK8FycrF3hCfLM4woxi3BlIYVco787F6AAAADQAAACDqG8yOaP3tiDivBcnKxd4QnyzOMKMYtwZSGFXKO/OxegAAAA0AAAAg6hvMjmj97Yg4rwXJysXeEJ8szjCjGLcGUhhVyjvzsXoAAAAAAAAAAAAAAAA="
+    }
+   ]
+  },
+  {
+   "contractId": "CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118732,
+   "codeCanChange": "yes",
+   "changedBy": "1 key, after 2 days",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "propose",
+     "status": "proven",
+     "signers": [
+      "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY"
+     ],
+     "delaySeconds": 172800,
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABXQFCdUgipYIz4yGzXEDs6rCPXGIVpSLwgekb9ArBrX8AAAAHdXBncmFkZQAAAAABAAAADQAAACDp+2P6qwPes6KhjLcNuwNTrBUlf9FljcM973ZrMujDIQAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118732,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 3 keys, after 3 days",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "commit_upgrade",
+     "step": "propose",
+     "status": "proven",
+     "signers": [
+      "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+     ],
+     "delaySeconds": 259200,
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAIAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAgs2n7Ma6njUuudnhAWxtG/mNJ6huZl89kP7I//nKGVEIAAAAAAAAAAAAAAAA="
+    }
+   ]
+  },
+  {
+   "contractId": "CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 4 keys",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GAQDHK653P776UUZKGZH3PXGGO6SAAURMIBAHI2KAO6HKWJC4UY7K5EJ"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABcr0g/y+CgYAbsFt8KReQJpMyVvq6/rE+lO/Y3bz88pEAAAAHdXBncmFkZQAAAAACAAAADQAAACAAsbcFUPiHvYeDUnDd7nYwfO16AKpq01TtdEvAVEoDrAAAABIAAAAAAAAAAOkxfwHWn2Ewzlcn63QyYp7OmY3W+TPAGHtsqpy8OAGsAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CC22BLZAFTS7M6Z25HOMKDLV65PBP5CIHFER2OTZB5IRNL3YBWDXKDFF",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GC7RIP4D7UETKBZU7FNUYW5XIR2IPLUQDV2DUTZRKVF6C3P2A5QEDSZI"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABtaCvICzl9ns66dzFDXX3Xhf0SDlJHTp5D1EWr3gNh3UAAAAHdXBncmFkZQAAAAABAAAADQAAACAANxCzg/nafWUKf3Gae+R5EQJmQngX677WHZJFBfzXxwAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CCG5EWFY2KCWWYYEIUMIRG6WSAQFLDR5QE5FMCWY25N36XA5GYTCPQWR",
+   "contractsWithSameCodeInSample": 2,
+   "asOfLedger": 66118733,
+   "codeCanChange": "yes",
+   "changedBy": "4 of 7 keys",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GADI6FHSEHVYH2NBVLFN7UTU6XIDNZT5STUQOYFPIXTU5Z6PVS5CH72V"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABjdJYuNKFa2MERRiIm9aQIFWOPYE6VgrY11u/XB02JicAAAAHdXBncmFkZQAAAAACAAAADQAAACCEqIATgo1MT05PXQ+i9oYFDWmIk4SgROqz7EsRafgQ6gAAABIAAAAAAAAAAOkxfwHWn2Ewzlcn63QyYp7OmY3W+TPAGHtsqpy8OAGsAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CCIGFRCEKN33YOGN37URMPPCWLJ43U2BXNHCLKH7LKUXJJAUTJMFVASK",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABkGLERFN3vDjN3+kWPeKy083TQbtOJaj/Wql0pBSaWFoAAAAHdXBncmFkZQAAAAABAAAADQAAACCUZ9voeRZTFVaKuYaOuZep7YB/n2/SJq6/kOAW05Wx+wAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "yes",
+   "changedBy": "1 key",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "GDYNPLQ7PA4CVCUFC4MCGLNPLBLDJICHAF7T2XDWJHOQLPQDUN76UDJ3"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABl7sidilug9dI7ogq9G9BHFlOm3hfHu0LesukP6o5BXgAAAAHdXBncmFkZQAAAAACAAAADQAAACBLPZ9rCfcSewzoGwzp2EKPP5YOTjzhPBHBy7RGzMyecwAAABIAAAAAAAAAAPDXrh94OCqKhRcYIy2vWFY0oEcBfz1cdkndBb4Do3/qAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "contractId": "CCNXGPE4AQCSNEBZO3XJDKKDI3CRLYMVS6UWBBTVDLALLWMJEXBORQ2A",
+   "contractsWithSameCodeInSample": 2,
+   "asOfLedger": 66118733,
+   "codeCanChange": "yes",
+   "changedBy": "2 of 3 keys, after 3 days",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "commit_upgrade",
+     "step": "propose",
+     "status": "proven",
+     "signers": [
+      "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+     ],
+     "delaySeconds": 259200,
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABm3M8nAQFJpA5du6RqUNGxRXhlZepYIZ1GsC12YklwugAAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAQAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAgYW2V2N2P/eLZaXyTD6wl3umgav9S360clBHGgsQWk+oAAAANAAAAIGFtldjdj/3i2Wl8kw+sJd7poGr/Ut+tHJQRxoLEFpPqAAAADQAAACBhbZXY3Y/94tlpfJMPrCXe6aBq/1LfrRyUEcaCxBaT6gAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  },
+  {
+   "contractId": "CCQIXK6N7YEHDHHOYX3JQ7N3OPXN6DYQECCB5ML7OTXJWCJPJ3TOZLMH",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CCQYCHE4XHPWIO67XY7UW6D2M5JITNMMWPZRML7LGTCUBUYOFFMZNNDY",
+   "contractsWithSameCodeInSample": 2,
+   "asOfLedger": 66118734,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDEXKHTLZ24O7OIKNCUMA6I4KFINHOQQAHZ3RNYUH3THVKAFDLOGAXIS",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118733,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDF4I3JEH27NNVZUTVAB66CMOYFVP346EH7KF36KLI6NBQCY2DJ5JHBY",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDOU4OEOBWACSNAH7T72IAR4JXJDNS4ZFVHT7TWILVKVBOR3DZT3VSK2",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDSO6FQSBJ3U3AJHBNNLHHKSMKTTDDN3GLGF3KZTMXBFV7SVB43ZJERT",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118735,
+   "codeCanChange": "no",
+   "changedBy": "nobody",
+   "basis": "bytecode",
+   "proofs": []
+  },
+  {
+   "contractId": "CDW44DSP5EQBFC2IC5ZIRFC5WIZDMKL34IUFI6FZ6TIE446C6YAT5YTS",
+   "contractsWithSameCodeInSample": 1,
+   "asOfLedger": 66118736,
+   "codeCanChange": "yes",
+   "changedBy": "a custom account contract",
+   "basis": "simulation",
+   "proofs": [
+    {
+     "fn": "upgrade",
+     "step": "replace",
+     "status": "proven",
+     "signers": [
+      "CDVA2GTI4SM2UGRV3OO5XUMKZNSINE3GPTOERJIUJN6NOT2LKW4NZY4R"
+     ],
+     "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAAB7c4OT+kgEotIF3KIlF2yMjYpe+IoVHi59NBOc8L2AT4AAAAHdXBncmFkZQAAAAABAAAADQAAACAFoWjkzUgOWX5IYIDGtfeTaAVAKSy0dTprTSnHzKZpPQAAAAAAAAAAAAAAAA=="
+    }
+   ]
+  }
+ ]
+}
