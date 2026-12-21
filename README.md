@@ -152,7 +152,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 
 ## Prior work and credits
 
-No code was written before 14 Dec 2026. Built with AI assistance (Claude Code). Uses `@stellar/stellar-sdk` and `soroban-sdk` (Apache-2.0), Next.js and Tailwind (MIT), lucide icons (ISC).
+No code was written before 14 Dec 2026. Built with AI assistance. Uses `@stellar/stellar-sdk` and `soroban-sdk` (Apache-2.0), Next.js and Tailwind (MIT), lucide icons (ISC).
 
 ## License
 
