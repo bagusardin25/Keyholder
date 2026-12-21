@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.2.0",
+  "analyzerVersion": "0.3.0",
   "network": "mainnet",
   "contractId": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
-  "asOfLedger": 66118642,
+  "asOfLedger": 66119630,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T20:23:26.286Z",
+  "fetchedAt": "2026-12-21T21:45:49.948Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "stellar_asset"
@@ -74,7 +74,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 69095570, about 172 day(s) from ledger 66118642, unless someone extends it.",
+      "detail": "Instance is live until ledger 69095570, about 172 day(s) from ledger 66119630, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -170,8 +170,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
     },
     {
-      "label": "Ledger 66118642 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66118642"
+      "label": "Ledger 66119630 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66119630"
     },
     {
       "label": "Instance last modified at ledger 65707997",
