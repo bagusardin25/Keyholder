@@ -104,6 +104,9 @@ importers:
       '@keyholder/analyzer':
         specifier: workspace:*
         version: link:../packages/analyzer
+      '@stellar/stellar-sdk':
+        specifier: 17.4.0
+        version: 17.4.0
     devDependencies:
       '@types/node':
         specifier: 22.20.8

@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@keyholder/analyzer": "workspace:*"
+    "@keyholder/analyzer": "workspace:*",
+    "@stellar/stellar-sdk": "17.4.0"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

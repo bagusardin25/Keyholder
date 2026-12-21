@@ -15,7 +15,11 @@
     "build": "pnpm --filter @keyholder/web build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "record": "tsx scripts/record-snapshots.ts"
+    "record": "tsx scripts/record-snapshots.ts",
+    "contracts:build": "tsx scripts/build-contracts.ts",
+    "fixtures:deploy": "tsx scripts/deploy-fixtures.ts",
+    "fixtures:check": "tsx scripts/check-fixtures.ts",
+    "demo:upgrade": "tsx scripts/demo-upgrade.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
