@@ -16,6 +16,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "record": "tsx scripts/record-snapshots.ts",
+    "verify": "tsx scripts/verify.ts",
+    "report:mainnet": "tsx scripts/report-mainnet.ts",
     "contracts:build": "tsx scripts/build-contracts.ts",
     "fixtures:deploy": "tsx scripts/deploy-fixtures.ts",
     "fixtures:check": "tsx scripts/check-fixtures.ts",
