@@ -1,103 +1,103 @@
 {
   "network": "testnet",
-  "deployedAt": "2026-12-21T20:58:58.750Z",
+  "deployedAt": "2026-12-21T22:56:47.811Z",
   "deployer": "GDVXRSR7A74YDMTO6Z4CI2J4LP7YZ7GPHFZEWN4YK5XNZKHFZQJQHN7T",
   "wasm": {
-    "vault_v1": "a91270d84671a45d8d2ac9ade9c8efb53ad9652586785eb38abd423521dbec0f",
-    "vault_v2": "229592e104960927729ba054c104c0f496aeb8054e3e7b3d35eb6cac6a050d8f",
-    "vault_immutable": "78f9ca942ef40371a0926a7c8d610879b2114f74fa941559130e0d5407f0e752",
-    "vault_immutable_v2": "6705e3aff8fc53f4a73b9cf39744ec4ffab9192ac408df25d1ac9cf259648cb4",
-    "timelock": "84e6ece168c6e55340f4ab86a985ea048125ea9734c42b6f6dc9102dcc025af1",
-    "fleet_owner": "8856cf3710ef61ef74372eeecbce114f6eb0db7cae83130598d6db25b843d6f0"
+    "vault_v1": "b23432e062077c117c9c873e7e9daf40fe6981520e6fc7344643aa20b1987709",
+    "vault_v2": "450ab24823411905d6164f34652077a7a39b49b3aca14bfbcda9b4fdb7254d8e",
+    "vault_immutable": "fdbe264e0629ba3667430d9a2c3ce964cde8715e824c4fdc2bab3338b9e441f7",
+    "vault_immutable_v2": "5aab894508b2dbec30709caa6983a888d2dcdef4c9c53d6f6d626203915200b1",
+    "timelock": "811d54940c7e5ac50073ee3988f5ea091d717e6bb7d6594d56b029ee0d2f49c4",
+    "fleet_owner": "07791d40f6b4a8043ba6aa8c426a145552987d32f9d40168c4c55d5d6f5a26d7"
   },
   "fixtures": {
     "vault-single-key": {
-      "contractId": "CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT",
+      "contractId": "CBZXOACG2WXJ35GDTCTEMPAWHBTH2EJOPJRMZ7CXLE4JWU7GE54HJUE2",
       "related": [],
       "txs": [
         {
           "label": "Deploy vault, admin = one key",
-          "hash": "48035d7c60106846563055d1bad842435b62a8863f71cb4cc40ae52efcb67214"
+          "hash": "37202e6818fc8d0851dfe8c50d36be0beb00bbff5b1372892cab03716284d902"
         }
       ]
     },
     "vault-timelock": {
-      "contractId": "CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2",
+      "contractId": "CCQKL2MCM43AN33VXKU7RRZ4MTGKXUHSWXROWNBPKRPEQDPITCUUO5RT",
       "related": [
         {
           "label": "Timelock",
-          "contractId": "CBWX5GDHUE26IEOKIPL3TQPKV7OAQU6KYSPSPQR6KB2LPHXNSUQ6FCDO"
+          "contractId": "CBYBGLDMZCXEEFKGYDYQWIU3UTBICCYHUFK5PO6WHHOOQOA3I7UFFPEY"
         }
       ],
       "txs": [
         {
           "label": "Deploy timelock",
-          "hash": "b2b0db2424c3ade405156ca287b977613d4e9afa3ef332d9141660be89dcbab3"
+          "hash": "0ce306a13066d35eaacbcd9ace33f2a89f235645c7320b7f86a86840caf908f5"
         },
         {
           "label": "Deploy vault, admin = the timelock",
-          "hash": "fff65cc77ff245296880d8a7e5365081b12b11f0c349fb97b911c5bc9b0f13d7"
+          "hash": "d88b9b0d055899535720da471bd142e9535e59c143ec32d6999347e39184a0bb"
         },
         {
           "label": "Propose v2 to the timelock",
-          "hash": "0829818054234a8de48583f8e89ab268cde12533cf32ca10bef97e58e5e99210"
+          "hash": "7d1ec2ee25320a8b89724e80fea6425bb10cc80451a006523a5cf02558f61d77"
         },
         {
           "label": "Execute the proposal after the delay",
-          "hash": "df63393236ca6b45b6df91cf8f3cc89f3202a581bf21ff6adcc1d15b1d3e202f"
+          "hash": "680cb4228415ae26b73ebef47b49729f017a9870a918b0a3b45e487d8cada44f"
         }
       ]
     },
     "fleet-owner": {
-      "contractId": "CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA",
+      "contractId": "CDSVBFG6ZGA23HIOBHEK5TUCOOZMFNRC7QVH26VXFIBCAC6BGZCKBQ5C",
       "related": [
         {
           "label": "Fleet owner",
-          "contractId": "CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2"
+          "contractId": "CDH6Z7KI3FUZ4IC6NGFSQC7F3OGA6KJ477QHODIUYKELIXZIVIHDBSAG"
         },
         {
           "label": "Fleet vault 2",
-          "contractId": "CDC5QDG3A6WZAAS67PY5B5CFD3ISHDFMASBKGZWF54ZPSYBL3DIJNXG4"
+          "contractId": "CDBJOJSDPNKIX5NYXNQIUSHQ7H433IWLGJ3PMLZR2WEGZQOEZ5GR4PQL"
         },
         {
           "label": "Fleet vault 3",
-          "contractId": "CCNEXZMOBNYR4SDHDQAJAHIEQURAVAOHJA64P2MGNSGYQICNZXULA7VT"
+          "contractId": "CC6JWLLGZ4AU4QM7JWVA3RN4NILQXNT5KPW2EHKIVU2OFQQG5HJ6UFPV"
         }
       ],
       "txs": [
         {
           "label": "Deploy fleet owner",
-          "hash": "568473e3208b986348b1b80ddcf9fdae1738d697b4b47d251cd2e7705709a3c4"
+          "hash": "2af5353d7f23abda5200ad2bcba4f95e3d7ebddda62a9d09f78d46034d84b2e0"
         },
         {
           "label": "Fleet owner publishes the immutable vault code",
-          "hash": "742c281188987aa137fe3eb30cabc347daa55d06caf0985ec26313676fcc7b46"
+          "hash": "48762cff21e5862e6021e6b86c38ab8d6d1c741d4bdb7d317d0550a18e0da579"
         },
         {
           "label": "Deploy fleet vault 1",
-          "hash": "540439da5a9235e37ff0455208f5a2da41dd25db7fc1c844ceb50659b910ab17"
+          "hash": "e06b888d6276ac0cf5d94a0193c3a26c9ba3c2b6c12ee6675b4c39f37539c9a7"
         },
         {
           "label": "Deploy fleet vault 2",
-          "hash": "494e80bc39fd4301817877f6742039cfed6cd043a6efd568d665fdb9b40e8cde"
+          "hash": "3c84d9f4bb6cffb11c2592c9d439325605f56a8bd2b910679c0d3672c4df7d5f"
         },
         {
           "label": "Deploy fleet vault 3",
-          "hash": "a64d2ce9e7049eab5c6584b0a5a6bf2d89783a1a913ab081e027c869f7b601e1"
+          "hash": "cc14b27ef63af580c596b68a30587951c5068601d7cc9e7ca7a6bef569dd1726"
         },
         {
           "label": "One publish changes the code of all three",
-          "hash": "70423909cdbc8df9a018b0d8741b225db4a8129e6343143f9d15cd16f8f6e888"
+          "hash": "20126293219c4767800e11c654ed32fdcb7256ff8caf31d87385c9bed5e11ef3"
         }
       ]
     },
     "immutable-vault": {
-      "contractId": "CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ",
+      "contractId": "CDH6V6Y34CA6TA5GRVSPSUEPVRG4QBZEOLGKCMDIQUEJO7XDGMD3EFXC",
       "related": [],
       "txs": [
         {
           "label": "Deploy immutable vault",
-          "hash": "7591cf887ce64d4e7f5ad2e5b701ef80fee9cea79efdf732177060edd404c122"
+          "hash": "cbaa9dc4b0213468a1ad5d73b70cc8798b95c2765942527be65a6219611d159b"
         }
       ]
     }

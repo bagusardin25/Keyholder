@@ -46,14 +46,14 @@ const SPECS: FixtureSpec[] = [
     proves:
       'Three vaults that store no code and have no upgrade function. One call on their owner still changed the code of all three (Protocol 28).',
     expect: { codeCanChange: 'fleet', changedBy: '1 key, through the fleet owner' },
-    source: 'contracts/fleet-owner + contracts/vault --features immutable',
+    source: 'contracts/fleet-owner + contracts/vault --no-default-features',
   },
   {
     name: 'immutable-vault',
     title: 'Immutable vault',
     proves: 'The vault built without upgrade(): the Wasm has no call that could replace its code.',
     expect: { codeCanChange: 'no', changedBy: 'nobody' },
-    source: 'contracts/vault --features immutable',
+    source: 'contracts/vault --no-default-features',
     wasm: '/fixtures/vault_immutable.wasm',
   },
 ];
