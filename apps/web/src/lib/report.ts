@@ -14,6 +14,7 @@ export interface MainnetRow {
   signer: { address: string; type: Control['type']; required?: number; total?: number; contractKind?: string }[];
   upgradeFn?: string;
   delaySeconds?: number;
+  behindDelaySeconds?: number;
   approvalFn?: string;
   preparedFn?: string;
   interfaceProtocol?: number;
@@ -75,13 +76,13 @@ function kindOf(r: MainnetRow): Setup['kind'] {
   return 'other';
 }
 
-const waits = (r: MainnetRow) => r.delaySeconds !== undefined || r.signer.some((s) => s.contractKind === 'timelock');
+const waits = (r: MainnetRow) => r.delaySeconds !== undefined || r.behindDelaySeconds !== undefined || r.signer.some((s) => s.contractKind === 'timelock');
 
 const ANSWER: Record<Setup['kind'], string> = {
   one_signature: 'One signature, at once',
   one_signature_wait: 'One signature, after a wait',
   several: 'Several signatures',
-  contract: 'Another contract has to sign',
+  contract: 'Through another contract',
   other: 'Other: approvals, a prepared upgrade or an inactive account',
   unproven: 'Can change, signer not proven',
   fixed: 'Nobody: the code is fixed',
@@ -134,6 +135,11 @@ function build(): EcosystemReport {
     byAnswer: RANK.map((k) => ({ key: k, label: ANSWER[k], count: kinds.filter((x) => x === k).length })),
     interfaceProtocol: versions.map((v) => ({ key: String(v), label: `Protocol ${v}`, count: rows.filter((r) => r.interfaceProtocol === v).length })),
   };
+}
+
+/** The name StellarExpert's public directory gives a mainnet contract. */
+export function directoryName(contractId: string): string | undefined {
+  return mainnet.rows.find((r) => r.contractId === contractId)?.name;
 }
 
 let cached: EcosystemReport | undefined;

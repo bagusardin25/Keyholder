@@ -3,11 +3,12 @@
  * and writes evidence/mainnet-report.json, which the Report page shows. Read-only: upgrades
  * are simulated, never signed or sent. Takes several minutes on public RPC endpoints.
  *
- *   pnpm report:mainnet
+ *   pnpm report:mainnet                      every contract
+ *   pnpm report:mainnet --domain xoxno.com   only that project; the other rows stay as they are
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ANALYZER_VERSION, approvalFunction, inspectContract, KeyholderError, mainHolder, proposalDelay, provenPaths, type ContractReport, type Control } from '@keyholder/analyzer';
+import { ANALYZER_VERSION, approvalFunction, chainDelay, inspectContract, KeyholderError, mainHolder, proposalDelay, provenPaths, type ContractReport, type Control } from '@keyholder/analyzer';
 
 const root = join(import.meta.dirname, '..');
 /** Gentle on the free public endpoints. */
@@ -38,16 +39,30 @@ export interface ReportRow {
   approvalFn?: string;
   /** An upgrade is already prepared on the ledger, and this function finishes it now. */
   preparedFn?: string;
+  /** When a contract has to sign: who runs it, step by step. */
+  controllers?: { contractId: string; basis: string; by: string }[];
+  /** A timelock behind the contract that signs makes every upgrade wait this long. */
+  behindDelaySeconds?: number;
   interfaceProtocol?: number;
   asOfLedger: number;
 }
 
 const list = JSON.parse(await readFile(join(root, 'data', 'mainnet-contracts.json'), 'utf8')) as { source: string; commit: string; contracts: Listed[] };
-const targets = list.contracts.filter((c): c is Listed & { domain: string } => c.domain !== null);
+const named = list.contracts.filter((c): c is Listed & { domain: string } => c.domain !== null);
+const only = process.argv.includes('--domain') ? process.argv[process.argv.indexOf('--domain') + 1] : undefined;
+const targets = only === undefined ? named : named.filter((c) => c.domain === only);
+if (!targets.length) throw new Error(`No contract on the list belongs to ${only}`);
 const controls = new Map<string, Promise<Control>>();
 
 const rows: ReportRow[] = [];
 const unread: { contractId: string; name: string; domain: string; reason: string }[] = [];
+if (only !== undefined) {
+  const last = JSON.parse(await readFile(join(root, 'evidence', 'mainnet-report.json'), 'utf8')) as { analyzerVersion: string; rows: ReportRow[]; unread: typeof unread };
+  // Rows of two analyzer versions cannot be compared, so they are never mixed.
+  if (last.analyzerVersion !== ANALYZER_VERSION) throw new Error(`The report was written by analyzer ${last.analyzerVersion}, this is ${ANALYZER_VERSION}. Run it without --domain.`);
+  rows.push(...last.rows.filter((r) => r.domain !== only));
+  unread.push(...last.unread.filter((r) => r.domain !== only));
+}
 let next = 0;
 let done = 0;
 const started = Date.now();
@@ -105,6 +120,9 @@ function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
   if (delay !== undefined) row.delaySeconds = delay;
   const approve = approvalFunction(r.code);
   if (approve && proofs.some((p) => p.step === 'propose')) row.approvalFn = approve;
+  if (r.controllers.length) row.controllers = r.controllers.map(({ contractId, basis, by }) => ({ contractId, basis, by }));
+  const behind = chainDelay(r.controllers);
+  if (behind !== undefined) row.behindDelaySeconds = behind;
   const prepared = r.proofs.find((p) => p.status === 'proven' && p.pending);
   if (prepared) row.preparedFn = prepared.fn;
   return row;
@@ -120,12 +138,12 @@ await Promise.all(
   }),
 );
 
-const order = new Map(targets.map((t, i) => [t.contractId, i]));
+const order = new Map(named.map((t, i) => [t.contractId, i]));
 rows.sort((a, b) => order.get(a.contractId)! - order.get(b.contractId)!);
 await mkdir(join(root, 'evidence'), { recursive: true });
 await writeFile(
   join(root, 'evidence', 'mainnet-report.json'),
-  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: targets.length }, unread, rows }, null, 1)}\n`,
+  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: named.length }, unread, rows }, null, 1)}\n`,
 );
 console.log(`Wrote evidence/mainnet-report.json: ${rows.length} read, ${unread.length} unread, ${Math.round((Date.now() - started) / 1000)} s`);
 process.exit(0);
