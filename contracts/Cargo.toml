@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["vault"]
+members = ["vault", "timelock", "fleet-owner"]
 
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"

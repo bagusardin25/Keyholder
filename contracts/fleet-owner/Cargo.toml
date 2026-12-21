@@ -1,0 +1,17 @@
+[package]
+name = "fleet-owner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Keyholder demo fixture: owns a CAP-85 executable reference that a fleet of vaults runs from."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+vault = { path = "../vault" }

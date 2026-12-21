@@ -76,7 +76,7 @@ impl Vault {
     /// Replaces this contract's code. Only the admin can call it.
     pub fn upgrade(env: Env, new_wasm_hash: soroban_sdk::BytesN<32>) {
         admin(&env).require_auth();
-        env.deployer().update_current_contract_wasm(new_wasm_hash);
+        env.deployer().update_current_contract(soroban_sdk::ContractExecutable::Wasm(new_wasm_hash));
     }
 }
 
