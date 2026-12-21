@@ -48,12 +48,12 @@ Kontrak Soroban secara default bisa di-upgrade oleh dirinya sendiri, dan informa
 - [ ] **Diff, fitur pendukung** (`keyholder diff <contractId> <file.wasm>`). Acceptance: menampilkan fungsi istimewa baru/hilang, perubahan kemampuan upgrade, perubahan interface protocol, dan perubahan penerimaan W. Exit code ≠ 0 bila policy dilanggar.
 - [ ] **CLI** `keyholder inspect <id> [--network mainnet|testnet] [--json]`.
 - [ ] **Web app** (Next.js). Acceptance: halaman Inspect (tempel ID → kartu dalam < 3 dtk), halaman Fixtures (4 kontrak demo), halaman Report (laporan ekosistem bertanggal), halaman Diff (unggah WASM). Responsif 390 px.
-- [ ] **Fixture testnet (Rust, soroban-sdk 30)**. Acceptance: ter-deploy dengan contract ID + tx hash di `evidence/fixtures.json`, bisa di-deploy ulang dengan `pnpm fixtures:deploy`.
+- [x] **Fixture testnet (Rust, soroban-sdk 30)** (22 Des). Acceptance: ter-deploy dengan contract ID + tx hash di `evidence/fixtures.json`, bisa di-deploy ulang dengan `pnpm fixtures:deploy`.
   - `vault-single-key`: bisa upgrade, admin satu kunci G.
   - `vault-timelock`: upgrade lewat `propose → execute` setelah delay, admin = kontrak timelock.
   - `fleet-owner` + 3 instance `ExternalRef` (CAP-85).
   - `immutable-vault`: tidak mengimpor fungsi upgrade.
-- [ ] **Momen demo live** `pnpm demo:upgrade`. Acceptance: meng-upgrade `vault-single-key` di testnet ke v2 yang menambah fungsi `set_fee`. Keyholder lalu menampilkan hash baru, ledger perubahan, dan fungsi istimewa baru; diff v1→v2 menandai `set_fee`.
+- [x] **Momen demo live** `pnpm demo:upgrade` (22 Des; memakai vault baru dan akun sekali pakai, tanpa kunci). Acceptance: meng-upgrade `vault-single-key` di testnet ke v2 yang menambah fungsi `set_fee`. Keyholder lalu menampilkan hash baru, ledger perubahan, dan fungsi istimewa baru; diff v1→v2 menandai `set_fee`.
 - [ ] **Laporan ekosistem** (`pnpm report:mainnet`). Acceptance: menganalisis ≥ 30 kontrak mainnet dari ≥ 6 protokol (daftar + sumber alamat di `data/protocols.json`), menyimpan JSON bertanggal (ledger), dan merender halaman Report.
 - [ ] **`pnpm verify`**. Acceptance: vitest (analyzer pada WASM fixture + snapshot mainnet yang direkam), `cargo test` kontrak, satu e2e: inspect fixture testnet live, cek isi kartu.
 - [ ] **Deploy web di Vercel** (izin di G3) + README "How to run" + `AGENTS.md` run section.

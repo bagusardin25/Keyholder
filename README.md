@@ -25,9 +25,9 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 | Soroban RPC `getLedgerEntries`, contract code | reads instances, Wasm and role keys for every report, mainnet and testnet | `packages/analyzer/src/ledger.ts`; every report carries the ledger it was read at |
 | Host function imports (`env.json` of rs-soroban-env) | finds `update_current_contract_wasm` (l.6), `update_current_contract_executable_ref` (l.j), `create_executable_tag` (l.h) and `require_auth`, and which exported function reaches them | `packages/analyzer/src/wasm.ts`, `code.ts`; tests in `packages/analyzer/test/` |
 | Horizon accounts | reads signers and thresholds of role-holder accounts; applies Soroban's medium-threshold rule | `packages/analyzer/src/control.ts` (links the rs-soroban-env source it follows) |
-| CAP-85 external executable refs (Protocol 28) | resolves fleet owner + tag and the Wasm it points to | detection in `ledger.ts`; testnet fixture *not yet* |
-| CAP-84 muxed contract addresses (Protocol 30) | flags transfer-style functions whose destination is `Address` instead of `MuxedAddress` | `packages/analyzer/src/readiness.ts`; testnet fixture *not yet* |
-| Soroban SDK 30.0.0 · Stellar CLI 30.0.1 | demo fixture contracts (`contracts/vault`: v1, v2, immutable) | `cargo test` 3/3; Wasm built; testnet deploy *not yet* |
+| CAP-85 external executable refs (Protocol 28) | resolves the fleet owner, the tag and the Wasm it points to, then simulates the owner's function that rewrites the tag to prove who can change the whole fleet | `proveFleet` in `packages/analyzer/src/proof.ts`; fleet of three vaults on testnet (below) |
+| CAP-84 muxed contract addresses (Protocol 30) | flags transfer-style functions whose destination is `Address` instead of `MuxedAddress` | `packages/analyzer/src/readiness.ts`; the testnet vaults' `withdraw(to: Address)` shows the warning |
+| Soroban SDK 30.0.0 · Stellar CLI 30.0.1 | demo contracts: vault, upgrade timelock, CAP-85 fleet owner (`contracts/`) | `cargo test` 9/9; live on testnet, IDs and transactions below |
 
 ## How to run
 
@@ -36,6 +36,12 @@ Requirements: Node ≥ 22.12 and pnpm 10. No API keys and no environment variabl
 ```bash
 pnpm install
 pnpm dev                     # web app on http://localhost:3100
+```
+
+The whole story in the terminal, on testnet: deploy a vault, ask who can change it, let that key change it, ask again. It uses a throwaway account from Friendbot, so it needs no key and no Rust (under a minute):
+
+```bash
+pnpm demo:upgrade
 ```
 
 Command line:
@@ -55,14 +61,25 @@ Other commands:
 | `pnpm typecheck` | TypeScript strict across all packages |
 | `pnpm build` | production build of the web app |
 | `pnpm record` | re-reads the example mainnet contracts and saves their reports to `apps/web/src/data/recorded/` |
+| `pnpm fixtures:check` | reads the four testnet fixtures live and compares Keyholder's answers with what they must be |
+| `pnpm fixtures:deploy` | deploys a fresh set of fixtures (creates and funds a testnet key in `.env` if there is none; about 6 minutes) |
 | `cd contracts && cargo test` | fixture contract tests (needs Rust) |
-| `stellar contract build --package vault [--features v2\|immutable]` | rebuilds the fixture Wasm (needs Rust + Stellar CLI 30.0.1) |
+| `pnpm contracts:build` | rebuilds the fixture Wasm in `fixtures/wasm` (needs Rust + Stellar CLI 30.0.1) |
 
-*not yet:* `pnpm demo`, `pnpm verify`, `pnpm fixtures:deploy`, `pnpm demo:upgrade`, `pnpm report:mainnet`.
+*not yet:* `pnpm verify`, `pnpm report:mainnet`.
 
 ## Contract IDs and transactions
 
-*not yet*: will list every fixture contract ID and transaction hash on testnet (`evidence/fixtures.json`).
+Demo contracts on **Stellar testnet**, written for this project (`contracts/`) and deployed with `pnpm fixtures:deploy`. All transactions are in [`evidence/fixtures.json`](evidence/fixtures.json); `pnpm fixtures:check` reads each contract live and compares the answer.
+
+| Fixture | Contract ID | What Keyholder must answer | Transactions |
+|---|---|---|---|
+| Vault, single-key admin | [`CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT`](https://stellar.expert/explorer/testnet/contract/CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT) | 1 key can replace the code at once | [deploy](https://stellar.expert/explorer/testnet/tx/48035d7c60106846563055d1bad842435b62a8863f71cb4cc40ae52efcb67214) |
+| Vault behind a timelock | [`CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2`](https://stellar.expert/explorer/testnet/contract/CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2) | a timelock contract with a 5 min delay | [propose](https://stellar.expert/explorer/testnet/tx/0829818054234a8de48583f8e89ab268cde12533cf32ca10bef97e58e5e99210) · [execute after the delay](https://stellar.expert/explorer/testnet/tx/df63393236ca6b45b6df91cf8f3cc89f3202a581bf21ff6adcc1d15b1d3e202f) |
+| ↳ its timelock | [`CBWX5GDHUE26IEOKIPL3TQPKV7OAQU6KYSPSPQR6KB2LPHXNSUQ6FCDO`](https://stellar.expert/explorer/testnet/contract/CBWX5GDHUE26IEOKIPL3TQPKV7OAQU6KYSPSPQR6KB2LPHXNSUQ6FCDO) | | [deploy](https://stellar.expert/explorer/testnet/tx/b2b0db2424c3ade405156ca287b977613d4e9afa3ef332d9141660be89dcbab3) |
+| CAP-85 fleet vault (1 of 3) | [`CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA`](https://stellar.expert/explorer/testnet/contract/CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA) | no upgrade function of its own, yet 1 key can change it through the fleet owner | [one call changed all three](https://stellar.expert/explorer/testnet/tx/70423909cdbc8df9a018b0d8741b225db4a8129e6343143f9d15cd16f8f6e888) |
+| ↳ its fleet owner | [`CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2`](https://stellar.expert/explorer/testnet/contract/CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2) | | [deploy](https://stellar.expert/explorer/testnet/tx/568473e3208b986348b1b80ddcf9fdae1738d697b4b47d251cd2e7705709a3c4) |
+| Immutable vault | [`CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ`](https://stellar.expert/explorer/testnet/contract/CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ) | the code cannot be replaced | [deploy](https://stellar.expert/explorer/testnet/tx/7591cf887ce64d4e7f5ad2e5b701ef80fee9cea79efdf732177060edd404c122) |
 
 Mainnet contracts used as examples (read-only), with where each identity comes from:
 
@@ -94,7 +111,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 | Mainnet contract data | read-only, live, stamped with the ledger number |
 | Home-page example and Report page | real analyzer output saved earlier, labelled "Recorded" with its ledger; the Report is a 12-contract preview sample |
 | Diff sample | two local builds of `contracts/vault` (v1 → v2), labelled as such |
-| Testnet fixtures | contracts we wrote for the demo, labelled "Demo fixture"; *not deployed yet* |
+| Testnet fixtures | contracts we wrote for the demo, labelled "Demo fixture" and read exactly like any other contract |
 | Role discovery for unusual storage layouts | key-name heuristic; shown as "not found" rather than guessed |
 
 ## Honest limits

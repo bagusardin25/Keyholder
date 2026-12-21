@@ -13,7 +13,7 @@
 | Cover thumbnail (16:9) | 1280×720+ | not yet | `<assets/cover.png>` |
 | Video URL (optional) | none | not yet | `<YouTube unlisted>` |
 | Built with (tags) | — | — | Stellar, Soroban, Rust, TypeScript, Next.js, Protocol 28 CAP-85, Protocol 30 CAP-84 |
-| Contract IDs / tx hashes | required | not yet | see `evidence/fixtures.json` |
+| Contract IDs / tx hashes | required | ✓ | testnet: vault CCHKTQ26KSZGA5FO5SY4LHLIPAAVJ2J3ET5B6LBJ3646ZQ35OAYG4GYT, timelocked vault CBGLGJUE3AK2OQ2MAQ5IQ2C3DENN7ZFREMDAVYLJACXLXYWYHOU3RKB2, fleet vault CDZLFXCT7TDA6ZHDPOAZ2DCG3V64VTWWPFG6YJ56PVFG2ECBXZ37IEAA, immutable vault CBARASIE6QF776Z6MEQJXKMLBEWR4TOF2TKF2QYJORRHDRNP4IXK46KQ; all in `evidence/fixtures.json` |
 
 ## Inspiration / Problem
 
@@ -40,16 +40,16 @@ Input a contract ID (mainnet or testnet) → Keyholder fetches the instance and 
 |---|---|---|
 | Soroban RPC `simulateTransaction` (auth recording) | proof of who signs an upgrade | `packages/analyzer/src/proof.ts` + recorded mainnet responses in its tests |
 | Soroban RPC (`getLedgerEntries`, contract WASM) | every report | `<report URL with ledger number>` |
-| CAP-85 external executable refs (Protocol 28) | fleet owner detection | `<fixture fleet contract IDs>` |
+| CAP-85 external executable refs (Protocol 28) | proof of who can change a whole fleet | fleet owner CDUB76EGIMO7WZYOUCD7GN5BS56QA4QYCSYKMFPO25YWEF2I2NIQJXN2 on testnet |
 | CAP-84 muxed contract addresses (Protocol 30) | W-address readiness check | `<fixture + check output>` |
-| Soroban SDK 30 + Stellar CLI 30.0.1 | fixture contracts, demo upgrade | `<tx hashes>` |
+| Soroban SDK 30 + Stellar CLI 30.0.1 | vault, timelock and fleet-owner contracts; demo upgrade | `evidence/fixtures.json`, `pnpm demo:upgrade` |
 | Horizon | admin signer/threshold analysis | `<link>` |
 
 ## Criterion → evidence → verify by
 
 | Criterion | Evidence | Verify by |
 |---|---|---|
-| Working product | live URL, fixtures on testnet, mainnet reports | `pnpm i && pnpm demo`, `pnpm verify` |
+| Working product | live URL, fixtures on testnet, mainnet reports | `pnpm install && pnpm demo:upgrade`, `pnpm fixtures:check` |
 | Innovation | upgrade signer and waiting period proven by simulation; bytecode-level upgrade detection; CAP-85 owner reveal | `pnpm keyholder inspect CBQDHN…C6QUK`, or simulate the unsigned transaction from the report in Stellar Lab |
 | Market fit | checklist mapped to SDF standards; API/badge; CI mode | README table |
 | Code quality | typed analyzer library, tests on real WASM, CI | GitHub Actions badge |

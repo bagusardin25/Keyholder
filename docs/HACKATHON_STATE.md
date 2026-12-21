@@ -29,7 +29,7 @@ Legend: ⬜ todo · ⏳ in progress · 🛑 waiting on user · ✅ done · ⏭ s
 | P3 Ideas — G1 | ✅ | IDEAS.md (putaran 2 + keputusan gabung), RESEARCH.md §8, research/ | 20 Des |
 | P4 PRD — G2 | ✅ | PRD.md, SUBMISSION.md v1, README.md skeleton, research/spike-analyzer.mjs | 20 Des |
 | P5 Frontend & deploy — G3 | 🛑 | FRONTEND_PLAN.md, apps/web (5 layar + API), packages/analyzer, apps/cli, contracts/vault, data rekaman 7 kontrak mainnet | 20 Des |
-| P6 Backend | ⬜ | kontrak Soroban + indexer | |
+| P6 Backend | ✅ | contracts/{vault,timelock,fleet-owner} di testnet, evidence/fixtures.json, scripts/, bukti armada CAP-85 di analyzer | 22 Des |
 | P7 Integration | ⬜ | evidence/ | |
 | P8 Testing | ⬜ | verify, BUGS.md | |
 | P9 Production deploy — G4 (if new platform) | ⬜ | full live URL | |
@@ -43,13 +43,14 @@ Rencana waktu (10,2 hari): P0–P4 s/d Min 20 Des malam · P5 Sen 21–Rab 23 De
 - Current phase: P5 — gate G3 (UI revisi #5: audit ulang 11 referensi + upgrade 3D PBR/GLSL/koreografi kamera 5-pose, perbaikan scroll story & HUD taktis selesai di lokal; belum di-commit, belum di-deploy)
 - Waiting on user: G3 — balas `revisi: ...` · `frontend ok + deploy vercel` · `frontend ok` (deploy ditunda ke P9)
 - Catatan 21 Des: file .md proyek dipindah ke `docs/` (bukan oleh agen). `HACKATHON_STATE.md`/`AGENTS.md`/`CLAUDE.md` tidak lagi di root → agen baru tidak otomatis memuatnya; minta keputusan user.
-- Next action: setelah G3 → (bila diizinkan) deploy Vercel + smoke test, lalu P6: deploy fixture ke testnet (vault-single-key, vault-timelock, fleet-owner CAP-85 + 3 instance, immutable) dengan `pnpm fixtures:deploy`, `pnpm demo:upgrade`, ganti `update_current_contract_wasm` yang deprecated, laporan mainnet ≥30 kontrak.
+- Next action: setelah G3 → (bila diizinkan) deploy Vercel + smoke test, P6 selesai 22 Des (fixture di testnet, `pnpm fixtures:check`, `pnpm demo:upgrade`). Sisa: laporan mainnet ≥30 kontrak (P7), `pnpm verify` + CI (P8), deploy web.
 
 ## Authorizations (catat kata-kata user dan cakupannya)
 
-- Deploy: none
-- Public repo / push: none
+- Deploy web: none · Deploy kontrak demo ke testnet: ya ("Lanjut ke testnet", 22 Des)
+- Public repo / push: push ke main diizinkan user 22 Des ("lu bisa push secara bertahap"); hanya atas nama bagusardin25, tanpa atribusi AI di commit
 - Form submission: none
+- **Biaya: nol rupiah sampai submission** (user, 22 Des). Hanya layanan gratis; tanya dulu sebelum langkah apa pun yang butuh kartu, paket berbayar, trial, atau XLM asli
 
 ## Decisions
 
@@ -93,10 +94,11 @@ Rencana waktu (10,2 hari): P0–P4 s/d Min 20 Des malam · P5 Sen 21–Rab 23 De
 
 ## Blockers and open questions
 - Pesaing dekat (22 Des): Prova (Caneryy/prova) menguji dampak upgrade, tidak menjawab siapa yang menandatangani; Soroban Shield berencana menambah cek admin/upgrade.
-- Belum dibaca: siapa yang mengendalikan bila penanda tangannya kontrak lain; pemilik armada CAP-85 belum disimulasikan.
+- Belum dibaca: siapa yang mengendalikan bila penanda tangannya kontrak lain.
 
 - Selesai 20 Des: toolchain terpasang; parser meta/spec diperbaiki dengan `xdr.decodeStream` (SDK 17.4).
-- `env.deployer().update_current_contract_wasm` deprecated di soroban-sdk 30 (masih mengimpor l.6) → ganti ke `update_current_contract` di P6.
-- Report masih sampel pratinjau 7 kontrak (dilabel); fixture belum di-deploy (dilabel di UI).
+- Entri testnet baru hanya hidup ±7 hari; fixture sudah diperpanjang ±115 hari (2 juta ledger). Reset testnet terakhir 16 Des 2026.
+- Kunci admin fixture ada di `.env` lokal (diabaikan git). Kalau hilang, jalankan `pnpm fixtures:deploy` lagi.
+- Report masih sampel pratinjau 12 kontrak (dilabel).
 - Field besar: 494 build per D-10 → peluang realistis rendah; user sudah diberi tahu di G1.
 - User 18+ dan siap KYC Didit (ID + selfie) bila menang — asumsi ya.
