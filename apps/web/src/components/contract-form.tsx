@@ -4,6 +4,7 @@ import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 import { CONTRACT_ID_RE } from '@/lib/format';
+import { ContractIdField } from './contract-id-field';
 
 export function ContractForm({ defaultId = '', defaultNetwork = 'mainnet' }: { defaultId?: string; defaultNetwork?: 'mainnet' | 'testnet' }) {
   const router = useRouter();
@@ -30,51 +31,22 @@ export function ContractForm({ defaultId = '', defaultNetwork = 'mainnet' }: { d
         Contract ID
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div
-          className={`flex min-w-0 flex-1 items-center overflow-hidden rounded-[8px] border bg-surface transition-colors focus-within:border-accent/70 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${error ? 'border-fail' : 'border-line-strong'}`}
-        >
-          <input
-            id={inputId}
-            value={id}
-            onChange={(e) => {
-              setId(e.target.value);
-              if (error) setError(null);
-            }}
-            placeholder="C… (56 characters)"
-            spellCheck={false}
-            autoComplete="off"
-            autoCapitalize="characters"
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
-            className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-[13.5px] text-ink outline-none placeholder:text-ink-3"
-          />
-          <div
-            role="group"
-            aria-label="Network"
-            className="mr-1.5 flex shrink-0 items-center gap-0.5 rounded-[6px] bg-paper p-0.5 font-mono text-[11.5px] ring-1 ring-inset ring-line"
-          >
-            {(['mainnet', 'testnet'] as const).map((net) => {
-              const active = network === net;
-              return (
-                <button
-                  key={net}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setNetwork(net)}
-                  className={`cursor-pointer rounded-[4px] px-2 py-1 capitalize transition-colors ${
-                    active ? 'bg-raised font-medium text-ink ring-1 ring-inset ring-line-strong/60' : 'text-ink-3 hover:text-ink-2'
-                  }`}
-                >
-                  {net}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <ContractIdField
+          id={inputId}
+          value={id}
+          onValue={(v) => {
+            setId(v);
+            if (error) setError(null);
+          }}
+          network={network}
+          onNetwork={setNetwork}
+          invalid={Boolean(error)}
+          describedBy={error ? errorId : undefined}
+        />
         <button
           type="submit"
           disabled={pending}
-          className="btn-primary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-4 py-2.5 text-[14px] font-semibold transition-colors disabled:cursor-progress disabled:opacity-80"
+          className="btn btn-primary"
         >
           {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
           {pending ? 'Reading the ledger…' : 'Inspect'}

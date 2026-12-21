@@ -1,13 +1,17 @@
-import { Skeleton } from '@/components/ui';
+import { Page, Skeleton } from '@/components/ui';
 
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-[1120px] px-4 pb-6 pt-6 sm:px-6" aria-busy="true" aria-live="polite">
-      <p className="mb-4 text-[13px] text-ink-2">Reading the instance, the Wasm and the signer accounts from the ledger…</p>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-64" />
-        <Skeleton className="h-7 w-80" />
-        <Skeleton className="h-4 w-[420px] max-w-full" />
+    <Page>
+      <p className="eyebrow" role="status">
+        Reading the ledger and simulating an upgrade…
+      </p>
+      <div className="mt-3 flex items-center gap-4" aria-hidden="true">
+        <Skeleton className="size-14 shrink-0 rounded-[12px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <Skeleton className="h-9 w-72 max-w-full" />
+          <Skeleton className="h-4 w-[420px] max-w-full" />
+        </div>
       </div>
       <div className="card mt-5 p-5">
         <Skeleton className="h-3 w-16" />
@@ -25,10 +29,10 @@ export default function Loading() {
           ))}
         </div>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Skeleton className="h-64" />
         <Skeleton className="h-64" />
       </div>
-    </div>
+    </Page>
   );
 }

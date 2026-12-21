@@ -14,6 +14,7 @@ import { SceneStage } from '@/components/scene/scene-stage';
 import { ScrollFill } from '@/components/scroll-fill';
 import { ScrollStory, type StoryChapter } from '@/components/scroll-story';
 import { SmoothScroll } from '@/components/smooth-scroll';
+import { ArrowLink, Code } from '@/components/ui';
 import { ledger, shortId } from '@/lib/format';
 import { EXAMPLES, labelFor, recordedReport } from '@/lib/recorded';
 import { buildEcosystemReport } from '@/lib/report';
@@ -124,7 +125,7 @@ function storyChapters(report: ContractReport, label: string, signers: SignerSet
       example: (
         <>
           <span className="text-ink">{label}:</span> <span className="whitespace-nowrap text-met">✓ {count('met')} met</span> ·{' '}
-          <span className="whitespace-nowrap text-fail">
+          <span className="text-fail">
             ✗ {count('not_met')} not met{notMet.length > 0 ? ` (${notMet.join(', ')})` : ''}
           </span>{' '}
           · <span className="whitespace-nowrap text-unknown">? {count('unknown')} unknown</span> ·{' '}
@@ -184,7 +185,7 @@ export default function InspectPage() {
 
         <section
           id="inspect"
-          className="grid gap-6 pb-8 pt-4 sm:gap-10 sm:pt-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:pt-9"
+          className="grid grid-cols-1 gap-6 pb-8 pt-4 sm:gap-10 sm:pt-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:pt-9"
         >
           <div className="min-w-0">
             <p className="eyebrow inline-flex items-center gap-2">
@@ -231,9 +232,9 @@ export default function InspectPage() {
           <section id="example" aria-label="Example report" className="scroll-mt-20 pb-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[13px] text-ink-2">Example report: real analyzer output for {previewLabel?.label ?? 'a mainnet contract'}</p>
-              <Link href={`/contract/mainnet/${PREVIEW_ID}`} className="link inline-flex items-center gap-1 text-[13px]">
-                Read it live, with code and readiness <ArrowRight aria-hidden="true" className="size-3.5" />
-              </Link>
+              <ArrowLink href={`/contract/mainnet/${PREVIEW_ID}`} className="text-[13px]">
+                Read it live, with code and readiness
+              </ArrowLink>
             </div>
             <ReportView report={preview} source="recorded" compact {...(previewLabel ? { label: previewLabel.label } : {})} />
           </section>
@@ -272,7 +273,7 @@ export default function InspectPage() {
                   </dd>
                   <dd aria-hidden="true" className="mt-3 h-1 overflow-hidden rounded-full bg-paper ring-1 ring-inset ring-line">
                     <span
-                      className="stat-bar-fill block h-full rounded-full bg-accent"
+                      className="stat-bar-fill block h-full rounded-full bg-mark"
                       style={{ width: `${s.of ? (s.count / s.of) * 100 : 0}%` }}
                     />
                   </dd>
@@ -282,9 +283,7 @@ export default function InspectPage() {
             </dl>
             <p className="mt-3 text-[13px] text-ink-2">
               A preview sample of {sample.total} recorded mainnet contracts, too few to describe the ecosystem.{' '}
-              <Link className="link inline-flex items-center gap-1" href="/report">
-                Per-contract table and method in Report <ArrowRight aria-hidden="true" className="size-3.5" />
-              </Link>
+              <ArrowLink href="/report">Per-contract table and method in Report</ArrowLink>
             </p>
           </Reveal>
         </section>
@@ -313,19 +312,18 @@ export default function InspectPage() {
         <section
           id="cli"
           aria-labelledby="cli-title"
-          className="section-rule mt-12 grid scroll-mt-16 gap-6 border-t border-line pt-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center"
+          className="section-rule mt-12 grid grid-cols-1 scroll-mt-16 gap-6 border-t border-line pt-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center"
         >
           <Reveal className="min-w-0">
             <p className="eyebrow">CLI · same analyzer</p>
-            <h2 id="cli-title" className="mt-2 font-display text-[24px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[30px]">
+            <h2 id="cli-title" className="mt-4 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[36px]">
               The same report in your terminal&nbsp;and&nbsp;CI
             </h2>
             <p className="mt-3 text-[14px] text-ink-2">
-              The web app and the CLI call one library, <span className="font-mono text-[12.5px] text-ink">packages/analyzer</span>. Add{' '}
-              <span className="font-mono text-[12.5px] text-ink">--json</span> for machine-readable output.
+              The web app and the CLI call one library, <Code>packages/analyzer</Code>. Add <Code>--json</Code> for machine-readable output.
             </p>
             <p className="mt-3 text-[13px] text-ink-3">
-              Upgrading your own contract? <span className="font-mono text-[12px]">keyholder diff</span> lists the powers a new Wasm adds. Also on
+              Upgrading your own contract? <Code>keyholder diff</Code> lists the powers a new Wasm adds. Also on
               the web in{' '}
               <Link className="link" href="/diff">
                 Diff
@@ -350,13 +348,13 @@ export default function InspectPage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <InspectJump
               targetId="inspect"
-              className="btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-4 py-2.5 text-[14px] font-semibold transition-colors"
+              className="btn btn-primary"
             >
               Inspect a contract <ArrowUp aria-hidden="true" className="size-4" />
             </InspectJump>
             <Link
               href="/report"
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-line-strong bg-surface px-4 py-2.5 text-[14px] font-medium text-ink transition-colors hover:bg-raised"
+              className="btn btn-secondary"
             >
               See the {sample.total}-contract sample <ArrowRight aria-hidden="true" className="size-4" />
             </Link>

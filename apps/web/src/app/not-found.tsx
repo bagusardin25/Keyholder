@@ -1,17 +1,15 @@
-import Link from 'next/link';
+import { ContractForm } from '@/components/contract-form';
+import { Code, Page, PageHeader } from '@/components/ui';
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-[1120px] px-4 py-20 sm:px-6">
-      <p className="eyebrow">404</p>
-      <h1 className="mt-1 font-display text-[34px] font-semibold tracking-[-0.03em]">This page does not exist</h1>
-      <p className="mt-2 text-ink-2">
-        Contract pages live at <span className="font-mono text-[13.5px]">/contract/mainnet/C…</span> or{' '}
-        <span className="font-mono text-[13.5px]">/contract/testnet/C…</span>.
-      </p>
-      <Link href="/" className="link mt-4 inline-block">
-        Inspect a contract
-      </Link>
-    </div>
+    <Page>
+      <PageHeader eyebrow="404" title="This page does not exist">
+        Contract pages live at <Code>/contract/mainnet/C…</Code> or <Code>/contract/testnet/C…</Code>. Paste an ID to open one.
+      </PageHeader>
+      <div className="card mt-6 p-5">
+        <ContractForm />
+      </div>
+    </Page>
   );
 }

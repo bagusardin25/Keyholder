@@ -23,25 +23,28 @@ import type { ReportSource } from '@/lib/inspect';
 import { CopyButton } from './copy-button';
 import { CustodyLine, type CustodyNode } from './custody-line';
 import { Identicon } from './identicon';
-import { Code, Mono, Notice, SectionTitle, StatusTag } from './ui';
+import { Code, Mono, Notice, SectionTitle, StatusTag, Tag, type Tone } from './ui';
 
 export function ReportView({
   report,
   source,
   label,
   fallbackReason,
+  eyebrow,
   compact = false,
 }: {
   report: ContractReport;
   source: ReportSource;
   label?: string;
   fallbackReason?: string;
+  /** Where this report sits, shown above its title on the contract page. */
+  eyebrow?: React.ReactNode;
   /** Home-page preview: Powers + standards only, with a link to the full report. */
   compact?: boolean;
 }) {
   return (
     <article className="flex animate-rise flex-col gap-4" aria-label={`Report for ${report.contractId}`}>
-      <ReportHeader report={report} source={source} {...(label ? { label } : {})} />
+      <ReportHeader report={report} source={source} eyebrow={eyebrow} compact={compact} {...(label ? { label } : {})} />
       {source === 'recorded' && (
         <Notice title={`Recorded report, read at ledger ${ledger(report.asOfLedger)} (${utc(report.fetchedAt)})`}>
           {fallbackReason ?? 'This is real analyzer output saved earlier, not a live read.'} Open the live report to read the ledger again.
@@ -57,7 +60,7 @@ export function ReportView({
         </Notice>
       )}
       <PowersCard report={report} />
-      <div className={`grid gap-4 ${compact ? '' : 'lg:grid-cols-2'}`}>
+      <div className={`grid grid-cols-1 gap-4 ${compact ? '' : 'lg:grid-cols-2'}`}>
         <StandardsCard report={report} />
         {!compact && <ReadinessCard report={report} />}
       </div>
@@ -80,16 +83,43 @@ export function ReportView({
   );
 }
 
-function ReportHeader({ report, source, label }: { report: ContractReport; source: ReportSource; label?: string }) {
+function ReportHeader({ report, source, label, eyebrow, compact }: { report: ContractReport; source: ReportSource; label?: string; eyebrow?: React.ReactNode; compact: boolean }) {
   const kind =
     report.executable.kind === 'wasm' ? 'Wasm contract' : report.executable.kind === 'stellar_asset' ? 'Stellar Asset Contract' : 'CAP-85 external reference';
+  const issuer = report.builtin?.asset?.split(':')[1];
+  // On its own page this is the page title; inside the home page it is one section among others.
+  const Title = compact ? 'h2' : 'h1';
   return (
-    <header className="flex flex-col gap-2">
+    <header className="flex flex-col gap-3">
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="shrink-0 rounded-[12px] p-0.5 ring-1 ring-line">
+          <Identicon value={report.contractId} size={compact ? 46 : 54} className="block" />
+        </span>
+        <div className="min-w-0">
+          <Title className={compact ? 'text-[24px] font-semibold tracking-tight' : 'page-title'}>
+            {label ?? report.builtin?.asset?.split(':')[0] ?? report.fixture?.name ?? 'Contract'}
+            {issuer && <span className="ml-2 font-mono text-[13px] font-normal tracking-normal text-ink-2">{short(issuer)}</span>}
+          </Title>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Mono value={report.contractId} />
+            <a className="link inline-flex items-center gap-1 text-[13px]" href={explorerUrl(report.network, 'contract', report.contractId)} target="_blank" rel="noreferrer">
+              StellarExpert <ExternalLink aria-hidden="true" className="size-3" />
+            </a>
+          </div>
+        </div>
+      </div>
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
-        <SourceBadge source={source} />
-        {report.fixture && (
-          <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 font-medium text-warn">Demo fixture: {report.fixture.name}</span>
+        {source === 'live' ? (
+          <Tag tone="met" dot>
+            Live read
+          </Tag>
+        ) : (
+          <Tag tone="unknown" dot>
+            Recorded
+          </Tag>
         )}
+        {report.fixture && <Tag tone="warn">Demo fixture</Tag>}
         <span>{report.network}</span>
         <span aria-hidden="true">·</span>
         <span>ledger {ledger(report.asOfLedger)}</span>
@@ -98,36 +128,7 @@ function ReportHeader({ report, source, label }: { report: ContractReport; sourc
         <span aria-hidden="true">·</span>
         <span>{kind}</span>
       </div>
-      <div className="flex min-w-0 items-center gap-3.5">
-        <span className="rounded-[12px] p-0.5 ring-1 ring-line">
-          <Identicon value={report.contractId} size={46} className="block" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold tracking-tight sm:text-[24px]">
-            {label ?? report.builtin?.asset?.split(':')[0] ?? 'Contract'}
-            {report.builtin?.asset && <span className="ml-2 font-mono text-[13px] font-normal text-ink-2">{short(report.builtin.asset.split(':')[1] ?? '')}</span>}
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Mono value={report.contractId} />
-            <a className="link inline-flex items-center gap-1 text-[13px]" href={explorerUrl(report.network, 'contract', report.contractId)} target="_blank" rel="noreferrer">
-              StellarExpert <ExternalLink aria-hidden="true" className="size-3" />
-            </a>
-          </div>
-        </div>
-      </div>
     </header>
-  );
-}
-
-export function SourceBadge({ source }: { source: ReportSource }) {
-  return source === 'live' ? (
-    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-met-bg px-1.5 py-0.5 font-medium text-met">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-met" /> Live read
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-unknown-bg px-1.5 py-0.5 font-medium text-unknown">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-unknown" /> Recorded
-    </span>
   );
 }
 
@@ -140,22 +141,12 @@ const CODE_CHANGE: Record<ContractReport['summary']['codeCanChange'], string> = 
   unknown: 'Unknown',
 };
 
-const BASIS: Record<ContractReport['summary']['basis'], { label: string; cls: string; Icon: typeof Database }> = {
-  simulation: { label: 'Proven by simulating the upgrade', cls: 'bg-met-bg text-met', Icon: FlaskConical },
-  storage: { label: 'Read from role names in storage, not proven', cls: 'bg-warn-bg text-warn', Icon: Database },
-  bytecode: { label: 'Read from the code itself', cls: 'bg-unknown-bg text-unknown', Icon: FileCode2 },
-  none: { label: 'Could not be determined', cls: 'bg-unknown-bg text-unknown', Icon: HelpCircle },
+const BASIS: Record<ContractReport['summary']['basis'], { label: string; tone: Tone; Icon: typeof Database }> = {
+  simulation: { label: 'Proven by simulating the upgrade', tone: 'met', Icon: FlaskConical },
+  storage: { label: 'Read from role names in storage, not proven', tone: 'warn', Icon: Database },
+  bytecode: { label: 'Read from the code itself', tone: 'unknown', Icon: FileCode2 },
+  none: { label: 'Could not be determined', tone: 'unknown', Icon: HelpCircle },
 };
-
-function BasisTag({ basis }: { basis: ContractReport['summary']['basis'] }) {
-  const b = BASIS[basis];
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[12.5px] font-medium leading-5 ${b.cls}`}>
-      <b.Icon aria-hidden="true" className="size-3.5" />
-      {b.label}
-    </span>
-  );
-}
 
 /** How long an upgrade has to wait, in words. */
 function waitingTime(report: ContractReport): string {
@@ -180,7 +171,9 @@ function PowersCard({ report }: { report: ContractReport }) {
       <div className="px-5 py-5">
         <p className="max-w-[56ch] font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-ink sm:text-[25px]">{report.summary.headline}</p>
         <p className="mt-3">
-          <BasisTag basis={report.summary.basis} />
+          <Tag tone={BASIS[report.summary.basis].tone} Icon={BASIS[report.summary.basis].Icon}>
+            {BASIS[report.summary.basis].label}
+          </Tag>
         </p>
         <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-4">
           <Fact term="Code can change" value={CODE_CHANGE[report.summary.codeCanChange]} />
@@ -222,10 +215,10 @@ function Fact({ term, value }: { term: string; value: string }) {
   );
 }
 
-const PROOF_STATUS: Record<UpgradeProof['status'], { label: string; cls: string }> = {
-  proven: { label: 'Proven', cls: 'bg-met-bg text-met' },
-  anyone: { label: 'Open to anyone', cls: 'bg-fail-bg text-fail' },
-  not_proven: { label: 'Not proven', cls: 'bg-unknown-bg text-unknown' },
+const PROOF_STATUS: Record<UpgradeProof['status'], { label: string; tone: Tone }> = {
+  proven: { label: 'Proven', tone: 'met' },
+  anyone: { label: 'Open to anyone', tone: 'fail' },
+  not_proven: { label: 'Not proven', tone: 'unknown' },
 };
 
 /** Each simulated call, what the node answered, and the envelope to run it again. */
@@ -243,9 +236,9 @@ function ProofList({ proofs }: { proofs: UpgradeProof[] }) {
         {proofs.map((p, i) => {
           const s = PROOF_STATUS[p.status];
           return (
-            <li key={`${p.fn}-${i}`} className="grid gap-2 px-5 py-4 sm:grid-cols-[140px_1fr]">
+            <li key={`${p.fn}-${i}`} className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[140px_1fr]">
               <div>
-                <span className={`inline-block rounded-[6px] px-1.5 py-0.5 text-[12px] font-medium leading-5 ${s.cls}`}>{s.label}</span>
+                <Tag tone={s.tone}>{s.label}</Tag>
               </div>
               <div className="min-w-0 text-[14px]">
                 <p className="font-medium [overflow-wrap:anywhere]">
@@ -281,7 +274,7 @@ function ProofList({ proofs }: { proofs: UpgradeProof[] }) {
 function HolderRow({ power, verdict }: { power: Power; verdict?: 'signs' | 'turned_away' | undefined }) {
   const c = power.control;
   return (
-    <li className="grid gap-2 px-5 py-4 sm:grid-cols-[140px_1fr]">
+    <li className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[140px_1fr]">
       <div className="text-[13px]">
         <p className="font-medium capitalize">{power.role.replaceAll('_', ' ')}</p>
         <p className="text-ink-2">
@@ -531,7 +524,7 @@ function CodeCard({ report }: { report: ContractReport }) {
     <section className="card" aria-labelledby="code-title">
       <SectionTitle id="code-title" eyebrow="Code" title={code ? 'What the bytecode can do' : 'Built-in interface'} />
       {code ? (
-        <div className="grid gap-5 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="grid grid-cols-1 gap-5 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
             <dt className="text-ink-2">Wasm hash</dt>
             <dd className="min-w-0">
@@ -605,7 +598,9 @@ function FunctionTable({ functions }: { functions: Fn[] }) {
               <td className="px-3 py-2">
                 {f.privileged ? (
                   <span>
-                    <span className="mr-1.5 rounded-[5px] bg-warn-bg px-1.5 py-0.5 text-[12px] font-medium text-warn">privileged</span>
+                    <Tag tone="warn" className="mr-1.5">
+                      Privileged
+                    </Tag>
                     <span className="text-ink-2">{f.privileged.reason}</span>
                   </span>
                 ) : (
@@ -627,13 +622,13 @@ function StorageCard({ report }: { report: ContractReport }) {
   return (
     <section className="card" aria-labelledby="storage-title">
       <SectionTitle id="storage-title" eyebrow="Storage" title="Instance entry" />
-      <div className="grid gap-5 px-5 py-4 text-[13.5px] md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 px-5 py-4 text-[13.5px] md:grid-cols-2">
         <div>
           <p className="font-medium">Keys ({report.instance.storageKeys.length})</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {report.instance.storageKeys.map((k) => (
               <li key={k}>
-                <Code>{k}</Code>
+                <Code wrap>{k}</Code>
               </li>
             ))}
           </ul>
@@ -648,7 +643,7 @@ function StorageCard({ report }: { report: ContractReport }) {
             <ul className="mt-2 flex flex-col gap-1.5">
               {refs.map((r) => (
                 <li key={`${r.address}|${r.foundAt}`} className="flex min-w-0 flex-wrap items-center gap-x-2">
-                  <Code>{r.foundAt}</Code>
+                  <Code wrap>{r.foundAt}</Code>
                   <Mono value={r.address} avatar href={explorerUrl(report.network, r.address.startsWith('G') ? 'account' : 'contract', r.address)} />
                 </li>
               ))}

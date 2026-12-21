@@ -101,7 +101,7 @@ export function ScrollStory({
   return (
     <section ref={sectionRef} id={id} aria-labelledby="how-title" className="section-rule mt-20 scroll-mt-16 border-t border-line pt-12">
       {heading}
-      <div className="mt-6 grid lg:mt-4 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-12 lg:pb-14">
+      <div className="mt-6 grid grid-cols-1 lg:mt-4 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-12 lg:pb-14">
         <div className="pointer-events-none relative z-10 col-start-1 row-start-1 pt-[48svh] lg:pl-7 lg:pt-0">
           {/* Vertical scroll progress track beside the 3 read cards (desktop, HAPE / Fleek inspired). */}
           <div aria-hidden="true" className="absolute bottom-16 left-2 top-16 hidden w-px bg-line lg:block">
@@ -136,7 +136,7 @@ export function ScrollStory({
                     <p className="flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.08em]">
                       <span
                         className={`rounded-[4px] px-1.5 py-0.5 font-semibold transition-colors duration-300 ${
-                          on ? 'bg-accent text-on-accent' : 'bg-raised text-ink-2 ring-1 ring-inset ring-line'
+                          on ? 'bg-cta text-on-cta' : 'bg-raised text-ink-2 ring-1 ring-inset ring-line'
                         }`}
                       >
                         Read {pad(i + 1)}
@@ -165,7 +165,7 @@ export function ScrollStory({
             <SceneStage id="story" className="viewfinder h-[56%] w-full lg:h-full" fallback={fallback}>
               <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-3.5 lg:p-4">
                 <p aria-hidden="true" className="flex min-w-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em]">
-                  <span className="shrink-0 rounded-[4px] bg-accent px-1.5 py-0.5 font-semibold text-on-accent">
+                  <span className="shrink-0 rounded-[4px] bg-cta px-1.5 py-0.5 font-semibold text-on-cta">
                     Read {pad(storyIdx)} / {pad(chapters.length)}
                   </span>
                   <span className="truncate text-ink-2">{current?.kicker}</span>
