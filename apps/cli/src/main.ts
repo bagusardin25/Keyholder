@@ -12,6 +12,8 @@ import { parseArgs } from 'node:util';
 import {
   analyzeWasm,
   describeControl,
+  describeSigners,
+  formatDelay,
   diffCode,
   inspectContract,
   KeyholderError,
@@ -76,6 +78,13 @@ function usage(): number {
   return 2;
 }
 
+const BASIS: Record<ContractReport['summary']['basis'], string> = {
+  simulation: 'proven: the upgrade was simulated on the live contract (nothing signed or sent)',
+  storage: 'inferred from role names in storage, NOT proven',
+  bytecode: 'follows from the bytecode or the executable type',
+  none: 'could not be determined',
+};
+
 const STATUS_MARK: Record<string, string> = {
   pass: '✓',
   met: '✓',
@@ -93,6 +102,7 @@ function renderReport(r: ContractReport): string {
   if (r.fixture) out.push(`Demo fixture: ${r.fixture.name}. ${r.fixture.description}`);
   out.push('');
   out.push(`POWERS  ${r.summary.headline}`);
+  out.push(`  how we know  ${BASIS[r.summary.basis]}`);
   const ex = r.executable;
   out.push(
     `  executable   ${ex.kind === 'wasm' ? `wasm ${ex.wasmHash}` : ex.kind === 'external_ref' ? `external_ref owner=${ex.owner} tag="${ex.tag}"${ex.resolvedWasmHash ? ` → ${ex.resolvedWasmHash}` : ''}` : 'stellar_asset'}`,
@@ -105,6 +115,13 @@ function renderReport(r: ContractReport): string {
     out.push(`  host calls   ${caps.join(', ') || 'none of interest'}`);
     for (const p of r.code.upgradePaths) {
       out.push(`  upgrade path ${p.fn}() → ${p.capability} (${p.via}${p.authCheckReachable ? ', auth check reachable' : ', NO auth check reachable'})`);
+    }
+    for (const p of r.proofs) {
+      const wait = p.delaySeconds !== undefined ? `, waits about ${formatDelay(p.delaySeconds)}` : '';
+      const by = p.status === 'proven' ? `${describeSigners(p.signers)} (${p.signers.map((s) => s.address).join(', ')})${wait}` : p.status === 'anyone' ? 'ANYONE' : 'not proven';
+      out.push(`  simulated    ${p.fn}() → ${by}`);
+      out.push(`               ${p.detail}`);
+      if (p.rejectedCallers.length && p.status === 'proven') out.push(`               turned away: ${p.rejectedCallers.join(', ')}`);
     }
     const priv = r.code.functions.filter((f) => f.privileged);
     if (priv.length) out.push(`  privileged   ${priv.map((f) => f.name).join(', ')}`);
