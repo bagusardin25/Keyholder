@@ -80,6 +80,8 @@ export type Role =
   | 'operator'
   | 'guardian'
   | 'minter'
+  /** Not named in storage; found because an upgrade simulation asked it to sign. */
+  | 'upgrade_signer'
   | 'unknown';
 
 export interface Signer {
@@ -127,10 +129,38 @@ export interface Power {
   address: string;
   /** Storage key (rendered) where the address was found. */
   foundAt: string;
-  storage: 'instance' | 'persistent' | 'executable';
+  storage: 'instance' | 'persistent' | 'executable' | 'simulation';
   role: Role;
   control: Control;
   evidence: Evidence[];
+}
+
+export interface ProofSigner {
+  address: string;
+  control: Control;
+}
+
+/**
+ * Result of simulating an upgrade call on the live contract (see `proof.ts`).
+ * `proven`: the code was replaced in the simulation, and `signers` had to authorize it.
+ * `anyone`: the code was replaced and no role holder had to sign.
+ * Several `proven` entries for one function are alternatives; the signers inside one entry are all needed.
+ */
+export interface UpgradeProof {
+  fn: string;
+  /** `replace`: the code changed in that call. `propose`: the call only started or scheduled the change. */
+  step: 'replace' | 'propose';
+  status: 'proven' | 'anyone' | 'not_proven';
+  signers: ProofSigner[];
+  /** True when no other address can stand in for `signers`. */
+  exhaustive: boolean;
+  /** Role holders from storage that the contract turned away as callers. */
+  rejectedCallers: string[];
+  /** For `propose`: how far ahead the time is that the call stored, i.e. the waiting period. */
+  delaySeconds?: number;
+  detail: string;
+  /** Unsigned transaction envelope (base64). Simulate it again to check the result. */
+  txXdr?: string;
 }
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'info' | 'n/a';
@@ -160,11 +190,22 @@ export interface StandardLine {
 
 export type CodeChange = 'yes' | 'no' | 'fleet' | 'unknown';
 
+/** How Keyholder knows who can change the code. */
+export type Basis =
+  /** An upgrade call was simulated on the live contract. */
+  | 'simulation'
+  /** Inferred from role names in storage. Not proven. */
+  | 'storage'
+  /** Follows from the bytecode or the executable type alone. */
+  | 'bytecode'
+  | 'none';
+
 export interface Summary {
   /** Can the code behind this contract ID change? `fleet` = it follows a CAP-85 owner. */
   codeCanChange: CodeChange;
   /** Who can make that change, in one phrase. */
   changedBy: string;
+  basis: Basis;
   headline: string;
 }
 
@@ -183,13 +224,15 @@ export interface ContractReport {
     liveUntilLedger?: number;
     storageKeys: string[];
     /** Addresses found in storage under keys that do not look like roles (tokens, oracles, pools). */
-    references: { address: string; foundAt: string; storage: 'instance' | 'persistent' | 'executable' }[];
+    references: { address: string; foundAt: string; storage: Power['storage'] }[];
   };
   code?: CodeFacts;
   /** Built-in contracts have no spec; their documented interface is listed here instead. */
   builtin?: { name: 'Stellar Asset Contract'; functions: Fn[]; docs: Evidence; /** `name()` of the SAC, e.g. `USDC:GA5Z…`, read by simulation. */ asset?: string };
   summary: Summary;
   powers: Power[];
+  /** Empty when the code cannot change or the contract follows a CAP-85 owner. */
+  proofs: UpgradeProof[];
   readiness: Check[];
   standards: StandardLine[];
   evidence: Evidence[];

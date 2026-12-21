@@ -2,7 +2,8 @@
  * Maps what the ledger shows to the Stellar DeFi security standards post (SDF, 2026).
  * Each line uses our own wording plus a short attributed fragment. No overall score.
  */
-import type { CodeFacts, Control, Evidence, Executable, Fn, Power, StandardLine } from './types.ts';
+import { formatDelay, hasTwoStepUpgrade, proposalDelay, provenPaths } from './summary.ts';
+import type { CodeFacts, Control, Evidence, Executable, Fn, Power, StandardLine, UpgradeProof } from './types.ts';
 
 export const SDF_STANDARDS_URL = 'https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices';
 const SDF: Evidence = { label: 'SDF: Stellar DeFi security standards', url: SDF_STANDARDS_URL };
@@ -15,8 +16,9 @@ export function standardsChecklist(args: {
   /** Spec functions, or the built-in interface for a Stellar Asset Contract. */
   functions: Fn[];
   powers: Power[];
+  proofs?: UpgradeProof[];
 }): StandardLine[] {
-  const { executable, code, functions, powers } = args;
+  const { executable, code, functions, powers, proofs = [] } = args;
   const upgradable =
     executable.kind === 'external_ref' ||
     Boolean(code && (code.capabilities.replace_code || code.capabilities.switch_to_external_ref));
@@ -24,6 +26,10 @@ export function standardsChecklist(args: {
   const holders = powers.filter((p) => ['admin', 'owner', 'external_ref_owner', 'guardian'].includes(p.role));
   const controls = holders.map((p) => p.control);
   const isSac = executable.kind === 'stellar_asset';
+  // Who can replace the code: proven signers when a simulation named them, else every role holder.
+  const proven = provenPaths(proofs).flatMap((p) => p.signers.map((s) => s.control));
+  const upgraders = proven.length ? proven : controls;
+  const openToAnyone = proofs.some((p) => p.status === 'anyone' && p.step === 'replace');
   const allLocked = controls.length > 0 && controls.every((c) => c.type === 'locked');
 
   const lines: StandardLine[] = [];
@@ -48,7 +54,9 @@ export function standardsChecklist(args: {
         ? ['met', 'Built-in contract: code changes only through a network protocol upgrade.']
         : !upgradable
           ? ['met', 'The bytecode has no call that replaces its code.']
-          : strongest(controls) ?? ['unknown', 'The code can change, but who authorizes it was not found.'],
+          : openToAnyone
+            ? ['not_met', 'In a simulation the code was replaced and no role holder had to sign.']
+            : (strongest(upgraders, proven.length > 0) ?? ['unknown', 'The code can change, but who authorizes it was not found.']),
     ),
   );
 
@@ -71,13 +79,22 @@ export function standardsChecklist(args: {
   // 4. Timelock on non-urgent privileged changes.
   const hasTimelock = controls.some((c) => c.type === 'contract' && c.contractKind === 'timelock');
   const direct = controls.some((c) => c.type === 'single_key' || c.type === 'multisig');
+  const delay = proposalDelay(proofs);
+  const immediate = provenPaths(proofs).some((p) => p.step === 'replace' && p.signers.every((s) => s.control.type === 'single_key' || s.control.type === 'multisig'));
+  const ownQueue = hasTwoStepUpgrade(code) || functions.some((f) => /^(queue|schedule|propose|commit)_/.test(f.name));
   lines.push(
     line('timelock', 'Non-urgent privileged changes go through a timelock.', 'Timelocks on non-urgent privileged changes', 'Governance and upgrade controls',
       hasTimelock
         ? ['met', 'A role is held by a timelock contract.']
+        : delay !== undefined
+          ? ['met', `Proven by simulation: starting an upgrade does not change the code and stores a time about ${formatDelay(delay)} ahead. The contract may have ways to change or skip that wait, and other privileged changes are not checked.`]
+        : immediate
+          ? ['not_met', 'Proven by simulation: the code was replaced in the same call, with no waiting time.']
         : allLocked
           ? ['n/a', 'The role holder is locked, so no privileged change can be made.']
-        : direct && (upgradable || privileged.length)
+        : direct && (upgradable || ownQueue)
+          ? ['unknown', upgradable ? 'A role holder is an account, but the simulation did not show whether an upgrade has to wait.' : 'The contract has its own queue or propose functions. Keyholder does not read how long they wait.']
+        : direct && privileged.length
           ? ['not_met', 'A role holder is an account that can act directly, with no timelock contract in between.']
           : !upgradable && privileged.length === 0
             ? ['n/a', 'No privileged changes to delay.']
@@ -118,12 +135,16 @@ function line(
   return { id, requirement, quote, sourceHeading, status, because, evidence: [SDF] };
 }
 
-/** Upgrade-path verdict from the role holders' controls. */
-function strongest(controls: Control[]): [StandardLine['status'], string] | undefined {
+/** Upgrade-path verdict. Without proof, a single key among the role holders may not be the one that upgrades. */
+function strongest(controls: Control[], proven: boolean): [StandardLine['status'], string] | undefined {
   if (!controls.length) return undefined;
-  if (controls.some((c) => c.type === 'single_key')) return ['not_met', 'The code can change and a single key can authorize it.'];
+  if (controls.some((c) => c.type === 'single_key')) {
+    return proven
+      ? ['not_met', 'Proven by simulation: a single key can authorize a code change.']
+      : ['unknown', 'The code can change and a role holder is a single key, but the simulation did not prove that this holder can upgrade.'];
+  }
   if (controls.every((c) => c.type === 'locked')) return ['met', 'The upgrade function exists, but the admin account is locked.'];
   if (controls.some((c) => c.type === 'contract' && c.contractKind === 'timelock')) return ['met', 'Changes go through a timelock contract.'];
-  if (controls.some((c) => c.type === 'multisig')) return ['met', 'Changes need several signers.'];
+  if (controls.some((c) => c.type === 'multisig')) return ['met', proven ? 'Proven by simulation: a code change needs several signers.' : 'Changes need several signers.'];
   return undefined;
 }

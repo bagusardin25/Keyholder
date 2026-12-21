@@ -1,5 +1,5 @@
 /** One plain sentence for the top of the Powers card. Facts only, no safety verdict. */
-import type { CodeFacts, Control, Executable, Power, Summary } from './types.ts';
+import type { CodeFacts, ContractReport, Control, Executable, Power, ProofSigner, Summary, UpgradeProof } from './types.ts';
 
 export function describeControl(c: Control): string {
   switch (c.type) {
@@ -32,15 +32,49 @@ export function describeControl(c: Control): string {
 }
 
 export function formatDelay(seconds: number): string {
-  if (seconds % 86_400 === 0) return `${seconds / 86_400} d`;
-  if (seconds % 3_600 === 0) return `${seconds / 3_600} h`;
+  const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  if (seconds % 86_400 === 0) return count(seconds / 86_400, 'day');
+  if (seconds % 3_600 === 0) return count(seconds / 3_600, 'hour');
   if (seconds % 60 === 0) return `${seconds / 60} min`;
   return `${seconds} s`;
 }
 
+/** `3 of 5 keys`, or `1 key and a custom account contract` when a call needs both. */
+export function describeSigners(signers: ProofSigner[]): string {
+  return [...new Set(signers.map((s) => describeControl(s.control)))].join(' and ');
+}
+
+/** Proofs that name who authorizes an upgrade. Proofs of the final step win over proposals. */
+export function provenPaths(proofs: UpgradeProof[]): UpgradeProof[] {
+  const proven = proofs.filter((p) => p.status === 'proven');
+  const final = proven.filter((p) => p.step === 'replace');
+  return final.length ? final : proven;
+}
+
+/** Waiting period of a proven two-step upgrade; the shortest one if there are several. */
+export function proposalDelay(proofs: UpgradeProof[]): number | undefined {
+  const delays = provenPaths(proofs).flatMap((p) => (p.step === 'propose' && p.delaySeconds !== undefined ? [p.delaySeconds] : []));
+  return delays.length ? Math.min(...delays) : undefined;
+}
+
+/** The holder to show first: a proven upgrade signer, else the first admin, owner or CAP-85 owner. */
+export function mainHolder(report: Pick<ContractReport, 'powers' | 'proofs'>): Power | undefined {
+  const signers = provenPaths(report.proofs).flatMap((p) => p.signers.map((s) => s.address));
+  return (
+    report.powers.find((p) => signers.includes(p.address)) ??
+    report.powers.find((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner') ??
+    report.powers[0]
+  );
+}
+
 const TWO_STEP = /^(propose|schedule|queue|commit|execute|apply|finalize)_?upgrade|upgrade_(propose|commit|execute|apply)/;
 
-export function summarize(executable: Executable, code: CodeFacts | undefined, powers: Power[]): Summary {
+/** True when the contract splits an upgrade into its own propose and execute calls. */
+export function hasTwoStepUpgrade(code: CodeFacts | undefined): boolean {
+  return Boolean(code?.functions.some((f) => TWO_STEP.test(f.name)));
+}
+
+export function summarize(executable: Executable, code: CodeFacts | undefined, powers: Power[], proofs: UpgradeProof[] = []): Summary {
   const holders = powers.filter((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
   const who = [...new Set(holders.map((h) => describeControl(h.control)))].join(' or ');
 
@@ -49,6 +83,7 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     return {
       codeCanChange: 'no',
       changedBy: 'the network (protocol upgrades)',
+      basis: 'bytecode',
       headline:
         'Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade.' +
         (admin ? ` Its admin, ${describeControl(admin.control)}, can mint, and (if the issuer allows) claw back or freeze balances.` : ''),
@@ -59,29 +94,68 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     return {
       codeCanChange: 'fleet',
       changedBy: owner ? `fleet owner: ${describeControl(owner.control)}` : 'the fleet owner contract',
+      basis: 'bytecode',
       headline: `Code is not stored here: it follows CAP-85 owner ${short(executable.owner)}, tag "${executable.tag}". It changes for every contract on that tag when the owner rewrites it.`,
     };
   }
   if (!code) {
-    return { codeCanChange: 'unknown', changedBy: 'unknown', headline: 'The contract code could not be read.' };
+    return { codeCanChange: 'unknown', changedBy: 'unknown', basis: 'none', headline: 'The contract code could not be read.' };
   }
   const canChange = code.capabilities.replace_code || code.capabilities.switch_to_external_ref;
   if (!canChange) {
     return {
       codeCanChange: 'no',
       changedBy: 'nobody',
+      basis: 'bytecode',
       headline: 'Code cannot be replaced: the bytecode has no call that changes it.',
     };
   }
   const paths = code.upgradePaths.filter((p) => p.via === 'direct');
   const fnList = (paths.length ? paths : code.upgradePaths).map((p) => `${p.fn}()`).join(', ') || 'an internal path';
-  const twoStep = code.functions.some((f) => TWO_STEP.test(f.name));
+
+  // Proven by simulation: no need to guess from storage names.
+  const open = proofs.find((p) => p.status === 'anyone' && p.step === 'replace');
+  if (open) {
+    return {
+      codeCanChange: 'yes',
+      changedBy: 'anyone',
+      basis: 'simulation',
+      headline: `Code can be replaced via ${open.fn}() by anyone: in a simulation the call went through and no role holder had to sign.`,
+    };
+  }
+  const proven = provenPaths(proofs);
+  if (proven.length) {
+    const signedBy = [...new Set(proven.map((p) => describeSigners(p.signers)))].join(' or ');
+    const fns = [...new Set(proven.map((p) => `${p.fn}()`))].join(', ');
+    const controls = proven.flatMap((p) => p.signers.map((s) => s.control));
+    const base = { codeCanChange: 'yes', changedBy: signedBy, basis: 'simulation' } as const;
+    const subject = signedBy.charAt(0).toUpperCase() + signedBy.slice(1);
+    if (controls.every((c) => c.type === 'locked')) {
+      return { ...base, headline: `Code has an upgrade path (${fns}), but it needs the signature of a locked account: no one can authorize it.` };
+    }
+    if (proven[0]!.step === 'propose') {
+      const delay = proposalDelay(proofs);
+      if (delay === undefined) return { ...base, headline: `${subject} can start replacing this contract’s code via ${fns}. The change is a separate step; no waiting time was found.` };
+      const wait = formatDelay(delay);
+      return { ...base, changedBy: `${signedBy}, after ${wait}`, headline: `${subject} can replace this contract’s code, but only after waiting about ${wait}, started via ${fns}.` };
+    }
+    // A contract in between may enforce its own delay, so "at once" is only said about accounts.
+    const viaContract = controls.some((c) => c.type === 'contract');
+    return {
+      ...base,
+      headline: viaContract
+        ? `${subject} can replace this contract’s code via ${fns}. Any waiting time depends on that contract.`
+        : `${subject} can replace this contract’s code at once, via ${fns}.`,
+    };
+  }
+
   const unguarded = code.upgradePaths.length > 0 && code.upgradePaths.every((p) => !p.authCheckReachable);
 
   if (unguarded) {
     return {
       codeCanChange: 'yes',
       changedBy: 'possibly anyone',
+      basis: 'bytecode',
       headline: `Code can be replaced via ${fnList}, and no authorization check is reachable from it.`,
     };
   }
@@ -89,6 +163,7 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     return {
       codeCanChange: 'yes',
       changedBy: 'unknown',
+      basis: 'none',
       headline: `Code can be replaced via ${fnList}. Keyholder could not find who authorizes it in storage.`,
     };
   }
@@ -96,14 +171,15 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     return {
       codeCanChange: 'yes',
       changedBy: who,
-      headline: `Code has an upgrade path (${fnList}), but its admin is a locked account: no one can authorize it.`,
+      basis: 'storage',
+      headline: `Code has an upgrade path (${fnList}), and every role holder found in storage is a locked account. Not proven by simulation.`,
     };
   }
-  const delay = holders.some((h) => h.control.type === 'contract' && h.control.contractKind === 'timelock');
   return {
     codeCanChange: 'yes',
-    changedBy: who,
-    headline: `Code can be replaced via ${fnList} by ${who}${delay ? '' : twoStep ? ' (the contract has its own propose/execute steps)' : ', with no timelock found'}.`,
+    changedBy: `likely ${who}`,
+    basis: 'storage',
+    headline: `Code can be replaced via ${fnList}, likely by ${who}. That is read from role names in storage; the simulation did not prove it.`,
   };
 }
 

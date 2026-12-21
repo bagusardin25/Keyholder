@@ -11,7 +11,7 @@ import type { Control, Evidence, Executable, Power, Role } from './types.ts';
 /** First match wins. Keys are matched case-insensitively against the rendered storage key. */
 const ROLE_PATTERNS: { re: RegExp; role: Role }[] = [
   { re: /owner/i, role: 'owner' },
-  { re: /guardian|pauser|emergency|sentinel/i, role: 'guardian' },
+  { re: /guardian|pause|emergency|sentinel/i, role: 'guardian' },
   { re: /minter/i, role: 'minter' },
   { re: /admin|governor|governance|^gov|authority|council|controller|manager|upgrader|setter/i, role: 'admin' },
   { re: /operator|keeper|executor|relayer/i, role: 'operator' },

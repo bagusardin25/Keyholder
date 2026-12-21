@@ -63,7 +63,12 @@ export function classifyAccount(account: HorizonAccount | null): Control {
     thresholds,
     signers,
   };
-  if (required === 1 && active.length > 1) control.note = `Any one of ${active.filter((s) => s.weight >= need).length} keys can act alone.`;
+  if (required === 1) {
+    control.note =
+      active.length > 1
+        ? `Any one of ${active.filter((s) => s.weight >= need).length} keys can act alone.`
+        : 'One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it.';
+  }
   if (nonKeySigners.length) control.note = `${control.note ? `${control.note} ` : ''}Includes ${nonKeySigners.length} non-key signer(s) (pre-auth tx or hash-x).`;
   return control;
 }

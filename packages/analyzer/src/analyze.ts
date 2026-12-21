@@ -13,14 +13,29 @@ import {
   type AddressRef,
   type KnownContract,
 } from './powers.ts';
+import { proveUpgrades, readOutcome, type RawProof } from './proof.ts';
 import { readinessChecks } from './readiness.ts';
 import { SAC_DOCS, SAC_FUNCTIONS } from './sac.ts';
 import { renderScVal } from './scval.ts';
 import { standardsChecklist } from './standards.ts';
 import { summarize } from './summary.ts';
-import { KeyholderError, type CodeFacts, type ContractReport, type Evidence, type Network, type Power, type Role } from './types.ts';
+import {
+  KeyholderError,
+  type CodeFacts,
+  type ContractReport,
+  type Control,
+  type Evidence,
+  type Network,
+  type Power,
+  type Role,
+  type UpgradeProof,
+} from './types.ts';
 
-export const ANALYZER_VERSION = '0.1.0';
+export const ANALYZER_VERSION = '0.2.0';
+
+const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
+/** Callers to try first when an upgrade function takes the caller as an argument. */
+const CALLER_ORDER: Role[] = ['admin', 'owner', 'operator', 'guardian', 'minter'];
 
 export interface InspectOptions extends RpcOptions {
   network: Network;
@@ -69,14 +84,43 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     found.push({ address: executable.owner, foundAt: `executable.external_ref (tag "${executable.tag}")`, storage: 'executable', role: 'external_ref_owner' });
   }
   const unique = dedupe(found);
-  const controls = new Map(
-    await Promise.all(
-      [...new Set(unique.map((p) => p.address))].map(async (a) => [a, await resolveControl(rpc, a, known)] as const),
-    ),
-  );
+
+  const controls = new Map<string, Control>();
+  const resolveAll = async (addresses: string[]) => {
+    const todo = [...new Set(addresses)].filter((a) => !controls.has(a));
+    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await resolveControl(rpc, a, known)] as const))) controls.set(a, c);
+  };
+  const resolvingFound = resolveAll(unique.map((p) => p.address));
+
+  // Who really authorizes an upgrade: simulate it on the live contract. Only for code the contract stores itself.
+  let raw: RawProof[] = [];
+  if (code && executable.kind === 'wasm' && code.upgradePaths.length) {
+    const callers = [...unique].sort((a, b) => rank(a.role) - rank(b.role)).map((p) => p.address);
+    try {
+      raw = await proveUpgrades({
+        contractId: id,
+        wasmHash: executable.wasmHash,
+        code,
+        callers,
+        passphrase: config.passphrase,
+        simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
+      });
+    } catch (e) {
+      notes.push(`The upgrade could not be simulated, so who can upgrade is read from storage only. ${e instanceof Error ? e.message : String(e)}`);
+    }
+    for (const p of raw.filter((x) => x.status === 'proven')) {
+      for (const address of p.signers) {
+        if (!unique.some((u) => u.address === address)) unique.push({ address, foundAt: `${p.fn}() simulation`, storage: 'simulation', role: 'upgrade_signer' });
+      }
+    }
+  }
+
+  await resolvingFound;
+  await resolveAll(unique.map((p) => p.address)); // signers that only the simulation showed
+  const proofs: UpgradeProof[] = raw.map((p) => ({ ...p, signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })) }));
   const powers: Power[] = unique.map((p) => ({
     ...p,
-    control: controls.get(p.address) ?? { type: 'unknown', reason: 'not resolved' },
+    control: controls.get(p.address) ?? UNRESOLVED,
     evidence: powerEvidence(rpc, p.address),
   }));
   if (powers.some((p) => p.control.type === 'single_key' || p.control.type === 'multisig' || p.control.type === 'locked')) {
@@ -106,10 +150,11 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
       storageKeys: inst.storage.map((e) => renderScVal(e.key)),
       references: [...fromInstance.references, ...fromPersistent.references],
     },
-    summary: summarize(executable, code, powers),
+    summary: summarize(executable, code, powers, proofs),
     powers,
+    proofs,
     readiness: [],
-    standards: standardsChecklist({ executable, ...(code ? { code } : {}), functions, powers }),
+    standards: standardsChecklist({ executable, ...(code ? { code } : {}), functions, powers, proofs }),
     evidence,
     notes,
   };
@@ -131,6 +176,11 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   const fixture = known.find((k) => k.contractId === id && k.fixtureName);
   if (fixture?.fixtureName) report.fixture = { name: fixture.fixtureName, description: fixture.description };
   return report;
+}
+
+function rank(role: Role): number {
+  const i = CALLER_ORDER.indexOf(role);
+  return i === -1 ? CALLER_ORDER.length : i;
 }
 
 function dedupe<T extends { address: string; foundAt: string }>(xs: T[]): T[] {
