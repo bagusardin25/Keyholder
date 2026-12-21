@@ -1,0 +1,883 @@
+{
+  "analyzerVersion": "0.2.0",
+  "network": "mainnet",
+  "contractId": "CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U",
+  "asOfLedger": 66118641,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-21T20:23:22.549Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "e9fb63faab03deb3a2a18cb70dbb0353ac15257fd1658dc33def766b32e8c321"
+  },
+  "instance": {
+    "lastModifiedLedger": 66064958,
+    "storageKeys": [
+      "Assets",
+      "Config",
+      "Deployer",
+      "Guardian",
+      "Initialized",
+      "Nodes",
+      "Owner",
+      "Pending(owner, 0)"
+    ],
+    "references": [
+      {
+        "address": "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY",
+        "foundAt": "Deployer",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 68138551
+  },
+  "summary": {
+    "codeCanChange": "yes",
+    "changedBy": "1 key, after 2 days",
+    "basis": "simulation",
+    "headline": "1 key can replace this contract’s code, but only after waiting about 2 days, started via upgrade()."
+  },
+  "powers": [
+    {
+      "address": "GBLRCLZJVNAJNV3QYGIV7QW5ITXLN4PTUKVB4PYILAR5BKWIL4LKNHJF",
+      "foundAt": "Guardian",
+      "storage": "instance",
+      "role": "guardian",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GBLRCLZJVNAJNV3QYGIV7QW5ITXLN4PTUKVB4PYILAR5BKWIL4LKNHJF",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GBLRCLZJVNAJNV3QYGIV7QW5ITXLN4PTUKVB4PYILAR5BKWIL4LKNHJF"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GBLRCLZJVNAJNV3QYGIV7QW5ITXLN4PTUKVB4PYILAR5BKWIL4LKNHJF"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY",
+      "foundAt": "Owner",
+      "storage": "instance",
+      "role": "owner",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "fn": "upgrade",
+      "step": "propose",
+      "delaySeconds": 172800,
+      "exhaustive": true,
+      "rejectedCallers": [],
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABXQFCdUgipYIz4yGzXEDs6rCPXGIVpSLwgekb9ArBrX8AAAAHdXBncmFkZQAAAAABAAAADQAAACDp+2P6qwPes6KhjLcNuwNTrBUlf9FljcM973ZrMujDIQAAAAAAAAAAAAAAAA==",
+      "status": "proven",
+      "signers": [
+        {
+          "address": "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY",
+          "control": {
+            "type": "single_key",
+            "required": 1,
+            "total": 1,
+            "thresholds": {
+              "low": 0,
+              "med": 0,
+              "high": 0
+            },
+            "signers": [
+              {
+                "key": "GCAONGBK5LIVCZZ3N46SJXWGXW3SJJXUWRE3ZYV7KVQ7UIC3JPVXZXPY",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              }
+            ],
+            "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+          }
+        }
+      ],
+      "detail": "Simulated upgrade() on the live contract: the contract accepted the new code hash without replacing the code yet, and stored a time about 2 days ahead. It asked for one signature, and the contract picks the signer itself, so no other address can stand in."
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 28 interface with soroban-sdk 28.0.0; the network runs protocol 30. It keeps working, but host functions added after protocol 28 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 68138551, about 116 day(s) from ledger 66118641, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 2 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "Proven by simulation: a single key can authorize a code change.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "At least one role holder is an account that a single key can sign for.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Proven by simulation: starting an upgrade does not change the code and stores a time about 2 days ahead. The contract may have ways to change or skip that wait, and other privileged changes are not checked.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash. Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U"
+    },
+    {
+      "label": "Ledger 66118641 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118641"
+    },
+    {
+      "label": "Instance last modified at ledger 66064958",
+      "url": "https://stellar.expert/explorer/public/ledger/66064958"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "e9fb63faab03deb3a2a18cb70dbb0353ac15257fd1658dc33def766b32e8c321",
+    "sizeBytes": 30259,
+    "meta": {
+      "rsver": "1.99.1",
+      "rssdkver": "28.0.0#48d506712f964094d14176e2f0b02afcd1054567",
+      "rssdk_spec_shaking": "2",
+      "cliver": "30.0.1#f2a7b74175c34585f3b30a1abf42a2d41cbcc390"
+    },
+    "imports": [
+      "a.0",
+      "b.1",
+      "b.2",
+      "b.3",
+      "b.8",
+      "b._",
+      "b.e",
+      "b.j",
+      "b.m",
+      "c.0",
+      "c._",
+      "i.0",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i._",
+      "l.0",
+      "l.1",
+      "l.2",
+      "l.6",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.9",
+      "m.b",
+      "m.c",
+      "v.1",
+      "v.3",
+      "v.4",
+      "v.6",
+      "v._",
+      "v.d",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.4",
+      "x.6",
+      "x.7"
+    ],
+    "capabilities": {
+      "replace_code": true,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [
+      {
+        "fn": "upgrade",
+        "capability": "replace_code",
+        "via": "direct",
+        "authCheckReachable": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "base",
+        "inputs": [],
+        "outputs": [
+          "Asset"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "nodes",
+        "inputs": [],
+        "outputs": [
+          "vec<bytes_n<32>>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "price",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          },
+          {
+            "name": "timestamp",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "option<PriceData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "assets",
+        "inputs": [],
+        "outputs": [
+          "vec<Asset>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "digest",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          },
+          {
+            "name": "rate",
+            "type": "i128"
+          },
+          {
+            "name": "timestamp",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "bytes_n<32>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "fixing",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          },
+          {
+            "name": "day",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "option<Point>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "latest",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "option<Point>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "prices",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          },
+          {
+            "name": "records",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "option<vec<PriceData>>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "update",
+        "inputs": [
+          {
+            "name": "updates",
+            "type": "vec<Update>"
+          }
+        ],
+        "outputs": [
+          "result<u32, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pending",
+        "inputs": [
+          {
+            "name": "what",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "option<(bytes_n<32>, u64)>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "rate_at",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          },
+          {
+            "name": "timestamp",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "option<Point>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "upgrade",
+        "inputs": [
+          {
+            "name": "wasm_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "replace_code",
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "calls update_current_contract_wasm (replaces this contract’s code)"
+        }
+      },
+      {
+        "name": "decimals",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "add_asset",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_owner",
+        "inputs": [],
+        "outputs": [
+          "result<address, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "lastprice",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          }
+        ],
+        "outputs": [
+          "option<PriceData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_nodes",
+        "inputs": [
+          {
+            "name": "nodes",
+            "type": "vec<bytes_n<32>>"
+          },
+          {
+            "name": "quorum",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_config",
+        "inputs": [],
+        "outputs": [
+          "result<Config, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "initialize",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "nodes",
+            "type": "vec<bytes_n<32>>"
+          },
+          {
+            "name": "config",
+            "type": "Config"
+          },
+          {
+            "name": "assets",
+            "type": "vec<symbol>"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "resolution",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_config",
+        "inputs": [
+          {
+            "name": "config",
+            "type": "Config"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "accept_owner",
+        "inputs": [],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "approve_move",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          },
+          {
+            "name": "rate",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "confirm_move",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          },
+          {
+            "name": "rate",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_timelock",
+        "inputs": [],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "remove_asset",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_guardian",
+        "inputs": [
+          {
+            "name": "guardian",
+            "type": "option<address>"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "manages a privileged role"
+        }
+      },
+      {
+        "name": "set_timelock",
+        "inputs": [
+          {
+            "name": "seconds",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "__constructor",
+        "inputs": [
+          {
+            "name": "deployer",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_confirmer",
+        "inputs": [],
+        "outputs": [
+          "option<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "move_approval",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "option<(i128, u64)>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "propose_owner",
+        "inputs": [
+          {
+            "name": "next_owner",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "set_confirmer",
+        "inputs": [
+          {
+            "name": "confirmer",
+            "type": "option<address>"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "guardian_cancel",
+        "inputs": [
+          {
+            "name": "what",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 28,
+    "preRelease": 0,
+    "rustVersion": "1.99.1",
+    "sdkVersion": "28.0.0"
+  }
+}

@@ -1,4 +1,4 @@
-import { describeControl, type ContractReport } from '@keyholder/analyzer';
+import { mainHolder, provenPaths, type ContractReport } from '@keyholder/analyzer';
 import { RECORDED_REPORTS } from '@/data/recorded/reports';
 import { RECORDED_AT, labelFor } from './recorded';
 
@@ -17,6 +17,10 @@ export interface EcosystemReport {
   total: number;
   codeChange: Bucket[];
   holderControl: Bucket[];
+  /** Of the contracts whose code can be replaced: how many answers a simulation proved. */
+  proven: number;
+  /** Of those: how many need the signature of just one key. */
+  oneKey: number;
   interfaceProtocol: Bucket[];
   rows: {
     contractId: string;
@@ -26,6 +30,7 @@ export interface EcosystemReport {
     kind: string;
     codeCanChange: ContractReport['summary']['codeCanChange'];
     changedBy: string;
+    proven: boolean;
     privileged: number;
     interfaceProtocol?: number;
     asOfLedger: number;
@@ -38,13 +43,14 @@ function count<T extends string>(items: T[], labels: Record<T, string>): Bucket[
 
 export function buildEcosystemReport(reports: ContractReport[] = RECORDED_REPORTS): EcosystemReport {
   const holderKinds = reports.map((r) => {
-    const h = r.powers.find((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
+    const h = mainHolder(r);
     if (!h) return 'none' as const;
     const t = h.control.type;
     return t === 'not_activated' ? ('unknown' as const) : t;
   });
   const protocols = [...new Set(reports.flatMap((r) => (r.code?.interfaceProtocol !== undefined ? [r.code.interfaceProtocol] : [])))].sort((a, b) => a - b);
   const ledgers = reports.map((r) => r.asOfLedger);
+  const provenReports = reports.filter((r) => r.summary.basis === 'simulation');
   return {
     title: 'State of Soroban upgrade powers — December 2026',
     scope: 'preview_sample',
@@ -63,6 +69,8 @@ export function buildEcosystemReport(reports: ContractReport[] = RECORDED_REPORT
       unknown: 'Unidentified',
       none: 'No role holder found',
     }),
+    proven: provenReports.length,
+    oneKey: provenReports.filter((r) => provenPaths(r.proofs).some((p) => p.signers.length === 1 && p.signers[0]!.control.type === 'single_key')).length,
     interfaceProtocol: protocols.map((p) => ({
       key: String(p),
       label: `Protocol ${p}`,
@@ -70,7 +78,6 @@ export function buildEcosystemReport(reports: ContractReport[] = RECORDED_REPORT
     })),
     rows: reports.map((r) => {
       const entry = labelFor(r.network, r.contractId);
-      const h = r.powers.find((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
       const fns = r.code?.functions ?? r.builtin?.functions ?? [];
       const row: EcosystemReport['rows'][number] = {
         contractId: r.contractId,
@@ -79,7 +86,8 @@ export function buildEcosystemReport(reports: ContractReport[] = RECORDED_REPORT
         labelSource: entry?.labelSource ?? '',
         kind: r.executable.kind === 'wasm' ? 'Wasm' : r.executable.kind === 'stellar_asset' ? 'SAC' : 'CAP-85 ref',
         codeCanChange: r.summary.codeCanChange,
-        changedBy: h ? describeControl(h.control) : '—',
+        changedBy: r.summary.changedBy,
+        proven: r.summary.basis === 'simulation',
         privileged: fns.filter((f) => f.privileged).length,
         asOfLedger: r.asOfLedger,
       };

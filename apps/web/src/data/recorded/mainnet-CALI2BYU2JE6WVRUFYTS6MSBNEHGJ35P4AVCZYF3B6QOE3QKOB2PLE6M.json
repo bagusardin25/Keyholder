@@ -1,17 +1,17 @@
 {
-  "analyzerVersion": "0.1.0",
+  "analyzerVersion": "0.2.0",
   "network": "mainnet",
   "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
-  "asOfLedger": 66090151,
+  "asOfLedger": 66118643,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-20T04:48:50.310Z",
+  "fetchedAt": "2026-12-21T20:23:27.487Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
     "wasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439"
   },
   "instance": {
-    "lastModifiedLedger": 66090110,
+    "lastModifiedLedger": 66118606,
     "storageKeys": [
       "\"admin\"",
       "\"assets\"",
@@ -353,7 +353,8 @@
   "summary": {
     "codeCanChange": "yes",
     "changedBy": "4 of 7 keys",
-    "headline": "Code can be replaced via update_contract() by 4 of 7 keys, with no timelock found."
+    "basis": "simulation",
+    "headline": "4 of 7 keys can replace this contract’s code at once, via update_contract()."
   },
   "powers": [
     {
@@ -429,6 +430,74 @@
       ]
     }
   ],
+  "proofs": [
+    {
+      "fn": "update_contract",
+      "step": "replace",
+      "exhaustive": true,
+      "rejectedCallers": [],
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABFo0HFNJJ61Y0LicvMkFpDmTvr+AqLOC7D6DibgpwdPUAAAAPdXBkYXRlX2NvbnRyYWN0AAAAAAEAAAANAAAAICX8MGBly7mwVGHbeOwlmALLkWBTuls6uRGwpy3RqBQ5AAAAAAAAAAAAAAAA",
+      "status": "proven",
+      "signers": [
+        {
+          "address": "GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA",
+          "control": {
+            "type": "multisig",
+            "required": 4,
+            "total": 7,
+            "thresholds": {
+              "low": 4,
+              "med": 4,
+              "high": 4
+            },
+            "signers": [
+              {
+                "key": "GACBOG4ELLJWKC4CDEML4LHEFI4IZZNEMW2QBQUI6JKFHNWISLHGTZ2I",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GAWZMAJFWF36UIVYUZULZL5DUMHT3CEWHXNG43GMENS7ZBF42YY42WXC",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GCLYRJICX4GX76XODYCJHTVAYHS7QC766YXVBUWRXCYC4H6ZMC6ESECP",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDDD5IXECVO6PV5FYTANKQV7QPB2TYPIJAT7NBALMYNN6UXM75HBSAIL",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDEAZIGD6LFY64O7PD5MIPDWY2WAGSWZHEUEUSFKK2T3MBBBYQMPSER4",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDEPSRTBCPGNZP7TI4GVFG7VAFXCQTJYUH3PV5RVD4QZSNDWHCX73LO4",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDXEKG6NJIBRJUOJ32S2EREP3SPIOORA3XEMQCRLCP7GOAGKAFXCQQOO",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA",
+                "weight": 0,
+                "type": "ed25519_public_key"
+              }
+            ]
+          }
+        }
+      ],
+      "detail": "Simulated update_contract() on the live contract: the node replaced the code in that same call. It asked for one signature, and the contract picks the signer itself, so no other address can stand in."
+    }
+  ],
   "readiness": [
     {
       "id": "interface-protocol",
@@ -454,7 +523,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67233688, about 66 day(s) from ledger 66090151, unless someone extends it.",
+      "detail": "Instance is live until ledger 67233688, about 64 day(s) from ledger 66118643, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -479,7 +548,7 @@
       "quote": "an upgrade path that can replace the contract logic",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Changes need several signers.",
+      "because": "Proven by simulation: a code change needs several signers.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -507,7 +576,7 @@
       "quote": "Timelocks on non-urgent privileged changes",
       "sourceHeading": "Governance and upgrade controls",
       "status": "not_met",
-      "because": "A role holder is an account that can act directly, with no timelock contract in between.",
+      "because": "Proven by simulation: the code was replaced in the same call, with no waiting time.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -550,12 +619,12 @@
       "url": "https://stellar.expert/explorer/public/contract/CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M"
     },
     {
-      "label": "Ledger 66090151 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66090151"
+      "label": "Ledger 66118643 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118643"
     },
     {
-      "label": "Instance last modified at ledger 66090110",
-      "url": "https://stellar.expert/explorer/public/ledger/66090110"
+      "label": "Instance last modified at ledger 66118606",
+      "url": "https://stellar.expert/explorer/public/ledger/66118606"
     }
   ],
   "notes": [],

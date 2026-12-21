@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.1.0",
+  "analyzerVersion": "0.2.0",
   "network": "mainnet",
   "contractId": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
-  "asOfLedger": 66090151,
+  "asOfLedger": 66118642,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-20T04:48:51.811Z",
+  "fetchedAt": "2026-12-21T20:23:26.286Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "stellar_asset"
@@ -22,6 +22,7 @@
   "summary": {
     "codeCanChange": "no",
     "changedBy": "the network (protocol upgrades)",
+    "basis": "bytecode",
     "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, another contract, can mint, and (if the issuer allows) claw back or freeze balances."
   },
   "powers": [
@@ -47,6 +48,7 @@
       ]
     }
   ],
+  "proofs": [],
   "readiness": [
     {
       "id": "interface-protocol",
@@ -72,7 +74,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 69095570, about 173 day(s) from ledger 66090151, unless someone extends it.",
+      "detail": "Instance is live until ledger 69095570, about 172 day(s) from ledger 66118642, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -168,8 +170,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
     },
     {
-      "label": "Ledger 66090151 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66090151"
+      "label": "Ledger 66118642 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118642"
     },
     {
       "label": "Instance last modified at ledger 65707997",

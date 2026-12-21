@@ -16,9 +16,17 @@ interface Target {
   labelSource: string;
 }
 
+const DIRECTORY = (id: string) => `https://github.com/stellar-expert/public-directory/blob/master/accounts/${id}.json`;
+const AQUARIUS = 'CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK';
+const SOLVBTC = 'CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN';
 const SOROSWAP = 'https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json';
 
 const TARGETS: Target[] = [
+  { network: 'mainnet', contractId: 'CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM', label: 'Upshift vault', labelSource: 'contractmetav0 source_repo = github:upshift-protocol/stellar-upshift-vault-contracts' },
+  { network: 'mainnet', contractId: AQUARIUS, label: 'Aquarius router', labelSource: DIRECTORY(AQUARIUS) },
+  { network: 'mainnet', contractId: 'CBOQCQTVJARKLART4MQ3GXCA5TVLBD24MIK2KIXQQHURX5AKYGWX6W7U', label: 'Unnamed price oracle', labelSource: 'exported functions = lastprice, prices, decimals (it declares no name or source)' },
+  { network: 'mainnet', contractId: 'CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG', label: 'RedStone price feeds', labelSource: 'https://developers.stellar.org/docs/data/oracles/oracle-providers' },
+  { network: 'mainnet', contractId: SOLVBTC, label: 'SolvBTC token', labelSource: DIRECTORY(SOLVBTC) },
   { network: 'mainnet', contractId: 'CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD', label: 'Blend v2 lending pool', labelSource: 'contractmetav0 source_repo = github:blend-capital/blend-contracts-v2' },
   { network: 'mainnet', contractId: 'CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7', label: 'Blend v2 backstop', labelSource: 'contractmetav0 source_repo = github:blend-capital/blend-contracts-v2' },
   { network: 'mainnet', contractId: 'CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M', label: 'Reflector price oracle', labelSource: 'contractmetav0 source_repo = github:reflector-network/reflector-contract' },
@@ -40,14 +48,24 @@ export interface RecordedIndexEntry extends Target {
 async function main() {
   await mkdir(OUT, { recursive: true });
   const index: RecordedIndexEntry[] = [];
-  for (const t of TARGETS) {
+  const record = async (t: Target, i: number) => {
     const started = Date.now();
     const report = await inspectContract(t.contractId, { network: t.network });
     const file = `${t.network}-${t.contractId}.json`;
     await writeFile(join(OUT, file), `${JSON.stringify(report, null, 2)}\n`);
-    index.push({ ...t, file, asOfLedger: report.asOfLedger, headline: report.summary.headline, codeCanChange: report.summary.codeCanChange });
-    console.log(`${t.label.padEnd(32)} ledger ${report.asOfLedger}  ${Date.now() - started} ms  ${report.summary.codeCanChange}`);
-  }
+    index[i] = { ...t, file, asOfLedger: report.asOfLedger, headline: report.summary.headline, codeCanChange: report.summary.codeCanChange };
+    console.log(`${t.label.padEnd(32)} ledger ${report.asOfLedger}  ${Date.now() - started} ms  ${report.summary.basis}: ${report.summary.changedBy}`);
+  };
+  // Three at a time: quick, without hitting the public RPC rate limits.
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      while (next < TARGETS.length) {
+        const i = next++;
+        await record(TARGETS[i]!, i);
+      }
+    }),
+  );
   await writeFile(join(OUT, 'index.json'), `${JSON.stringify({ recordedAt: new Date().toISOString(), entries: index }, null, 2)}\n`);
   // Static imports so the web app bundles the recordings (no filesystem reads at runtime).
   const ts = [

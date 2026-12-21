@@ -1,0 +1,569 @@
+{
+  "analyzerVersion": "0.2.0",
+  "network": "mainnet",
+  "contractId": "CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG",
+  "asOfLedger": 66118642,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-21T20:23:24.628Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "f0ccdffc29931abed6d77eef359450b183584103a3665be1f080f5f712b1542e"
+  },
+  "instance": {
+    "lastModifiedLedger": 62520450,
+    "storageKeys": [
+      "\"owner\""
+    ],
+    "references": [],
+    "liveUntilLedger": 67179995
+  },
+  "summary": {
+    "codeCanChange": "yes",
+    "changedBy": "3 of 5 keys",
+    "basis": "simulation",
+    "headline": "3 of 5 keys can replace this contract’s code at once, via upgrade()."
+  },
+  "powers": [
+    {
+      "address": "GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY",
+      "foundAt": "\"owner\"",
+      "storage": "instance",
+      "role": "owner",
+      "control": {
+        "type": "multisig",
+        "required": 3,
+        "total": 5,
+        "thresholds": {
+          "low": 3,
+          "med": 3,
+          "high": 3
+        },
+        "signers": [
+          {
+            "key": "GBNEE26DABY5N325YQTO7LGK3CLLY7QS2OW5HC3J55FI5SN45WUCAJ35",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GC3AA32XALEILWOVPBKYXDJQZYX6PCBB5D6RWDIGFNY2USRX7ISJ4E2R",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GCOJRCNOCET7FD4A67LEJWZLMHWFDJNKKFC5GBOJUF4TSDDLQBWCV4AB",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GD4PWIGVE3UDRA6BAVU7A2LQGIVD3C3STX3VKYPRIJJGA46SEFYWRUWC",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDKJECJ7VPB7FY4Y6R6KHJH2GKOP2K4OSW4ERFRIS567B6SNNSYCA6PB",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY",
+            "weight": 0,
+            "type": "ed25519_public_key"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "fn": "upgrade",
+      "step": "replace",
+      "exhaustive": true,
+      "rejectedCallers": [],
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABO69jTYWNatYfiUrzAyynvPlhO6C0ydQV5mn3M6FzzjsAAAAHdXBncmFkZQAAAAABAAAADQAAACDwzN/8KZMavtbXfu81lFCxg1hBA6NmW+HwgPX3ErFULgAAAAAAAAAAAAAAAA==",
+      "status": "proven",
+      "signers": [
+        {
+          "address": "GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY",
+          "control": {
+            "type": "multisig",
+            "required": 3,
+            "total": 5,
+            "thresholds": {
+              "low": 3,
+              "med": 3,
+              "high": 3
+            },
+            "signers": [
+              {
+                "key": "GBNEE26DABY5N325YQTO7LGK3CLLY7QS2OW5HC3J55FI5SN45WUCAJ35",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GC3AA32XALEILWOVPBKYXDJQZYX6PCBB5D6RWDIGFNY2USRX7ISJ4E2R",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GCOJRCNOCET7FD4A67LEJWZLMHWFDJNKKFC5GBOJUF4TSDDLQBWCV4AB",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GD4PWIGVE3UDRA6BAVU7A2LQGIVD3C3STX3VKYPRIJJGA46SEFYWRUWC",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDKJECJ7VPB7FY4Y6R6KHJH2GKOP2K4OSW4ERFRIS567B6SNNSYCA6PB",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GCXYXZHRDYGY56JTAQX4EKURGGJLIW2RSIMFADVS5BDK3AT6GZWPLUFY",
+                "weight": 0,
+                "type": "ed25519_public_key"
+              }
+            ]
+          }
+        }
+      ],
+      "detail": "Simulated upgrade() on the live contract: the node replaced the code in that same call. It asked for one signature, and the contract picks the signer itself, so no other address can stand in."
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 25 interface with soroban-sdk 25.3.1; the network runs protocol 30. It keeps working, but host functions added after protocol 25 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 67179995, about 61 day(s) from ledger 66118642, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Proven by simulation: a code change needs several signers.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Role-holder accounts need 3 of 5 signers. Signer location cannot be read from the ledger.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "Proven by simulation: the code was replaced in the same call, with no waiting time.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash and its declared source (redstone-finance/redstone-public-contracts). Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG"
+    },
+    {
+      "label": "Ledger 66118642 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118642"
+    },
+    {
+      "label": "Instance last modified at ledger 62520450",
+      "url": "https://stellar.expert/explorer/public/ledger/62520450"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "f0ccdffc29931abed6d77eef359450b183584103a3665be1f080f5f712b1542e",
+    "sizeBytes": 25768,
+    "meta": {
+      "rsver": "1.95.0",
+      "rssdkver": "25.3.1#e50d95af029c83196dd122f0154bac3f1302394b",
+      "source_repo": "redstone-finance/redstone-public-contracts"
+    },
+    "imports": [
+      "a.0",
+      "a.1",
+      "b.1",
+      "b.3",
+      "b.8",
+      "b._",
+      "b.g",
+      "b.i",
+      "b.j",
+      "b.k",
+      "c.1",
+      "c.2",
+      "i.0",
+      "i._",
+      "i.a",
+      "l.0",
+      "l.1",
+      "l.2",
+      "l.6",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.9",
+      "m.a",
+      "v.1",
+      "v.3",
+      "v.5",
+      "v.6",
+      "v.8",
+      "v.9",
+      "v._",
+      "v.c",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.4"
+    ],
+    "capabilities": {
+      "replace_code": true,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [
+      {
+        "fn": "upgrade",
+        "capability": "replace_code",
+        "via": "direct",
+        "authCheckReachable": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "init",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "upgrade",
+        "inputs": [
+          {
+            "name": "new_wasm_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "replace_code",
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "calls update_current_contract_wasm (replaces this contract’s code)"
+        }
+      },
+      {
+        "name": "get_prices",
+        "inputs": [
+          {
+            "name": "feed_ids",
+            "type": "vec<string>"
+          },
+          {
+            "name": "payload",
+            "type": "bytes"
+          }
+        ],
+        "outputs": [
+          "result<(u64, vec<u256>), error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "read_prices",
+        "inputs": [
+          {
+            "name": "feed_ids",
+            "type": "vec<string>"
+          }
+        ],
+        "outputs": [
+          "result<vec<u256>, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "change_owner",
+        "inputs": [
+          {
+            "name": "new_owner",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "write_prices",
+        "inputs": [
+          {
+            "name": "updater",
+            "type": "address"
+          },
+          {
+            "name": "feed_ids",
+            "type": "vec<string>"
+          },
+          {
+            "name": "payload",
+            "type": "bytes"
+          }
+        ],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "read_timestamp",
+        "inputs": [
+          {
+            "name": "feed_id",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          "result<u64, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "read_price_data",
+        "inputs": [
+          {
+            "name": "feed_ids",
+            "type": "vec<string>"
+          }
+        ],
+        "outputs": [
+          "result<vec<PriceData>, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "accept_ownership",
+        "inputs": [],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "check_price_data",
+        "inputs": [
+          {
+            "name": "price_data",
+            "type": "PriceData"
+          }
+        ],
+        "outputs": [
+          "result<PriceData, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "read_price_history",
+        "inputs": [
+          {
+            "name": "feed_id",
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "result<vec<PriceData>, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "unique_signer_threshold",
+        "inputs": [],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "read_price_data_for_feed",
+        "inputs": [
+          {
+            "name": "feed_id",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          "result<PriceData, error>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "cancel_ownership_transfer",
+        "inputs": [],
+        "outputs": [
+          "result<void, error>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 25,
+    "preRelease": 0,
+    "rustVersion": "1.95.0",
+    "sdkVersion": "25.3.1",
+    "sourceRepo": "redstone-finance/redstone-public-contracts"
+  }
+}

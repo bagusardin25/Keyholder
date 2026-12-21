@@ -1,0 +1,2218 @@
+{
+  "analyzerVersion": "0.2.0",
+  "network": "mainnet",
+  "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+  "asOfLedger": 66118641,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-21T20:23:22.574Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442"
+  },
+  "instance": {
+    "lastModifiedLedger": 65942664,
+    "storageKeys": [
+      "Admin",
+      "ConcentratedPoolHash",
+      "ConfigStorage",
+      "ConstantPoolHash",
+      "EmAdminTransferOwnershipDeadline",
+      "EmPauseAdmins",
+      "EmergencyAdmin",
+      "EmergencyMode",
+      "FutureEmergencyAdmin",
+      "FutureWASM",
+      "InitConcentratedPoolPaymentAmt",
+      "InitPoolPaymentToken",
+      "InitPoolsPaymentsAddress",
+      "InitStablePoolPaymentAmount",
+      "InitStandardPoolPaymentAmount",
+      "LiquidityCalculator",
+      "OperationsAdmin",
+      "Operator",
+      "PauseAdmin",
+      "PoolCounter",
+      "PoolPlane",
+      "ProtocolFeeFraction",
+      "RewardBoostFeed",
+      "RewardBoostToken",
+      "RewardToken",
+      "RewardsConfig",
+      "StableSwapPoolHash",
+      "SwapRouter",
+      "SystemFeeAdmin",
+      "TokenHash",
+      "TokensSetCounter",
+      "UpgradeDeadline"
+    ],
+    "references": [
+      {
+        "address": "CAUJNVN5DWOBCKLV5KPR3KRQBKRI7L2X7VOUAWF5FDISVSQNXCEYITPJ",
+        "foundAt": "ConfigStorage",
+        "storage": "instance"
+      },
+      {
+        "address": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+        "foundAt": "InitPoolPaymentToken",
+        "storage": "instance"
+      },
+      {
+        "address": "CCAHNRWJ4YX3BCXSBQLVT44HEJCDYEJS75CBBY7PP4GKJMS2E55O54FH",
+        "foundAt": "InitPoolsPaymentsAddress",
+        "storage": "instance"
+      },
+      {
+        "address": "CCUKQWLMXZRSIRM7EV5LSQ32KTAKKZDQT4K724Z2OBCZVPC3RRXEO6G4",
+        "foundAt": "LiquidityCalculator",
+        "storage": "instance"
+      },
+      {
+        "address": "CCABO2IQYDWRGGQ4DYQ73CV3ZFDBRZTEQNDDJMFT7JZO54CLS4RYJROY",
+        "foundAt": "PoolPlane",
+        "storage": "instance"
+      },
+      {
+        "address": "CBKCROE56TU2FTT3C5CVN676PYVLTOQUQDHHH57GLWDY5VOKSCZPGOFN",
+        "foundAt": "RewardBoostFeed",
+        "storage": "instance"
+      },
+      {
+        "address": "CARCKZ66U4AI2545NS4RAF47QVEXG3PRRCDA52H4Q3FDRAGSMP4BRU3W",
+        "foundAt": "RewardBoostToken",
+        "storage": "instance"
+      },
+      {
+        "address": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+        "foundAt": "RewardToken",
+        "storage": "instance"
+      },
+      {
+        "address": "CBYVP74CKFRLPX6ZDEQLWBQLZ5VR7KJYW6RW6Q4U4TCBEW4RP7ZWUBQK",
+        "foundAt": "SwapRouter",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 68996833
+  },
+  "summary": {
+    "codeCanChange": "yes",
+    "changedBy": "2 of 3 keys, after 3 days",
+    "basis": "simulation",
+    "headline": "2 of 3 keys can replace this contract’s code, but only after waiting about 3 days, started via commit_upgrade()."
+  },
+  "powers": [
+    {
+      "address": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+      "foundAt": "Admin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "multisig",
+        "required": 2,
+        "total": 3,
+        "thresholds": {
+          "low": 2,
+          "med": 2,
+          "high": 2
+        },
+        "signers": [
+          {
+            "key": "GA2YKNLNRAMQ6WXF6D2PD6FKTHFADDYFLJ5N3QGSYG752YFSCGV4I5N7",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDDILLHDLKEB4A7NASCSAJ65V3XAIIEZQK5I6MAJQ3FTVYQYFQGBHXJH",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+      "foundAt": "EmPauseAdmins.0",
+      "storage": "instance",
+      "role": "guardian",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+      "foundAt": "EmergencyAdmin",
+      "storage": "instance",
+      "role": "guardian",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+      "foundAt": "FutureEmergencyAdmin",
+      "storage": "instance",
+      "role": "guardian",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+      "foundAt": "OperationsAdmin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+      "foundAt": "Operator",
+      "storage": "instance",
+      "role": "operator",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+      "foundAt": "PauseAdmin",
+      "storage": "instance",
+      "role": "guardian",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+      "foundAt": "SystemFeeAdmin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "fn": "apply_upgrade",
+      "step": "replace",
+      "status": "not_proven",
+      "signers": [],
+      "exhaustive": false,
+      "rejectedCallers": [
+        "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+        "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+        "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+        "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+        "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+      ],
+      "detail": "The simulated apply_upgrade() call was rejected: Error(Contract, #102). That was an address with no role; none of the 6 role holder(s) in storage got through either. This is expected while no upgrade is pending; commit_upgrade() starts one.",
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAANYXBwbHlfdXBncmFkZQAAAAAAAAEAAAASAAAAAAAAAADpMX8B1p9hMM5XJ+t0MmKezpmN1vkzwBh7bKqcvDgBrAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "fn": "commit_upgrade",
+      "step": "propose",
+      "delaySeconds": 259200,
+      "signers": [
+        {
+          "address": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+          "control": {
+            "type": "multisig",
+            "required": 2,
+            "total": 3,
+            "thresholds": {
+              "low": 2,
+              "med": 2,
+              "high": 2
+            },
+            "signers": [
+              {
+                "key": "GA2YKNLNRAMQ6WXF6D2PD6FKTHFADDYFLJ5N3QGSYG752YFSCGV4I5N7",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              },
+              {
+                "key": "GDDILLHDLKEB4A7NASCSAJ65V3XAIIEZQK5I6MAJQ3FTVYQYFQGBHXJH",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              }
+            ]
+          }
+        }
+      ],
+      "rejectedCallers": [
+        "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+        "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+        "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+        "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+      ],
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAIAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAgs2n7Ma6njUuudnhAWxtG/mNJ6huZl89kP7I//nKGVEIAAAAAAAAAAAAAAAA=",
+      "status": "proven",
+      "exhaustive": false,
+      "detail": "Simulated commit_upgrade() with this caller: the contract accepted the new code hash without replacing the code yet, and stored a time about 3 days ahead. It asked for this caller’s signature, and the same call from an address with no role was rejected. The contract may also accept callers that Keyholder did not find in storage."
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 29 interface with soroban-sdk 29.0.1; the network runs protocol 30. It keeps working, but host functions added after protocol 29 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "warn",
+      "detail": "configure_init_pool_payment(to: address) takes a plain Address, so a payment to an M or W (muxed contract, protocol 30) address is rejected. The contract is upgradable, so this can be fixed in place by switching the input to MuxedAddress.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 68996833, about 166 day(s) from ledger 66118641, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 7 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Proven by simulation: a code change needs several signers.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "At least one role holder is an account that a single key can sign for.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Proven by simulation: starting an upgrade does not change the code and stores a time about 3 days ahead. The contract may have ways to change or skip that wait, and other privileged changes are not checked.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash. Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
+    },
+    {
+      "label": "Ledger 66118641 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118641"
+    },
+    {
+      "label": "Instance last modified at ledger 65942664",
+      "url": "https://stellar.expert/explorer/public/ledger/65942664"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
+    "sizeBytes": 50970,
+    "meta": {
+      "rsver": "1.96.0",
+      "rssdkver": "29.0.1#e1671a0cb58d4b8c0bb8de115caf080ca01676e8",
+      "rssdk_spec_shaking": "2",
+      "cliver": "28.1.0#c0f4d0da891bbf214c08b8c5035ae6db80e9a3bd"
+    },
+    "imports": [
+      "a.0",
+      "a.2",
+      "a.3",
+      "a.6",
+      "b.4",
+      "b.8",
+      "b._",
+      "b.e",
+      "b.f",
+      "b.i",
+      "b.j",
+      "b.k",
+      "b.m",
+      "b.n",
+      "c._",
+      "d._",
+      "i.0",
+      "i.3",
+      "i.4",
+      "i.5",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i.9",
+      "i._",
+      "i.c",
+      "i.d",
+      "i.e",
+      "i.f",
+      "i.n",
+      "i.p",
+      "i.q",
+      "l.0",
+      "l.1",
+      "l.2",
+      "l.6",
+      "l.7",
+      "l.8",
+      "l._",
+      "l.e",
+      "m.0",
+      "m.1",
+      "m.2",
+      "m.3",
+      "m.4",
+      "m.5",
+      "m.6",
+      "m.9",
+      "m._",
+      "m.c",
+      "v.1",
+      "v.3",
+      "v.4",
+      "v.6",
+      "v.8",
+      "v.9",
+      "v._",
+      "v.d",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.4",
+      "x.5",
+      "x.7"
+    ],
+    "capabilities": {
+      "replace_code": true,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": true,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [
+      {
+        "fn": "apply_upgrade",
+        "capability": "replace_code",
+        "via": "direct",
+        "authCheckReachable": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "swap",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "token_in",
+            "type": "address"
+          },
+          {
+            "name": "token_out",
+            "type": "address"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "in_amount",
+            "type": "u128"
+          },
+          {
+            "name": "out_min",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "claim",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "deposit",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "desired_amounts",
+            "type": "vec<u128>"
+          },
+          {
+            "name": "min_shares",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "(vec<u128>, u128)"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "version",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_info",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "map<symbol, val>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_pool",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "share_id",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "withdraw",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "share_amount",
+            "type": "u128"
+          },
+          {
+            "name": "min_amounts",
+            "type": "vec<u128>"
+          }
+        ],
+        "outputs": [
+          "vec<u128>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_plane",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_pools",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          }
+        ],
+        "outputs": [
+          "map<bytes_n<32>, address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_type",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "symbol"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_tokens",
+        "inputs": [
+          {
+            "name": "index",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "vec<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "init_admin",
+        "inputs": [
+          {
+            "name": "account",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "swap_split",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "stages",
+            "type": "vec<vec<(vec<(vec<address>, bytes_n<32>, address)>, u32)>>"
+          },
+          {
+            "name": "token_in",
+            "type": "address"
+          },
+          {
+            "name": "token_out",
+            "type": "address"
+          },
+          {
+            "name": "in_amount",
+            "type": "u128"
+          },
+          {
+            "name": "out_min",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "remove_pool",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_reserves",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "vec<u128>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "swap_chained",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "swaps_chain",
+            "type": "vec<(vec<address>, bytes_n<32>, address)>"
+          },
+          {
+            "name": "token_in",
+            "type": "address"
+          },
+          {
+            "name": "in_amount",
+            "type": "u128"
+          },
+          {
+            "name": "out_min",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "apply_upgrade",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "bytes_n<32>"
+        ],
+        "reaches": [
+          "replace_code",
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "calls update_current_contract_wasm (replaces this contract’s code)"
+        }
+      },
+      {
+        "name": "contract_name",
+        "inputs": [],
+        "outputs": [
+          "symbol"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "estimate_swap",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "token_in",
+            "type": "address"
+          },
+          {
+            "name": "token_out",
+            "type": "address"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "in_amount",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_liquidity",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u256"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_pool_hash",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "commit_upgrade",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_wasm_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "fill_liquidity",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "revert_upgrade",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_token_hash",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_user_reward",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_pools_plane",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "plane",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_reward_token",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          }
+        ],
+        "outputs": [
+          "option<(u32, bool, u256)>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_rewards_info",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "map<symbol, i128>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_shares",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_reward_token",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "reward_token",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_emergency_mode",
+        "inputs": [],
+        "outputs": [
+          "bool"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_future_address",
+        "inputs": [
+          {
+            "name": "role_name",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_rewards_config",
+        "inputs": [],
+        "outputs": [
+          "map<symbol, i128>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "init_standard_pool",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "fee_fraction",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "(bytes_n<32>, address)"
+        ],
+        "reaches": [
+          "deploy_contract",
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_emergency_mode",
+        "inputs": [
+          {
+            "name": "emergency_admin",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "bool"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "config_pool_rewards",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_liquidity",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          }
+        ],
+        "outputs": [
+          "u256"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "init_config_storage",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "config_storage",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_privileged_addrs",
+        "inputs": [],
+        "outputs": [
+          "map<symbol, vec<address>>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "init_stableswap_pool",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "fee_fraction",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "(bytes_n<32>, address)"
+        ],
+        "reaches": [
+          "deploy_contract",
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_privileged_addrs",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "rewards_admin",
+            "type": "address"
+          },
+          {
+            "name": "operations_admin",
+            "type": "address"
+          },
+          {
+            "name": "pause_admin",
+            "type": "address"
+          },
+          {
+            "name": "emergency_pause_admins",
+            "type": "vec<address>"
+          },
+          {
+            "name": "system_fee_admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "config_global_rewards",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "reward_tps",
+            "type": "u128"
+          },
+          {
+            "name": "expired_at",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_votes",
+            "type": "vec<(vec<address>, u32)>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_tokens_for_reward",
+        "inputs": [],
+        "outputs": [
+          "map<vec<address>, (u32, bool, u256)>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_tokens_sets_count",
+        "inputs": [],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_reward_token_count",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "init_concentrated_pool",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "fee",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "(bytes_n<32>, address)"
+        ],
+        "reaches": [
+          "deploy_contract",
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_rewards_gauge_hash",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "pool_gauge_switch_token",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_reward_boost_config",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "reward_boost_token",
+            "type": "address"
+          },
+          {
+            "name": "reward_boost_feed",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "apply_transfer_ownership",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "role_name",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "get_liquidity_calculator",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_claimed_reward",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_gauge_token_enabled",
+        "inputs": [
+          {
+            "name": "token",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "bool"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_liquidity_calculator",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "calculator",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "set_stableswap_pool_hash",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "commit_transfer_ownership",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "role_name",
+            "type": "symbol"
+          },
+          {
+            "name": "new_address",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "get_protocol_fee_fraction",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "revert_transfer_ownership",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "role_name",
+            "type": "symbol"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "set_protocol_fee_fraction",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_fraction",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_pools_for_tokens_range",
+        "inputs": [
+          {
+            "name": "start",
+            "type": "u128"
+          },
+          {
+            "name": "end",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "vec<(vec<address>, map<bytes_n<32>, address>)>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_gauge_schedule_reward",
+        "inputs": [
+          {
+            "name": "distributor",
+            "type": "address"
+          },
+          {
+            "name": "pool_tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_hash",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "distribute_token",
+            "type": "address"
+          },
+          {
+            "name": "tps",
+            "type": "u128"
+          },
+          {
+            "name": "start_at",
+            "type": "option<u64>"
+          },
+          {
+            "name": "duration",
+            "type": "u64"
+          },
+          {
+            "name": "swaps_chain_proof",
+            "type": "vec<(vec<address>, bytes_n<32>, address)>"
+          }
+        ],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [
+          "deploy_contract",
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_concentrated_pool_hash",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "configure_init_pool_payment",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "standard_pool_amount",
+            "type": "u128"
+          },
+          {
+            "name": "stable_pool_amount",
+            "type": "u128"
+          },
+          {
+            "name": "concentrated_pool_amount",
+            "type": "u128"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_init_pool_payment_token",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_configured_reward",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_gauge_get_min_duration",
+        "inputs": [],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "swap_chained_strict_receive",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "swaps_chain",
+            "type": "vec<(vec<address>, bytes_n<32>, address)>"
+          },
+          {
+            "name": "token_in",
+            "type": "address"
+          },
+          {
+            "name": "out_amount",
+            "type": "u128"
+          },
+          {
+            "name": "max_in",
+            "type": "u128"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_conc_pool_payment_amount",
+        "inputs": [],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_accumulated_reward",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_total_outstanding_reward",
+        "inputs": [
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "distribute_outstanding_reward",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "tokens",
+            "type": "vec<address>"
+          },
+          {
+            "name": "pool_index",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_init_pool_payment_address",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_stable_pool_payment_amount",
+        "inputs": [],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_gauge_get_min_daily_amount",
+        "inputs": [],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_standard_pool_payment_amount",
+        "inputs": [],
+        "outputs": [
+          "u128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_gauge_set_reward_thresholds",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "min_reward_equivalent_day",
+            "type": "u128"
+          },
+          {
+            "name": "min_duration_seconds",
+            "type": "u64"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 29,
+    "preRelease": 0,
+    "rustVersion": "1.96.0",
+    "sdkVersion": "29.0.1"
+  }
+}

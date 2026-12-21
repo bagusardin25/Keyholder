@@ -1,0 +1,1346 @@
+{
+  "analyzerVersion": "0.2.0",
+  "network": "mainnet",
+  "contractId": "CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM",
+  "asOfLedger": 66118641,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-21T20:23:22.594Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12"
+  },
+  "instance": {
+    "lastModifiedLedger": 66118630,
+    "storageKeys": [
+      "Admin",
+      "AssetAddress",
+      "DeployedAssets",
+      "Meta",
+      "Operator",
+      "SubaccountTypes",
+      "Subaccounts",
+      "TotalSupply",
+      "VirtualDecimalsOffset"
+    ],
+    "references": [
+      {
+        "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "foundAt": "AssetAddress",
+        "storage": "instance"
+      },
+      {
+        "address": "GDLVR5MPWXWQNN5TSHIYZ3EVI47YVJ7JOEGODGU54USF24VNBNJ32XJQ",
+        "foundAt": "Subaccounts.0",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 66790758
+  },
+  "summary": {
+    "codeCanChange": "yes",
+    "changedBy": "1 key",
+    "basis": "simulation",
+    "headline": "1 key can replace this contract’s code at once, via upgrade()."
+  },
+  "powers": [
+    {
+      "address": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH",
+      "foundAt": "Admin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    },
+    {
+      "address": "GABFK2HTLWNOZDR7EHA2EB4AGYHRC6SWMAORUE64DWUNIVZVCMYEYFH2",
+      "foundAt": "Operator",
+      "storage": "instance",
+      "role": "operator",
+      "control": {
+        "type": "single_key",
+        "required": 1,
+        "total": 1,
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GABFK2HTLWNOZDR7EHA2EB4AGYHRC6SWMAORUE64DWUNIVZVCMYEYFH2",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          }
+        ],
+        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GABFK2HTLWNOZDR7EHA2EB4AGYHRC6SWMAORUE64DWUNIVZVCMYEYFH2"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GABFK2HTLWNOZDR7EHA2EB4AGYHRC6SWMAORUE64DWUNIVZVCMYEYFH2"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "fn": "upgrade",
+      "step": "replace",
+      "signers": [
+        {
+          "address": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH",
+          "control": {
+            "type": "single_key",
+            "required": 1,
+            "total": 1,
+            "thresholds": {
+              "low": 0,
+              "med": 0,
+              "high": 0
+            },
+            "signers": [
+              {
+                "key": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH",
+                "weight": 1,
+                "type": "ed25519_public_key"
+              }
+            ],
+            "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
+          }
+        }
+      ],
+      "rejectedCallers": [
+        "GABFK2HTLWNOZDR7EHA2EB4AGYHRC6SWMAORUE64DWUNIVZVCMYEYFH2"
+      ],
+      "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABFlFnk8aEs4ztTYWb+SrBqPr9+zNhulQBu0nUiron/8AAAAAHdXBncmFkZQAAAAACAAAADQAAACA70F36K/ZSmdNZ6GpGcqRZAOjFdo2fBWrY2lzNd5vNEgAAABIAAAAAAAAAAInVmz4A7sUcfixwsMWuDTHFgyW6QCLIIW+A6RSzil6cAAAAAAAAAAAAAAAA",
+      "status": "proven",
+      "exhaustive": false,
+      "detail": "Simulated upgrade() with this caller: the node replaced the code in that same call. It asked for this caller’s signature, and the same call from an address with no role was rejected. The contract may also accept callers that Keyholder did not find in storage."
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 25 interface with soroban-sdk 25.1.1; the network runs protocol 30. It keeps working, but host functions added after protocol 25 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "warn",
+      "detail": "deposit(receiver: address), withdraw(receiver: address), max_deposit(receiver: address), transfer_from(to: address) takes a plain Address, so a payment to an M or W (muxed contract, protocol 30) address is rejected. The contract is upgradable, so this can be fixed in place by switching the input to MuxedAddress.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 66790758, about 38 day(s) from ledger 66118641, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "Proven by simulation: a single key can authorize a code change.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "At least one role holder is an account that a single key can sign for.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "Proven by simulation: the code was replaced in the same call, with no waiting time.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Emergency functions: pause, unpause. Role holders listed above.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:upshift-protocol/stellar-upshift-vault-contracts). Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM"
+    },
+    {
+      "label": "Ledger 66118641 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66118641"
+    },
+    {
+      "label": "Instance last modified at ledger 66118630",
+      "url": "https://stellar.expert/explorer/public/ledger/66118630"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12",
+    "sizeBytes": 92025,
+    "meta": {
+      "binver": "0.1.0",
+      "rsver": "1.95.0",
+      "rssdkver": "25.1.1#94c2a3b3a5ded6b9cf9cef0c207bf8804f3eb294",
+      "cliver": "25.1.0#a048a57a75762458b487052e0021ea704a926bee",
+      "source_repo": "github:upshift-protocol/stellar-upshift-vault-contracts"
+    },
+    "imports": [
+      "a.0",
+      "a.4",
+      "a.5",
+      "b.3",
+      "b.8",
+      "b.b",
+      "b.e",
+      "b.f",
+      "b.j",
+      "b.m",
+      "d.0",
+      "d._",
+      "i.0",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i._",
+      "i.h",
+      "i.i",
+      "i.v",
+      "i.w",
+      "i.x",
+      "i.y",
+      "i.z",
+      "l.0",
+      "l.1",
+      "l.2",
+      "l.6",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.0",
+      "m.1",
+      "m.2",
+      "m.4",
+      "m.9",
+      "m._",
+      "m.a",
+      "v.1",
+      "v.3",
+      "v.6",
+      "v._",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.3",
+      "x.4",
+      "x.5",
+      "x.7",
+      "x.8"
+    ],
+    "capabilities": {
+      "replace_code": true,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [
+      {
+        "fn": "upgrade",
+        "capability": "replace_code",
+        "via": "direct",
+        "authCheckReachable": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "mint",
+        "inputs": [
+          {
+            "name": "shares",
+            "type": "i128"
+          },
+          {
+            "name": "receiver",
+            "type": "address"
+          },
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "issuer-style power over balances"
+        }
+      },
+      {
+        "name": "name",
+        "inputs": [],
+        "outputs": [
+          "string"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pause",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "emergency power"
+        }
+      },
+      {
+        "name": "redeem",
+        "inputs": [
+          {
+            "name": "shares",
+            "type": "i128"
+          },
+          {
+            "name": "receiver",
+            "type": "address"
+          },
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "symbol",
+        "inputs": [],
+        "outputs": [
+          "string"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "approve",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          },
+          {
+            "name": "live_until_ledger",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "balance",
+        "inputs": [
+          {
+            "name": "account",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "deposit",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "i128"
+          },
+          {
+            "name": "receiver",
+            "type": "address"
+          },
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "unpause",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "emergency power"
+        }
+      },
+      {
+        "name": "upgrade",
+        "inputs": [
+          {
+            "name": "new_wasm_hash",
+            "type": "bytes_n<32>"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "replace_code",
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "calls update_current_contract_wasm (replaces this contract’s code)"
+        }
+      },
+      {
+        "name": "decimals",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "max_mint",
+        "inputs": [
+          {
+            "name": "receiver",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "transfer",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "muxed_address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "withdraw",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "i128"
+          },
+          {
+            "name": "receiver",
+            "type": "address"
+          },
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "allowance",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_admin",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "is_paused",
+        "inputs": [],
+        "outputs": [
+          "bool"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "extend_ttl",
+        "inputs": [],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "max_redeem",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "max_deposit",
+        "inputs": [
+          {
+            "name": "receiver",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "query_asset",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "accept_admin",
+        "inputs": [],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "get_operator",
+        "inputs": [],
+        "outputs": [
+          "option<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "max_withdraw",
+        "inputs": [
+          {
+            "name": "owner",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "preview_mint",
+        "inputs": [
+          {
+            "name": "shares",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_operator",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_operator",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "manages a privileged role"
+        }
+      },
+      {
+        "name": "total_assets",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "total_supply",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "__constructor",
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "name": "decimals_offset",
+            "type": "u32"
+          },
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "propose_admin",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "new_admin",
+            "type": "address"
+          },
+          {
+            "name": "deadline",
+            "type": "u64"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "transfer_from",
+        "inputs": [
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "add_subaccount",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "subaccount_type",
+            "type": "SubaccountType"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "preview_redeem",
+        "inputs": [
+          {
+            "name": "shares",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_aum_limits",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "increase_bps",
+            "type": "u32"
+          },
+          {
+            "name": "decrease_bps",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_subaccounts",
+        "inputs": [],
+        "outputs": [
+          "vec<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "preview_deposit",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "preview_withdraw",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "convert_to_assets",
+        "inputs": [
+          {
+            "name": "shares",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "convert_to_shares",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_pending_admin",
+        "inputs": [],
+        "outputs": [
+          "option<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "remove_subaccount",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_deployed_assets",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_subaccount_type",
+        "inputs": [
+          {
+            "name": "subaccount",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "SubaccountType"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "cancel_admin_proposal",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "deposit_to_subaccount",
+        "inputs": [
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_strategy_balances",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_aum_window_limits",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "window_duration",
+            "type": "u64"
+          },
+          {
+            "name": "cumulative_increase_bps",
+            "type": "u32"
+          },
+          {
+            "name": "cumulative_decrease_bps",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_aum_decrease_limit",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_aum_increase_limit",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "update_deployed_assets",
+        "inputs": [
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "update_wallet_deployed",
+        "inputs": [
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "new_tracked",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_aum_window_duration",
+        "inputs": [],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_wallet_net_deployed",
+        "inputs": [
+          {
+            "name": "subaccount",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_aum_window_dec_limit",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_aum_window_inc_limit",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "seed_wallet_net_deployed",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "withdraw_from_subaccount",
+        "inputs": [
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_wallet_deployed_assets",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "remove_wallet_and_reconcile",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "subaccount",
+            "type": "address"
+          },
+          {
+            "name": "new_deployed_total",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "update_wallet_deployed_batch",
+        "inputs": [
+          {
+            "name": "operator",
+            "type": "address"
+          },
+          {
+            "name": "updates",
+            "type": "vec<(address, i128)>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 25,
+    "preRelease": 0,
+    "rustVersion": "1.95.0",
+    "sdkVersion": "25.1.1",
+    "sourceRepo": "github:upshift-protocol/stellar-upshift-vault-contracts"
+  }
+}
