@@ -32,6 +32,7 @@ Results: [Report page](https://keyholder-stellar.vercel.app/report) · [`evidenc
 | Soroban RPC `simulateTransaction` (auth recording) | runs the contract's upgrade function on live state; the recorded auth entries name the signer, the `executable_update` system event proves the code was replaced, and the simulated state changes show a waiting period | `packages/analyzer/src/proof.ts`; tests replay recorded mainnet responses (`packages/analyzer/test/proof.test.ts`) |
 | Soroban RPC `getLedgerEntries`, contract code | reads instances, Wasm and role keys for every report, mainnet and testnet | `packages/analyzer/src/ledger.ts`; every report carries the ledger it was read at |
 | Host function imports (`env.json` of rs-soroban-env) | finds `update_current_contract_wasm` (l.6), `update_current_contract_executable_ref` (l.j), `create_executable_tag` (l.h) and `require_auth`, and which exported function reaches them | `packages/analyzer/src/wasm.ts`, `code.ts`; tests in `packages/analyzer/test/` |
+| Contracts that sign for contracts | follows a manager, timelock or custom account to whoever runs it, with the same simulation | `packages/analyzer/src/controllers.ts`; `proveThrough` in `proof.ts` |
 | Horizon accounts | reads signers and thresholds of role-holder accounts; applies Soroban's medium-threshold rule | `packages/analyzer/src/control.ts` (links the rs-soroban-env source it follows) |
 | CAP-85 external executable refs (Protocol 28) | resolves the fleet owner, the tag and the Wasm it points to, then simulates the owner's function that rewrites the tag to prove who can change the whole fleet | `proveFleet` in `packages/analyzer/src/proof.ts`; fleet of three vaults on testnet (below) |
 | CAP-84 muxed contract addresses (Protocol 30) | flags transfer-style functions whose destination is `Address` instead of `MuxedAddress` | `packages/analyzer/src/readiness.ts`; the testnet vaults' `withdraw(to: Address)` shows the warning |
@@ -66,7 +67,7 @@ Other commands:
 | Command | What it does |
 |---|---|
 | `pnpm verify` | everything below that checks: types, tests, web build, contract tests (if Rust is installed) and live answers from testnet |
-| `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 5 minutes, no key) |
+| `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 5 minutes, no key). `--domain xoxno.com` reads one project again in seconds |
 | `pnpm test` | analyzer unit tests (vitest) |
 | `pnpm typecheck` | TypeScript strict across all packages |
 | `pnpm build` | production build of the web app |
@@ -109,8 +110,9 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 
 1. **Bytecode.** The analyzer parses the Wasm import table and code section, builds a call graph, and reports which exported functions reach a code-changing host call and whether `require_auth` is reachable from them. Indirect calls are tracked separately.
 2. **Simulation.** It calls that upgrade function through `simulateTransaction`, passing the code hash that is already live. The node runs the real code on the real state and records who must authorize the call. Only a run in which the node reports the code as replaced, or in which the call stores a future time for the change, counts as proof. If the function takes a caller, every role holder is tried next to an address that has no role; a holder counts only if the no-role address is rejected. Each result includes the unsigned transaction, so anyone can run it again.
-3. **Storage and accounts.** Role addresses come from instance storage and from persistent keys built from the contract's own spec (`DataKey::Admin` → `vec[symbol("Admin")]`). Each account's signers are checked against the medium threshold that Soroban uses for account authorization; an account whose signers cannot reach it is reported as locked.
-4. **Standards and readiness.** Findings map to lines of SDF's DeFi security standards post (met / not met / unknown, no overall score) and to Protocol 28–30 changes.
+3. **Contracts that sign.** When the signer is itself a contract, the same method is used one step up: a function of that contract is simulated, and it counts only if the inspected contract's code is replaced or scheduled. For example, a simulated `upgrade_vault()` call on a manager contract replaces the code of the vault it manages, and names the account behind the manager.
+4. **Storage and accounts.** Role addresses come from instance storage and from persistent keys built from the contract's own spec (`DataKey::Admin` → `vec[symbol("Admin")]`). Each account's signers are checked against the medium threshold that Soroban uses for account authorization; an account whose signers cannot reach it is reported as locked.
+5. **Standards and readiness.** Findings map to lines of SDF's DeFi security standards post (met / not met / unknown, no overall score) and to Protocol 28–30 changes.
 
 ## What's real vs demo fixtures
 
@@ -128,7 +130,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 - "1 key" means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.
 - A waiting time is the one the contract applies now. The contract may have ways to change or skip it, such as an emergency mode.
 - Where a contract collects approvals for an upgrade, the proof covers who can start it, not how many must approve.
-- When a contract has to sign, Keyholder names it but does not yet read who controls that contract.
+- When a contract has to sign, Keyholder follows it up to three steps. A step it cannot simulate is read from the contract's own signer functions, or from role names in storage and then marked "likely". Some contracts, such as Chainlink's timelock, keep their roles where Keyholder cannot read them yet.
 - Upgrade functions with custom argument types are not simulated.
 - Timelock and multisig contracts are recognised from their function names. A timelock delay stored as `u32` is read as a number of ledgers.
 - Audit-to-deployment parity is shown as "unknown" (the deployed hash and declared source are shown, not yet matched to audits).
