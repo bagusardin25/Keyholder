@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LedgerPulse } from './ledger-pulse';
 import { NavLinks } from './nav-links';
+import { ThemeToggle } from './theme-toggle';
 
 export function KeyholderMark({ className = '' }: { className?: string }) {
   // A key bow drawn as a ledger ring with a single bit: the product's only logo element.
@@ -24,8 +25,9 @@ export function SiteHeader() {
           <span className="max-[429px]:sr-only">Keyholder</span>
         </Link>
         <NavLinks />
-        <div className="ml-auto">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <LedgerPulse />
+          <ThemeToggle />
         </div>
       </div>
     </header>

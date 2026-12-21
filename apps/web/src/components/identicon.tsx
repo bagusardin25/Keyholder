@@ -7,8 +7,9 @@
 export function Identicon({ value, size = 20, className = '' }: { value: string; size?: number; className?: string }) {
   const { cells, hue } = pattern(value);
   const isContract = value.startsWith('C');
-  const fg = `hsl(${hue} 46% 64%)`;
-  const bg = `hsl(${hue} 22% 15%)`;
+  // Saturation and lightness come from the theme; the hue is the address's own.
+  const fg = `hsl(${hue} var(--identicon-fg))`;
+  const bg = `hsl(${hue} var(--identicon-bg))`;
   const clipId = `idc-${value.slice(0, 12)}-${isContract ? 'c' : 'a'}`;
   return (
     <svg
@@ -23,9 +24,9 @@ export function Identicon({ value, size = 20, className = '' }: { value: string;
         <clipPath id={clipId}>{isContract ? <rect width="7" height="7" rx="1.6" /> : <circle cx="3.5" cy="3.5" r="3.5" />}</clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        <rect width="7" height="7" fill={bg} />
+        <rect width="7" height="7" style={{ fill: bg }} />
         {cells.map((on, i) =>
-          on ? <rect key={i} x={1 + (i % 5)} y={1 + Math.floor(i / 5)} width="1" height="1" fill={fg} /> : null,
+          on ? <rect key={i} x={1 + (i % 5)} y={1 + Math.floor(i / 5)} width="1" height="1" style={{ fill: fg }} /> : null,
         )}
       </g>
     </svg>

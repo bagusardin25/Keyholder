@@ -13,7 +13,7 @@ const LINKS = [
 export function NavLinks() {
   const path = usePathname() ?? '/';
   return (
-    <nav aria-label="Main" className="-mx-2 flex items-center gap-1 overflow-x-auto text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Main" className="-mx-2 flex min-w-0 items-center gap-1 overflow-x-auto text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {LINKS.map((l) => {
         const active = l.match(path);
         return (
