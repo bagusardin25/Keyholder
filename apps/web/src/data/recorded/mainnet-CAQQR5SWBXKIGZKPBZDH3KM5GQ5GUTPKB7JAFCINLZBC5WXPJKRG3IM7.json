@@ -1,0 +1,561 @@
+{
+  "analyzerVersion": "0.1.0",
+  "network": "mainnet",
+  "contractId": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+  "asOfLedger": 66090150,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-20T04:48:48.785Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2"
+  },
+  "instance": {
+    "lastModifiedLedger": 56615429,
+    "storageKeys": [
+      "BLNDTkn",
+      "BToken",
+      "Emitter",
+      "PoolFact",
+      "USDCTkn"
+    ],
+    "references": [
+      {
+        "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+        "foundAt": "BLNDTkn",
+        "storage": "instance"
+      },
+      {
+        "address": "CAS3FL6TLZKDGGSISDBWGGPXT3NRR4DYTZD7YOD3HMYO6LTJUVGRVEAM",
+        "foundAt": "BToken",
+        "storage": "instance"
+      },
+      {
+        "address": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+        "foundAt": "Emitter",
+        "storage": "instance"
+      },
+      {
+        "address": "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU",
+        "foundAt": "PoolFact",
+        "storage": "instance"
+      },
+      {
+        "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "foundAt": "USDCTkn",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 66603178
+  },
+  "summary": {
+    "codeCanChange": "no",
+    "changedBy": "nobody",
+    "headline": "Code cannot be replaced: the bytecode has no call that changes it."
+  },
+  "powers": [],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 22 interface with soroban-sdk 22.0.7; the network runs protocol 30. It keeps working, but host functions added after protocol 22 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 66603178, about 29 day(s) from ledger 66090150, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "No privileged functions or role holders were found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "The bytecode has no call that replaces its code.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No role holder is a signing account.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No privileged changes to delay.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:blend-capital/blend-contracts-v2). Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7"
+    },
+    {
+      "label": "Ledger 66090150 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66090150"
+    },
+    {
+      "label": "Instance last modified at ledger 56615429",
+      "url": "https://stellar.expert/explorer/public/ledger/56615429"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+    "sizeBytes": 30772,
+    "meta": {
+      "rsver": "1.81.0",
+      "rssdkver": "22.0.7#211569aa49c8d896877dfca1f2eb4fe9071121c8",
+      "source_repo": "github:blend-capital/blend-contracts-v2"
+    },
+    "imports": [
+      "a.0",
+      "a.3",
+      "b.j",
+      "d.0",
+      "d._",
+      "i.0",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i._",
+      "l.0",
+      "l.1",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.0",
+      "m.1",
+      "m.3",
+      "m.4",
+      "m.9",
+      "m._",
+      "m.a",
+      "v.1",
+      "v.2",
+      "v.3",
+      "v.4",
+      "v.5",
+      "v.6",
+      "v.7",
+      "v.8",
+      "v.9",
+      "v._",
+      "v.d",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.3",
+      "x.4",
+      "x.5",
+      "x.7"
+    ],
+    "capabilities": {
+      "replace_code": false,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [],
+    "functions": [
+      {
+        "name": "__constructor",
+        "inputs": [
+          {
+            "name": "backstop_token",
+            "type": "address"
+          },
+          {
+            "name": "emitter",
+            "type": "address"
+          },
+          {
+            "name": "blnd_token",
+            "type": "address"
+          },
+          {
+            "name": "usdc_token",
+            "type": "address"
+          },
+          {
+            "name": "pool_factory",
+            "type": "address"
+          },
+          {
+            "name": "drop_list",
+            "type": "vec<(address, i128)>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "deposit",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "queue_withdrawal",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "Q4W"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "dequeue_withdrawal",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "withdraw",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "user_balance",
+        "inputs": [
+          {
+            "name": "pool",
+            "type": "address"
+          },
+          {
+            "name": "user",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "UserBalance"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pool_data",
+        "inputs": [
+          {
+            "name": "pool",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "PoolBackstopData"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "backstop_token",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "reward_zone",
+        "inputs": [],
+        "outputs": [
+          "vec<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "distribute",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "gulp_emissions",
+        "inputs": [
+          {
+            "name": "pool",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "add_reward",
+        "inputs": [
+          {
+            "name": "to_add",
+            "type": "address"
+          },
+          {
+            "name": "to_remove",
+            "type": "option<address>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "remove_reward",
+        "inputs": [
+          {
+            "name": "to_remove",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "claim",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_addresses",
+            "type": "vec<address>"
+          },
+          {
+            "name": "min_lp_tokens_out",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "drop",
+        "inputs": [],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "draw",
+        "inputs": [
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "donate",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "pool_address",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 22,
+    "preRelease": 0,
+    "rustVersion": "1.81.0",
+    "sdkVersion": "22.0.7",
+    "sourceRepo": "github:blend-capital/blend-contracts-v2"
+  }
+}

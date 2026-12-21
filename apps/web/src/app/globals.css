@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens: see FRONTEND_PLAN.md §4. "Dark on-chain explorer" (revision 21 Dec 2026):
+ * near-black ledger, one gold accent (the key). Contrast checked 21 Dec 2026.
+ * `paper` is the deepest level (page, insets); `surface` is one step up (cards).
+ */
+@theme {
+  --color-paper: #0b0c0f;
+  --color-surface: #121419;
+  --color-raised: #181b21;
+  --color-ink: #ecedf0;
+  --color-ink-2: #a6abb5;
+  --color-ink-3: #8b919c;
+  --color-line: #23262d;
+  --color-line-strong: #636977;
+  --color-accent: #f2c14e;
+  --color-accent-hover: #f7d27a;
+  --color-on-accent: #17130a;
+  --color-accent-soft: #261f10;
+  --color-met: #5fd48f;
+  --color-met-bg: #0f2519;
+  --color-fail: #ff8a7f;
+  --color-fail-bg: #2c1513;
+  --color-warn: #fb9f4a;
+  --color-warn-bg: #2a1c0d;
+  --color-unknown: #b0b5bf;
+  --color-unknown-bg: #1c1f26;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --animate-rise: rise 160ms ease-out both;
+  --animate-shimmer: shimmer 1.2s ease-in-out infinite;
+  --animate-orbit: orbit 90s linear infinite;
+  --animate-orbit-rev: orbit 140s linear infinite reverse;
+  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-met) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    /* One warm light source above the fold: the only gradient on the page. */
+    background:
+      radial-gradient(900px 420px at 78% -120px, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%),
+      var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent), 0 6px 24px -8px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+  .btn-primary:hover {
+    background: var(--color-accent-hover);
+  }
+  .glow-accent {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent), 0 0 28px -8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+  .link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-accent);
+  }
+  .custody-path {
+    stroke-dasharray: var(--len, 1000);
+    animation: draw 420ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,88 @@
+# SUBMISSION — Stellar Hacks: Full Orbit (v1, 20 Dec 2026)
+
+> v1 dibuat setelah PRD; diisi seiring build. Teks untuk juri dalam bahasa Inggris. Batas karakter form BUIDL DoraHacks belum diketahui → dicek dan diisi di P11. Semua angka bertanda `<…>` belum diukur dan **tidak boleh** dikirim sebelum ada buktinya.
+
+| Field | Limit | Count | Text |
+|---|---|---|---|
+| Project name | ? | 9 | Keyholder |
+| Tagline | ? | 84 | Who can change this Soroban contract, and what will change it next. From the ledger. |
+| Short description | ? | — | Keyholder reads any Soroban contract straight from the ledger and shows who can replace its code, with how many keys and how much delay, and whether it is ready for the network's latest protocol changes. Paste a contract ID, or diff a new WASM against the live one before you upgrade. |
+| Track | — | — | General ranking (top 10) |
+| Repository URL | — | — | `<public GitHub URL — needs user's OK to make public>` |
+| Live demo URL | — | — | `<Vercel URL after G3>` |
+| Cover thumbnail (16:9) | 1280×720+ | not yet | `<assets/cover.png>` |
+| Video URL (optional) | none | not yet | `<YouTube unlisted>` |
+| Built with (tags) | — | — | Stellar, Soroban, Rust, TypeScript, Next.js, Protocol 28 CAP-85, Protocol 30 CAP-84 |
+| Contract IDs / tx hashes | required | not yet | see `evidence/fixtures.json` |
+
+## Inspiration / Problem
+
+SDF's DeFi Security Standards (July 2026) ask that "users and integrators should be able to see the full set of powers that exist over a protocol without reading the source or trusting a verbal assurance." Today that information is spread across contract storage, Horizon signer lists and source code. Protocol 28 (CAP-85) now lets one owner contract swap the code of a whole fleet in a single call, and `get_address_executable` hides that owner.
+
+## What it does
+
+Input a contract ID (mainnet or testnet), or a new WASM build → Keyholder fetches the instance and code over Soroban RPC and works out the following:
+- whether the bytecode can replace its own code (host imports `l.6` / `l.j`).
+- what kind of executable it runs (WASM, Stellar Asset Contract, or a CAP-85 external reference).
+- which addresses in storage hold power, and how those addresses are controlled (one key, m-of-n, locked, a timelock contract).
+- which protocol and SDK it was built for, and whether its transfer-style functions accept Protocol 30 W addresses.
+
+→ Output: a Powers card, a Readiness card and a line-by-line checklist against the SDF standards, where every line links to its ledger evidence. The diff mode shows which powers a pending upgrade would add or remove.
+
+## How we built it
+
+`<fill at P11>` — TypeScript analyzer library (own WASM parser + `@stellar/stellar-sdk` 17.4), CLI, Next.js app on Vercel, Rust fixture contracts (soroban-sdk 30) on testnet.
+
+## Sponsor technology used
+
+| Primitive | What runs | Proof link |
+|---|---|---|
+| Soroban RPC (`getLedgerEntries`, contract WASM) | every report | `<report URL with ledger number>` |
+| CAP-85 external executable refs (Protocol 28) | fleet owner detection | `<fixture fleet contract IDs>` |
+| CAP-84 muxed contract addresses (Protocol 30) | W-address readiness check | `<fixture + check output>` |
+| Soroban SDK 30 + Stellar CLI 30.0.1 | fixture contracts, demo upgrade | `<tx hashes>` |
+| Horizon | admin signer/threshold analysis | `<link>` |
+
+## Criterion → evidence → verify by
+
+| Criterion | Evidence | Verify by |
+|---|---|---|
+| Working product | live URL, fixtures on testnet, mainnet reports | `pnpm i && pnpm demo`, `pnpm verify` |
+| Innovation | bytecode-level upgrade detection, CAP-85 owner reveal, pre-upgrade powers diff | `keyholder diff …` on fixture v1 → v2 |
+| Market fit | checklist mapped to SDF standards; API/badge; CI mode | README table |
+| Code quality | typed analyzer library, tests on real WASM, CI | GitHub Actions badge |
+
+## Challenges we ran into
+
+`<fill during build>`
+
+## Accomplishments we're proud of
+
+`<the measured number from the ecosystem report — only after it is measured>`
+
+## What we learned
+
+`<fill>`
+
+## Honest scope
+
+- Real: `<fill>`
+- Demo fixtures (labelled in the UI): four testnet contracts we wrote and deployed ourselves.
+- Heuristic: admin discovery for custom storage layouts; shown as "unknown" when unsure.
+- Not yet: `<fill>`
+
+## Prior work disclosure
+
+No code before 14 Dec 2026. Repository created 19 Dec 2026. Built with AI assistance (Claude Code). Third-party libraries: `@stellar/stellar-sdk`, `soroban-sdk` (Apache-2.0), Next.js, Tailwind (MIT).
+
+## What's next (3 bullets)
+
+- `<fill>`
+
+## Links
+
+Live · Repo · Video (optional) · Report · API
+
+## Post draft (needs the user's OK before posting)
+
+`<≤ 280 chars, written at P11>`

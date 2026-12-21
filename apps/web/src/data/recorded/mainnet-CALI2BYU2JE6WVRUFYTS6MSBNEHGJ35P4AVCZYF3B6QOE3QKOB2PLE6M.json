@@ -1,0 +1,949 @@
+{
+  "analyzerVersion": "0.1.0",
+  "network": "mainnet",
+  "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+  "asOfLedger": 66090151,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-20T04:48:50.310Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439"
+  },
+  "instance": {
+    "lastModifiedLedger": 66090110,
+    "storageKeys": [
+      "\"admin\"",
+      "\"assets\"",
+      "\"base_asset\"",
+      "\"cache\"",
+      "\"decimals\"",
+      "\"expiration\"",
+      "\"history\"",
+      "\"last_timestamp\"",
+      "\"period\"",
+      "\"protocol\"",
+      "\"protocol_update\"",
+      "\"resolution\"",
+      "\"retention\"",
+      "CAAP5SVCSZBUC4VWR2FQTROXEIC3PGLAXCNFFGA22BJRNNK7AR5RUN3K",
+      "CAAV3AE3VKD2P4TY7LWTQMMJHIJ4WOCZ5ANCIJPC3NRSERKVXNHBU2W7",
+      "CACFQEH2USDRGSBYFOVJMX4DMX7HMRYAYOV2IWR7XEX3DD3HYQEWPAAL",
+      "CACXKRVCW7I6CWX6RS6ANFDKVCOUI2PB6LTDUROL3J3FMJCRZ4ZLQRF6",
+      "CALZDNKGQPSPD23YW4SLJRJ75AOSWCWIOYKYFIKJBKXSVMWPFYF74PTV",
+      "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "CAYRSHFUI5O3DCM7D5Q5X4Z6ERTST46JPUGI5DLMZ5YYFPL3PJSZHN77",
+      "CA67EQNWGPGXHVT6E4HQ65WEV54KFDB6HJDHVCJM33VKZ7XKR5MN3KPJ",
+      "CBAANNZVSOH6I42ZVVFTVB2JNVSHVBYUDWGGJHB4BLCXARYTNN3ODU3F",
+      "CBBEPK2EKUTFPHU3T5MYEOME25P2RTIRSNPR6VSOMU3SZ3HXIMORBNZU",
+      "CBDRPADR3KIBJNUBNRTTO4P7NO5RVPMYKRJB5YCZUZ6B66RKYK324UJY",
+      "CBHBD77PWZ3AXPQVYVDBHDKEMVNOR26UZUZHWCB6QC7J5SETQPRUQAS4",
+      "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM",
+      "CBI5PFS3NQ6ZBXFO622DU5BNCPO2J7GW4XYN27DSA4YRTPJU63AQPDC7",
+      "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
+      "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+      "CBNJ54GNIRXBRB2P7PVKI7LVUBVR4ATTK6QDPZZKHM47VAP3CSJ7VYNB",
+      "CBUQVUWV6TYMA2VPAZVKHHASIFNHKT4RP7D7XMBAEZ5UMGPZYIWUQC3G",
+      "CBVDRT5474OBUEXF5MJB3UGQ5CG7CKGCAH5M4RV5NBCDJUBZ5OXHJLOU",
+      "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
+      "CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV",
+      "CB7VCORLWN5N4ZUTKSK7OQN6JC5ENKBK6NSKUZDEEPFMJGMH3U6AAIK4",
+      "CCD6H4LBTHAPY3NGEE6TLLRUSPJGX4K5XI2J6E4MUNDB5TNXEKC23H5B",
+      "CCFS6UDFSR5OJIN45RQPUCZ5JTTU5TQOTIS6XKYKNWKC4TVR752BOWOF",
+      "CCRPYMVKZLWGZHEDZ23FOE22E3T3HOCNP5Y2EFZFVRUVIXU5NJ7UNGV2",
+      "CCZW2OHF4X5G5HWGWXU7LHT5QXIYYMNCZG74YYCLO3DXDTIWF45RJ543",
+      "CC5MUJYOPXGPDXJNOFG7SKLZSPDWJBTTSWUZEYPMTRJBJ3J6G5REPSVN",
+      "CC6EBYOGHV6Y4DRTQC43K5JXVVF5GFJT5X763LTXHCSZKBDYQ2CTU4RL",
+      "CDANHN6OUDZNFWDCEU6ZWCIC4DPHVFXP3QPARHALFOF26HLC45JWRTWP",
+      "CDDQRIGZRK6Z6ILV4P276HL7D3P63GFW6HBA4N4YXDMFHZ2M4VZGVYRW",
+      "CDFMLT27STN32KZTZGT4DAAD6Z6YYDODA5KTGZ2333RFJYM77MOXHOZ6",
+      "CDHNIO6IJ7EBFUDVALSE347YYNV3RKFB3Y5NZ3W4RH4QP4IS56MGSI5E",
+      "CDIA2WBXIDLXYNL4IU55K77BUZHTC5E65ZGCOXEAEJDIW4XLHZHCSC7X",
+      "CDJJQLCW6GFVUXJOXXONVC6KHPTY4RFMDKFBAP6SHWVKICXPRS4RSIKY",
+      "CDJ2ZXLXJEN4O7JJDC2DKX524LFMKFVWV4M722CBE3KHPFJWQSHM3RQN",
+      "CDN7CMIQKWF2KVZ4RW5TW34MMALQ66TFAWJKMDQJ24NWBLDIG7MXRAAA",
+      "CDOFW7HNKLUZRLFZST4EW7V3AV4JI5IHMT6BPXXSY2IEFZ4NE5TWU2P4",
+      "CDOYXOTUFLLST7JDECAMP64XSSOSVTHD4E6D7CHCKIO23VSVY5ECQNPA",
+      "CDOZE45WZ67M6DNO577SKX3AG6N3I3Y6HZNA63APVYEAF2X6Q6P6V5G6",
+      "CDRRBUXO43BOQLUVZCRWUVEDIW56WC243RKYVKDCYZ6B5MQOR6N5TLTJ",
+      "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "CDVIS7WXSDUOTKAH3HEA7EAJGEZNJ5QJYDZ7KM7KN6CPVCJX2TLJJXSK",
+      "CDV5AXARL6BNJKOT5TF7QRY6VC6NPKC7ORALAEFQ6HZZSF6X3VL5FSAA",
+      "CDYBK2X5ZEQ7ZNDN7IPWWMOQ6SWEJW4A4UE2PNDFDVCYNAXB64O4FNXX",
+      "CD2GNQFE3GRUY5LRE5WT26OQIUBUQ5YKRVDRQ3FWCW7A7NZAPPFIHFAY",
+      "CD2XQB4EVZGM4UTT52PM4335S5BU43DCN2GJESJ5A6OOCWC23D5MD3C5",
+      "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS"
+    ],
+    "references": [
+      {
+        "address": "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM",
+        "foundAt": "\"assets\".0.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+        "foundAt": "\"assets\".1.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDOFW7HNKLUZRLFZST4EW7V3AV4JI5IHMT6BPXXSY2IEFZ4NE5TWU2P4",
+        "foundAt": "\"assets\".2.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDDQRIGZRK6Z6ILV4P276HL7D3P63GFW6HBA4N4YXDMFHZ2M4VZGVYRW",
+        "foundAt": "\"assets\".3.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBHBD77PWZ3AXPQVYVDBHDKEMVNOR26UZUZHWCB6QC7J5SETQPRUQAS4",
+        "foundAt": "\"assets\".4.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCRPYMVKZLWGZHEDZ23FOE22E3T3HOCNP5Y2EFZFVRUVIXU5NJ7UNGV2",
+        "foundAt": "\"assets\".5.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBVDRT5474OBUEXF5MJB3UGQ5CG7CKGCAH5M4RV5NBCDJUBZ5OXHJLOU",
+        "foundAt": "\"assets\".6.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "foundAt": "\"assets\".7.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAAV3AE3VKD2P4TY7LWTQMMJHIJ4WOCZ5ANCIJPC3NRSERKVXNHBU2W7",
+        "foundAt": "\"assets\".8.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+        "foundAt": "\"assets\".9.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
+        "foundAt": "\"assets\".10.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
+        "foundAt": "\"assets\".11.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+        "foundAt": "\"assets\".12.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+        "foundAt": "\"assets\".13.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV",
+        "foundAt": "\"assets\".14.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+        "foundAt": "\"assets\".15.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDVIS7WXSDUOTKAH3HEA7EAJGEZNJ5QJYDZ7KM7KN6CPVCJX2TLJJXSK",
+        "foundAt": "\"assets\".16.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAYRSHFUI5O3DCM7D5Q5X4Z6ERTST46JPUGI5DLMZ5YYFPL3PJSZHN77",
+        "foundAt": "\"assets\".17.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CA67EQNWGPGXHVT6E4HQ65WEV54KFDB6HJDHVCJM33VKZ7XKR5MN3KPJ",
+        "foundAt": "\"assets\".18.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDANHN6OUDZNFWDCEU6ZWCIC4DPHVFXP3QPARHALFOF26HLC45JWRTWP",
+        "foundAt": "\"assets\".19.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CACXKRVCW7I6CWX6RS6ANFDKVCOUI2PB6LTDUROL3J3FMJCRZ4ZLQRF6",
+        "foundAt": "\"assets\".20.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDJJQLCW6GFVUXJOXXONVC6KHPTY4RFMDKFBAP6SHWVKICXPRS4RSIKY",
+        "foundAt": "\"assets\".21.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDOZE45WZ67M6DNO577SKX3AG6N3I3Y6HZNA63APVYEAF2X6Q6P6V5G6",
+        "foundAt": "\"assets\".22.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDHNIO6IJ7EBFUDVALSE347YYNV3RKFB3Y5NZ3W4RH4QP4IS56MGSI5E",
+        "foundAt": "\"assets\".23.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBNJ54GNIRXBRB2P7PVKI7LVUBVR4ATTK6QDPZZKHM47VAP3CSJ7VYNB",
+        "foundAt": "\"assets\".24.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CC6EBYOGHV6Y4DRTQC43K5JXVVF5GFJT5X763LTXHCSZKBDYQ2CTU4RL",
+        "foundAt": "\"assets\".25.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CB7VCORLWN5N4ZUTKSK7OQN6JC5ENKBK6NSKUZDEEPFMJGMH3U6AAIK4",
+        "foundAt": "\"assets\".26.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDV5AXARL6BNJKOT5TF7QRY6VC6NPKC7ORALAEFQ6HZZSF6X3VL5FSAA",
+        "foundAt": "\"assets\".27.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CD2XQB4EVZGM4UTT52PM4335S5BU43DCN2GJESJ5A6OOCWC23D5MD3C5",
+        "foundAt": "\"assets\".28.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBUQVUWV6TYMA2VPAZVKHHASIFNHKT4RP7D7XMBAEZ5UMGPZYIWUQC3G",
+        "foundAt": "\"assets\".29.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCD6H4LBTHAPY3NGEE6TLLRUSPJGX4K5XI2J6E4MUNDB5TNXEKC23H5B",
+        "foundAt": "\"assets\".30.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCFS6UDFSR5OJIN45RQPUCZ5JTTU5TQOTIS6XKYKNWKC4TVR752BOWOF",
+        "foundAt": "\"assets\".31.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDFMLT27STN32KZTZGT4DAAD6Z6YYDODA5KTGZ2333RFJYM77MOXHOZ6",
+        "foundAt": "\"assets\".32.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBAANNZVSOH6I42ZVVFTVB2JNVSHVBYUDWGGJHB4BLCXARYTNN3ODU3F",
+        "foundAt": "\"assets\".33.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDJ2ZXLXJEN4O7JJDC2DKX524LFMKFVWV4M722CBE3KHPFJWQSHM3RQN",
+        "foundAt": "\"assets\".34.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCZW2OHF4X5G5HWGWXU7LHT5QXIYYMNCZG74YYCLO3DXDTIWF45RJ543",
+        "foundAt": "\"assets\".35.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CAAP5SVCSZBUC4VWR2FQTROXEIC3PGLAXCNFFGA22BJRNNK7AR5RUN3K",
+        "foundAt": "\"assets\".36.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDRRBUXO43BOQLUVZCRWUVEDIW56WC243RKYVKDCYZ6B5MQOR6N5TLTJ",
+        "foundAt": "\"assets\".37.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDOYXOTUFLLST7JDECAMP64XSSOSVTHD4E6D7CHCKIO23VSVY5ECQNPA",
+        "foundAt": "\"assets\".38.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CD2GNQFE3GRUY5LRE5WT26OQIUBUQ5YKRVDRQ3FWCW7A7NZAPPFIHFAY",
+        "foundAt": "\"assets\".39.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBDRPADR3KIBJNUBNRTTO4P7NO5RVPMYKRJB5YCZUZ6B66RKYK324UJY",
+        "foundAt": "\"assets\".40.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDYBK2X5ZEQ7ZNDN7IPWWMOQ6SWEJW4A4UE2PNDFDVCYNAXB64O4FNXX",
+        "foundAt": "\"assets\".41.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CALZDNKGQPSPD23YW4SLJRJ75AOSWCWIOYKYFIKJBKXSVMWPFYF74PTV",
+        "foundAt": "\"assets\".42.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBI5PFS3NQ6ZBXFO622DU5BNCPO2J7GW4XYN27DSA4YRTPJU63AQPDC7",
+        "foundAt": "\"assets\".43.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CACFQEH2USDRGSBYFOVJMX4DMX7HMRYAYOV2IWR7XEX3DD3HYQEWPAAL",
+        "foundAt": "\"assets\".44.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBBEPK2EKUTFPHU3T5MYEOME25P2RTIRSNPR6VSOMU3SZ3HXIMORBNZU",
+        "foundAt": "\"assets\".45.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CC5MUJYOPXGPDXJNOFG7SKLZSPDWJBTTSWUZEYPMTRJBJ3J6G5REPSVN",
+        "foundAt": "\"assets\".46.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDIA2WBXIDLXYNL4IU55K77BUZHTC5E65ZGCOXEAEJDIW4XLHZHCSC7X",
+        "foundAt": "\"assets\".47.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CDN7CMIQKWF2KVZ4RW5TW34MMALQ66TFAWJKMDQJ24NWBLDIG7MXRAAA",
+        "foundAt": "\"assets\".48.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
+        "foundAt": "\"assets\".49.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+        "foundAt": "\"assets\".50.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
+        "foundAt": "\"assets\".51.1",
+        "storage": "instance"
+      },
+      {
+        "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "foundAt": "\"base_asset\".1",
+        "storage": "instance"
+      },
+      {
+        "address": "CBLLEW7HD2RWATVSMLAGWM4G3WCHSHDJ25ALP4DI6LULV5TU35N2CIZA",
+        "foundAt": "\"retention\".1.0",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 67233688
+  },
+  "summary": {
+    "codeCanChange": "yes",
+    "changedBy": "4 of 7 keys",
+    "headline": "Code can be replaced via update_contract() by 4 of 7 keys, with no timelock found."
+  },
+  "powers": [
+    {
+      "address": "GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA",
+      "foundAt": "\"admin\"",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "multisig",
+        "required": 4,
+        "total": 7,
+        "thresholds": {
+          "low": 4,
+          "med": 4,
+          "high": 4
+        },
+        "signers": [
+          {
+            "key": "GACBOG4ELLJWKC4CDEML4LHEFI4IZZNEMW2QBQUI6JKFHNWISLHGTZ2I",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GAWZMAJFWF36UIVYUZULZL5DUMHT3CEWHXNG43GMENS7ZBF42YY42WXC",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GCLYRJICX4GX76XODYCJHTVAYHS7QC766YXVBUWRXCYC4H6ZMC6ESECP",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDDD5IXECVO6PV5FYTANKQV7QPB2TYPIJAT7NBALMYNN6UXM75HBSAIL",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDEAZIGD6LFY64O7PD5MIPDWY2WAGSWZHEUEUSFKK2T3MBBBYQMPSER4",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDEPSRTBCPGNZP7TI4GVFG7VAFXCQTJYUH3PV5RVD4QZSNDWHCX73LO4",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDXEKG6NJIBRJUOJ32S2EREP3SPIOORA3XEMQCRLCP7GOAGKAFXCQQOO",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA",
+            "weight": 0,
+            "type": "ed25519_public_key"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GC2M2UTZ57GSENZBTPMLPB6QSAL2USIPHMXSUCT2I3V24GYWF3EI6RFA"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 28 interface with soroban-sdk 28.0.0; the network runs protocol 30. It keeps working, but host functions added after protocol 28 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 67233688, about 66 day(s) from ledger 66090151, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Changes need several signers.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Role-holder accounts need 4 of 7 signers. Signer location cannot be read from the ledger.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "A role holder is an account that can act directly, with no timelock contract in between.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:reflector-network/reflector-contract). Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M"
+    },
+    {
+      "label": "Ledger 66090151 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66090151"
+    },
+    {
+      "label": "Instance last modified at ledger 66090110",
+      "url": "https://stellar.expert/explorer/public/ledger/66090110"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439",
+    "sizeBytes": 20417,
+    "meta": {
+      "rsver": "1.99.0",
+      "rssdkver": "28.0.0#48d506712f964094d14176e2f0b02afcd1054567",
+      "rssdk_spec_shaking": "2",
+      "cliver": "28.1.0#c0f4d0da891bbf214c08b8c5035ae6db80e9a3bd",
+      "source_repo": "github:reflector-network/reflector-contract"
+    },
+    "imports": [
+      "a.0",
+      "b.1",
+      "b.3",
+      "b.4",
+      "b.6",
+      "b.8",
+      "b.i",
+      "b.j",
+      "b.m",
+      "d._",
+      "i.0",
+      "i.3",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i._",
+      "l.0",
+      "l.1",
+      "l.6",
+      "l.7",
+      "l._",
+      "m.9",
+      "m.b",
+      "m.c",
+      "v.0",
+      "v.1",
+      "v.3",
+      "v.4",
+      "v.6",
+      "v.7",
+      "v.9",
+      "v._",
+      "v.d",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.4",
+      "x.5"
+    ],
+    "capabilities": {
+      "replace_code": true,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [
+      {
+        "fn": "update_contract",
+        "capability": "replace_code",
+        "via": "direct",
+        "authCheckReachable": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "base",
+        "inputs": [],
+        "outputs": [
+          "Asset"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "admin",
+        "inputs": [],
+        "outputs": [
+          "option<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "price",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          },
+          {
+            "name": "timestamp",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "option<PriceData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "assets",
+        "inputs": [],
+        "outputs": [
+          "vec<Asset>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "config",
+        "inputs": [
+          {
+            "name": "config",
+            "type": "ConfigData"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "prices",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          },
+          {
+            "name": "records",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "option<vec<PriceData>>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "expires",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          }
+        ],
+        "outputs": [
+          "option<u64>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "version",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "decimals",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "lastprice",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "Asset"
+          }
+        ],
+        "outputs": [
+          "option<PriceData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_price",
+        "inputs": [
+          {
+            "name": "updates",
+            "type": "PriceUpdate"
+          },
+          {
+            "name": "timestamp",
+            "type": "u64"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "add_assets",
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "vec<Asset>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "cache_size",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "fee_config",
+        "inputs": [],
+        "outputs": [
+          "FeeConfig"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "resolution",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "last_timestamp",
+        "inputs": [],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_cache_size",
+        "inputs": [
+          {
+            "name": "cache_size",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "set_fee_config",
+        "inputs": [
+          {
+            "name": "fee_config",
+            "type": "FeeConfig"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "update_contract",
+        "inputs": [
+          {
+            "name": "wasm_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "replace_code",
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "calls update_current_contract_wasm (replaces this contract’s code)"
+        }
+      },
+      {
+        "name": "extend_asset_ttl",
+        "inputs": [
+          {
+            "name": "sponsor",
+            "type": "address"
+          },
+          {
+            "name": "asset",
+            "type": "Asset"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [
+          "u64"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "estimate_retention_cost",
+        "inputs": [
+          {
+            "name": "period",
+            "type": "u64"
+          }
+        ],
+        "outputs": [
+          "(address, i128)"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "history_retention_period",
+        "inputs": [],
+        "outputs": [
+          "option<u64>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_history_retention_period",
+        "inputs": [
+          {
+            "name": "period",
+            "type": "u64"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 28,
+    "preRelease": 0,
+    "rustVersion": "1.99.0",
+    "sdkVersion": "28.0.0",
+    "sourceRepo": "github:reflector-network/reflector-contract"
+  }
+}

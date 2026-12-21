@@ -1,0 +1,129 @@
+/**
+ * Maps what the ledger shows to the Stellar DeFi security standards post (SDF, 2026).
+ * Each line uses our own wording plus a short attributed fragment. No overall score.
+ */
+import type { CodeFacts, Control, Evidence, Executable, Fn, Power, StandardLine } from './types.ts';
+
+export const SDF_STANDARDS_URL = 'https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices';
+const SDF: Evidence = { label: 'SDF: Stellar DeFi security standards', url: SDF_STANDARDS_URL };
+
+const EMERGENCY = /^(pause|unpause|freeze|unfreeze|halt|shutdown|emergency|kill)/;
+
+export function standardsChecklist(args: {
+  executable: Executable;
+  code?: CodeFacts;
+  /** Spec functions, or the built-in interface for a Stellar Asset Contract. */
+  functions: Fn[];
+  powers: Power[];
+}): StandardLine[] {
+  const { executable, code, functions, powers } = args;
+  const upgradable =
+    executable.kind === 'external_ref' ||
+    Boolean(code && (code.capabilities.replace_code || code.capabilities.switch_to_external_ref));
+  const privileged = functions.filter((f) => f.privileged);
+  const holders = powers.filter((p) => ['admin', 'owner', 'external_ref_owner', 'guardian'].includes(p.role));
+  const controls = holders.map((p) => p.control);
+  const isSac = executable.kind === 'stellar_asset';
+  const allLocked = controls.length > 0 && controls.every((c) => c.type === 'locked');
+
+  const lines: StandardLine[] = [];
+
+  // 1. Privileged roles are identifiable.
+  lines.push(
+    line('roles-visible', 'Every privileged role can be identified on the ledger, with who holds it.', 'Public documentation of every privileged role', 'Governance and upgrade controls',
+      privileged.length === 0 && holders.length === 0 && !isSac
+        ? ['met', 'No privileged functions or role holders were found.']
+        : holders.length && holders.every((h) => h.control.type !== 'unknown')
+          ? ['met', `Found ${holders.length} role holder(s) in storage and resolved how each is controlled.`]
+          : holders.length
+            ? ['unknown', 'Some role holders were found, but not all of their controls could be resolved.']
+            : ['unknown', `${privileged.length} privileged function(s) found, but no role holder in instance storage or the probed persistent keys.`],
+    ),
+  );
+
+  // 2. Upgrade path is known and constrained.
+  lines.push(
+    line('upgrade-path', 'Any path that can replace the contract logic is known and constrained.', 'an upgrade path that can replace the contract logic', 'Governance and upgrade controls',
+      isSac
+        ? ['met', 'Built-in contract: code changes only through a network protocol upgrade.']
+        : !upgradable
+          ? ['met', 'The bytecode has no call that replaces its code.']
+          : strongest(controls) ?? ['unknown', 'The code can change, but who authorizes it was not found.'],
+    ),
+  );
+
+  // 3. Multisig with meaningful thresholds.
+  const accountControls = controls.filter((c) => c.type === 'single_key' || c.type === 'multisig');
+  lines.push(
+    line('multisig', 'Admin keys use multisig with meaningful thresholds.', 'Multisig with meaningful thresholds', 'Governance and upgrade controls',
+      allLocked
+        ? ['n/a', 'The role holder is a locked account: no one can sign for it.']
+        : accountControls.some((c) => c.type === 'single_key')
+        ? ['not_met', 'At least one role holder is an account that a single key can sign for.']
+        : accountControls.length
+          ? ['met', `Role-holder accounts need ${accountControls.map((c) => (c.type === 'multisig' ? `${c.required} of ${c.total}` : '')).join(', ')} signers. Signer location cannot be read from the ledger.`]
+          : controls.some((c) => c.type === 'contract')
+            ? ['unknown', 'Roles are held by contracts; their signer thresholds are not read yet.']
+            : ['n/a', 'No role holder is a signing account.'],
+    ),
+  );
+
+  // 4. Timelock on non-urgent privileged changes.
+  const hasTimelock = controls.some((c) => c.type === 'contract' && c.contractKind === 'timelock');
+  const direct = controls.some((c) => c.type === 'single_key' || c.type === 'multisig');
+  lines.push(
+    line('timelock', 'Non-urgent privileged changes go through a timelock.', 'Timelocks on non-urgent privileged changes', 'Governance and upgrade controls',
+      hasTimelock
+        ? ['met', 'A role is held by a timelock contract.']
+        : allLocked
+          ? ['n/a', 'The role holder is locked, so no privileged change can be made.']
+        : direct && (upgradable || privileged.length)
+          ? ['not_met', 'A role holder is an account that can act directly, with no timelock contract in between.']
+          : !upgradable && privileged.length === 0
+            ? ['n/a', 'No privileged changes to delay.']
+            : ['unknown', 'No timelock found; the role holder could not be classified.'],
+    ),
+  );
+
+  // 5. Emergency powers are listed and scoped.
+  const emergency = functions.filter((f) => EMERGENCY.test(f.name) || f.name === 'set_authorized');
+  lines.push(
+    line('emergency-powers', 'Emergency powers are listed, with who can use them.', 'Document what emergency powers exist, who can invoke them', 'Governance and upgrade controls',
+      emergency.length === 0
+        ? ['n/a', 'No pause, freeze or halt function found.']
+        : holders.length
+          ? ['met', `Emergency functions: ${emergency.map((f) => f.name).join(', ')}. Role holders listed above.`]
+          : ['unknown', `Emergency functions: ${emergency.map((f) => f.name).join(', ')}, but no holder found.`],
+    ),
+  );
+
+  // 6. Audit-to-deployment parity.
+  lines.push(
+    line('audit-parity', 'The code running on-chain is the code that was audited.', 'Audit-to-deployment parity', 'Security audits that actually mean something',
+      isSac
+        ? ['n/a', 'Built-in contract.']
+        : ['unknown', `Keyholder shows the deployed Wasm hash${code?.sourceRepo ? ` and its declared source (${code.sourceRepo})` : ''}. Matching it to an audited build is not implemented yet.`],
+    ),
+  );
+  return lines;
+}
+
+function line(
+  id: string,
+  requirement: string,
+  quote: string,
+  sourceHeading: string,
+  [status, because]: [StandardLine['status'], string],
+): StandardLine {
+  return { id, requirement, quote, sourceHeading, status, because, evidence: [SDF] };
+}
+
+/** Upgrade-path verdict from the role holders' controls. */
+function strongest(controls: Control[]): [StandardLine['status'], string] | undefined {
+  if (!controls.length) return undefined;
+  if (controls.some((c) => c.type === 'single_key')) return ['not_met', 'The code can change and a single key can authorize it.'];
+  if (controls.every((c) => c.type === 'locked')) return ['met', 'The upgrade function exists, but the admin account is locked.'];
+  if (controls.some((c) => c.type === 'contract' && c.contractKind === 'timelock')) return ['met', 'Changes go through a timelock contract.'];
+  if (controls.some((c) => c.type === 'multisig')) return ['met', 'Changes need several signers.'];
+  return undefined;
+}

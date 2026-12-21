@@ -1,0 +1,447 @@
+{
+  "analyzerVersion": "0.1.0",
+  "network": "mainnet",
+  "contractId": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+  "asOfLedger": 66090152,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-20T04:48:58.396Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae"
+  },
+  "instance": {
+    "lastModifiedLedger": 66081649,
+    "storageKeys": [
+      "FeeTo",
+      "FeeToSetter",
+      "FeesEnabled",
+      "TotalPairs"
+    ],
+    "references": [
+      {
+        "address": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+        "foundAt": "FeeTo",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 67234828
+  },
+  "summary": {
+    "codeCanChange": "no",
+    "changedBy": "nobody",
+    "headline": "Code cannot be replaced: the bytecode has no call that changes it."
+  },
+  "powers": [
+    {
+      "address": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+      "foundAt": "FeeToSetter",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "multisig",
+        "required": 2,
+        "total": 3,
+        "thresholds": {
+          "low": 2,
+          "med": 2,
+          "high": 2
+        },
+        "signers": [
+          {
+            "key": "GAHF3QTOKBQ6HZ2J3XS4KMFV5E5IBDESG3A4JGCLBLOUKTEYGERIPPER",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDFDUYZJMVZYIJN7WPCNVFGBAXWGNH7ABEDIXEKK7IAYIZVXTSJ63HYK",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GDOFVJK6WW2QXGBY6VTFXZROQXGK2TVL5KC6T6DV7ZJK57OBGDZDCV5B",
+            "weight": 1,
+            "type": "ed25519_public_key"
+          },
+          {
+            "key": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+            "weight": 0,
+            "type": "ed25519_public_key"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 20 interface with soroban-sdk 20.2.0; the network runs protocol 30. It keeps working, but host functions added after protocol 20 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 67234828, about 66 day(s) from ledger 66090152, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "The bytecode has no call that replaces its code.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Role-holder accounts need 2 of 3 signers. Signer location cannot be read from the ledger.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "not_met",
+      "because": "A role holder is an account that can act directly, with no timelock contract in between.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash. Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2"
+    },
+    {
+      "label": "Ledger 66090152 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66090152"
+    },
+    {
+      "label": "Instance last modified at ledger 66081649",
+      "url": "https://stellar.expert/explorer/public/ledger/66081649"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae",
+    "sizeBytes": 9894,
+    "meta": {
+      "rsver": "1.75.0",
+      "rssdkver": "20.2.0#6e198b79a51c48ccc8f22b02dcc4046d8cb7a887"
+    },
+    "imports": [
+      "a.0",
+      "b.4",
+      "b.8",
+      "b._",
+      "b.e",
+      "b.i",
+      "b.j",
+      "c._",
+      "d._",
+      "l.0",
+      "l.1",
+      "l.3",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.9",
+      "v.g",
+      "x.0",
+      "x.1",
+      "x.7"
+    ],
+    "capabilities": {
+      "replace_code": false,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": true,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [],
+    "functions": [
+      {
+        "name": "fee_to",
+        "inputs": [],
+        "outputs": [
+          "result<address, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "fee_to_setter",
+        "inputs": [],
+        "outputs": [
+          "result<address, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "fees_enabled",
+        "inputs": [],
+        "outputs": [
+          "result<bool, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "all_pairs_length",
+        "inputs": [],
+        "outputs": [
+          "result<u32, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_pair",
+        "inputs": [
+          {
+            "name": "token_a",
+            "type": "address"
+          },
+          {
+            "name": "token_b",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<address, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "all_pairs",
+        "inputs": [
+          {
+            "name": "n",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "result<address, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "pair_exists",
+        "inputs": [
+          {
+            "name": "token_a",
+            "type": "address"
+          },
+          {
+            "name": "token_b",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<bool, FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "initialize",
+        "inputs": [
+          {
+            "name": "setter",
+            "type": "address"
+          },
+          {
+            "name": "pair_wasm_hash",
+            "type": "bytes_n<32>"
+          }
+        ],
+        "outputs": [
+          "result<(), FactoryError>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_fee_to",
+        "inputs": [
+          {
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<(), FactoryError>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "set_fee_to_setter",
+        "inputs": [
+          {
+            "name": "new_setter",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<(), FactoryError>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "set_fees_enabled",
+        "inputs": [
+          {
+            "name": "is_enabled",
+            "type": "bool"
+          }
+        ],
+        "outputs": [
+          "result<(), FactoryError>"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "create_pair",
+        "inputs": [
+          {
+            "name": "token_a",
+            "type": "address"
+          },
+          {
+            "name": "token_b",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "result<address, FactoryError>"
+        ],
+        "reaches": [
+          "deploy_contract"
+        ],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 20,
+    "preRelease": 0,
+    "rustVersion": "1.75.0",
+    "sdkVersion": "20.2.0"
+  }
+}

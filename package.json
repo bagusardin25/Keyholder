@@ -1,0 +1,32 @@
+{
+  "name": "keyholder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Who can change this Soroban contract, and what will change it next. Read from the ledger.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.21.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "keyholder": "tsx apps/cli/src/main.ts",
+    "dev": "pnpm --filter @keyholder/web dev",
+    "build": "pnpm --filter @keyholder/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "record": "tsx scripts/record-snapshots.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@tailwindcss/oxide"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Rust
+target/
+contracts/**/target/
+
+# Secrets (never commit, including testnet keys)
+.env
+.env.*
+!.env.example
+.stellar/
+*.secret
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local tool config
+.claude/

@@ -1,0 +1,767 @@
+{
+  "analyzerVersion": "0.1.0",
+  "network": "mainnet",
+  "contractId": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+  "asOfLedger": 66090150,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-20T04:48:46.862Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "wasm",
+    "wasmHash": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e"
+  },
+  "instance": {
+    "lastModifiedLedger": 65838181,
+    "storageKeys": [
+      "Admin",
+      "BLNDTkn",
+      "Backstop",
+      "Config",
+      "Name"
+    ],
+    "references": [
+      {
+        "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+        "foundAt": "BLNDTkn",
+        "storage": "instance"
+      },
+      {
+        "address": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+        "foundAt": "Backstop",
+        "storage": "instance"
+      },
+      {
+        "address": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+        "foundAt": "Config.oracle",
+        "storage": "instance"
+      }
+    ],
+    "liveUntilLedger": 66726072
+  },
+  "summary": {
+    "codeCanChange": "no",
+    "changedBy": "nobody",
+    "headline": "Code cannot be replaced: the bytecode has no call that changes it."
+  },
+  "powers": [
+    {
+      "address": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+      "foundAt": "Admin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "locked",
+        "reason": "Every signer has weight 0, so no signature can authorize this account.",
+        "thresholds": {
+          "low": 0,
+          "med": 0,
+          "high": 0
+        },
+        "signers": [
+          {
+            "key": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+            "weight": 0,
+            "type": "ed25519_public_key"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "label": "Account signers and thresholds (Horizon)",
+          "url": "https://horizon.stellar.org/accounts/GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC"
+        },
+        {
+          "label": "Account on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/account/GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC"
+        },
+        {
+          "label": "How Soroban checks account signatures (medium threshold)",
+          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
+        }
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "info",
+      "detail": "Built against the protocol 22 interface with soroban-sdk 22.0.7; the network runs protocol 30. It keeps working, but host functions added after protocol 22 are not available to this code.",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "n/a",
+      "detail": "No transfer-style function with a destination input was found in the spec.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 66726072, about 36 day(s) from ledger 66090150, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "The bytecode has no call that replaces its code.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "The role holder is a locked account: no one can sign for it.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "The role holder is locked, so no privileged change can be made.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "n/a",
+      "because": "No pause, freeze or halt function found.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "unknown",
+      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:blend-capital/blend-contracts-v2). Matching it to an audited build is not implemented yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"
+    },
+    {
+      "label": "Ledger 66090150 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66090150"
+    },
+    {
+      "label": "Instance last modified at ledger 65838181",
+      "url": "https://stellar.expert/explorer/public/ledger/65838181"
+    }
+  ],
+  "notes": [],
+  "code": {
+    "wasmHash": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+    "sizeBytes": 57328,
+    "meta": {
+      "rsver": "1.81.0",
+      "rssdkver": "22.0.7#211569aa49c8d896877dfca1f2eb4fe9071121c8",
+      "source_repo": "github:blend-capital/blend-contracts-v2"
+    },
+    "imports": [
+      "a.0",
+      "b.3",
+      "b.8",
+      "b.b",
+      "b.e",
+      "b.f",
+      "b.j",
+      "d._",
+      "i.0",
+      "i.6",
+      "i.7",
+      "i.8",
+      "i._",
+      "i.h",
+      "i.i",
+      "i.v",
+      "i.w",
+      "i.x",
+      "i.y",
+      "i.z",
+      "l.0",
+      "l.1",
+      "l.2",
+      "l.7",
+      "l.8",
+      "l._",
+      "m.0",
+      "m.1",
+      "m.2",
+      "m.3",
+      "m.4",
+      "m.5",
+      "m.6",
+      "m.9",
+      "m._",
+      "m.a",
+      "v.1",
+      "v.3",
+      "v.6",
+      "v._",
+      "v.d",
+      "v.g",
+      "v.h",
+      "x.0",
+      "x.1",
+      "x.3",
+      "x.4",
+      "x.5",
+      "x.7"
+    ],
+    "capabilities": {
+      "replace_code": false,
+      "switch_to_external_ref": false,
+      "create_executable_tag": false,
+      "deploy_contract": false,
+      "require_auth": true,
+      "verify_ml_dsa": false
+    },
+    "upgradePaths": [],
+    "functions": [
+      {
+        "name": "__constructor",
+        "inputs": [
+          {
+            "name": "admin",
+            "type": "address"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "oracle",
+            "type": "address"
+          },
+          {
+            "name": "bstop_rate",
+            "type": "u32"
+          },
+          {
+            "name": "max_positions",
+            "type": "u32"
+          },
+          {
+            "name": "min_collateral",
+            "type": "i128"
+          },
+          {
+            "name": "backstop_id",
+            "type": "address"
+          },
+          {
+            "name": "blnd_id",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "propose_admin",
+        "inputs": [
+          {
+            "name": "new_admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "accept_admin",
+        "inputs": [],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds a privileged role"
+        }
+      },
+      {
+        "name": "update_pool",
+        "inputs": [
+          {
+            "name": "backstop_take_rate",
+            "type": "u32"
+          },
+          {
+            "name": "max_positions",
+            "type": "u32"
+          },
+          {
+            "name": "min_collateral",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "queue_set_reserve",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "name": "metadata",
+            "type": "ReserveConfig"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "cancel_set_reserve",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "set_reserve",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "get_config",
+        "inputs": [],
+        "outputs": [
+          "PoolConfig"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_admin",
+        "inputs": [],
+        "outputs": [
+          "address"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_reserve_list",
+        "inputs": [],
+        "outputs": [
+          "vec<address>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_reserve",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "Reserve"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_positions",
+        "inputs": [
+          {
+            "name": "address",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "Positions"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "submit",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "requests",
+            "type": "vec<Request>"
+          }
+        ],
+        "outputs": [
+          "Positions"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "submit_with_allowance",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "requests",
+            "type": "vec<Request>"
+          }
+        ],
+        "outputs": [
+          "Positions"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "flash_loan",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "flash_loan",
+            "type": "FlashLoan"
+          },
+          {
+            "name": "requests",
+            "type": "vec<Request>"
+          }
+        ],
+        "outputs": [
+          "Positions"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "update_status",
+        "inputs": [],
+        "outputs": [
+          "u32"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_status",
+        "inputs": [
+          {
+            "name": "pool_status",
+            "type": "u32"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "gulp",
+        "inputs": [
+          {
+            "name": "asset",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "gulp_emissions",
+        "inputs": [],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "set_emissions_config",
+        "inputs": [
+          {
+            "name": "res_emission_metadata",
+            "type": "vec<ReserveEmissionMetadata>"
+          }
+        ],
+        "outputs": [],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": [],
+        "privileged": {
+          "reason": "setter: changes a stored parameter"
+        }
+      },
+      {
+        "name": "claim",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "reserve_token_ids",
+            "type": "vec<u32>"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "i128"
+        ],
+        "reaches": [
+          "require_auth"
+        ],
+        "mayReach": []
+      },
+      {
+        "name": "get_reserve_emissions",
+        "inputs": [
+          {
+            "name": "reserve_token_index",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "option<ReserveEmissionData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_user_emissions",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "reserve_token_index",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "option<UserEmissionData>"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "new_auction",
+        "inputs": [
+          {
+            "name": "auction_type",
+            "type": "u32"
+          },
+          {
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "name": "bid",
+            "type": "vec<address>"
+          },
+          {
+            "name": "lot",
+            "type": "vec<address>"
+          },
+          {
+            "name": "percent",
+            "type": "u32"
+          }
+        ],
+        "outputs": [
+          "AuctionData"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "get_auction",
+        "inputs": [
+          {
+            "name": "auction_type",
+            "type": "u32"
+          },
+          {
+            "name": "user",
+            "type": "address"
+          }
+        ],
+        "outputs": [
+          "AuctionData"
+        ],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "del_auction",
+        "inputs": [
+          {
+            "name": "auction_type",
+            "type": "u32"
+          },
+          {
+            "name": "user",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "bad_debt",
+        "inputs": [
+          {
+            "name": "user",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      }
+    ],
+    "callGraphComplete": true,
+    "isCustomAccount": false,
+    "interfaceProtocol": 22,
+    "preRelease": 0,
+    "rustVersion": "1.81.0",
+    "sdkVersion": "22.0.7",
+    "sourceRepo": "github:blend-capital/blend-contracts-v2"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "recordedAt": "2026-12-20T04:48:58.397Z",
+  "entries": [
+    {
+      "network": "mainnet",
+      "contractId": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "label": "Blend v2 lending pool",
+      "labelSource": "contractmetav0 source_repo = github:blend-capital/blend-contracts-v2",
+      "file": "mainnet-CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD.json",
+      "asOfLedger": 66090150,
+      "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
+      "codeCanChange": "no"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+      "label": "Blend v2 backstop",
+      "labelSource": "contractmetav0 source_repo = github:blend-capital/blend-contracts-v2",
+      "file": "mainnet-CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7.json",
+      "asOfLedger": 66090150,
+      "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
+      "codeCanChange": "no"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+      "label": "Reflector price oracle",
+      "labelSource": "contractmetav0 source_repo = github:reflector-network/reflector-contract",
+      "file": "mainnet-CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M.json",
+      "asOfLedger": 66090151,
+      "headline": "Code can be replaced via update_contract() by 4 of 7 keys, with no timelock found.",
+      "codeCanChange": "yes"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "label": "USDC (Stellar Asset Contract)",
+      "labelSource": "SAC name() = USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "file": "mainnet-CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75.json",
+      "asOfLedger": 66090151,
+      "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, another contract, can mint, and (if the issuer allows) claw back or freeze balances.",
+      "codeCanChange": "no"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV",
+      "label": "KALE (Stellar Asset Contract)",
+      "labelSource": "SAC name() = KALE:GBDVX4VELCDSQ54KQJYTNHXAHFLBCA77ZY2USQBM4CSHTTV7DME7KALE",
+      "file": "mainnet-CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV.json",
+      "asOfLedger": 66090151,
+      "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, a custom account contract, can mint, and (if the issuer allows) claw back or freeze balances.",
+      "codeCanChange": "no"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "label": "Soroswap router",
+      "labelSource": "https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json",
+      "file": "mainnet-CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH.json",
+      "asOfLedger": 66090152,
+      "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
+      "codeCanChange": "no"
+    },
+    {
+      "network": "mainnet",
+      "contractId": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "label": "Soroswap factory",
+      "labelSource": "https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json",
+      "file": "mainnet-CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2.json",
+      "asOfLedger": 66090152,
+      "headline": "Code cannot be replaced: the bytecode has no call that changes it.",
+      "codeCanChange": "no"
+    }
+  ]
+}

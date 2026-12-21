@@ -1,0 +1,552 @@
+import { ExternalLink } from 'lucide-react';
+import {
+  describeControl,
+  explorerUrl,
+  HOST_FUNCTION_NAMES,
+  CAPABILITY_IMPORTS,
+  SDF_STANDARDS_URL,
+  short,
+  type Capability,
+  type ContractReport,
+  type Control,
+  type Fn,
+  type Power,
+} from '@keyholder/analyzer';
+import { bytes, ledger, utc } from '@/lib/format';
+import type { ReportSource } from '@/lib/inspect';
+import { CustodyLine, type CustodyNode } from './custody-line';
+import { Code, Mono, Notice, SectionTitle, StatusTag } from './ui';
+
+export function ReportView({
+  report,
+  source,
+  label,
+  fallbackReason,
+  compact = false,
+}: {
+  report: ContractReport;
+  source: ReportSource;
+  label?: string;
+  fallbackReason?: string;
+  /** Home-page preview: Powers + standards only, with a link to the full report. */
+  compact?: boolean;
+}) {
+  return (
+    <article className="flex animate-rise flex-col gap-4" aria-label={`Report for ${report.contractId}`}>
+      <ReportHeader report={report} source={source} {...(label ? { label } : {})} />
+      {source === 'recorded' && (
+        <Notice title={`Recorded report, read at ledger ${ledger(report.asOfLedger)} (${utc(report.fetchedAt)})`}>
+          {fallbackReason ?? 'This is real analyzer output saved earlier, not a live read.'} Open the live report to read the ledger again.
+        </Notice>
+      )}
+      {report.notes.length > 0 && (
+        <Notice tone="warn" title="What Keyholder could not read">
+          <ul className="list-disc pl-4">
+            {report.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </Notice>
+      )}
+      <PowersCard report={report} />
+      <div className={`grid gap-4 ${compact ? '' : 'lg:grid-cols-2'}`}>
+        <StandardsCard report={report} />
+        {!compact && <ReadinessCard report={report} />}
+      </div>
+      {!compact && (
+        <>
+          <CodeCard report={report} />
+          <StorageCard report={report} />
+          <EvidenceCard report={report} />
+          <details className="card group">
+            <summary className="cursor-pointer list-none px-5 py-3 text-[14px] font-medium text-ink-2 hover:text-ink">
+              Raw report JSON <span className="font-normal">(what the API returns)</span>
+            </summary>
+            <pre className="max-h-[480px] overflow-auto border-t border-line px-5 py-4 font-mono text-[12px] leading-relaxed text-ink-2">
+              {JSON.stringify(report, null, 2)}
+            </pre>
+          </details>
+        </>
+      )}
+    </article>
+  );
+}
+
+function ReportHeader({ report, source, label }: { report: ContractReport; source: ReportSource; label?: string }) {
+  const kind =
+    report.executable.kind === 'wasm' ? 'Wasm contract' : report.executable.kind === 'stellar_asset' ? 'Stellar Asset Contract' : 'CAP-85 external reference';
+  return (
+    <header className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+        <SourceBadge source={source} />
+        {report.fixture && (
+          <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 font-medium text-warn">Demo fixture: {report.fixture.name}</span>
+        )}
+        <span>{report.network}</span>
+        <span aria-hidden="true">·</span>
+        <span>ledger {ledger(report.asOfLedger)}</span>
+        <span aria-hidden="true">·</span>
+        <span>protocol {report.networkProtocol}</span>
+        <span aria-hidden="true">·</span>
+        <span>{kind}</span>
+      </div>
+      <h1 className="text-[22px] font-semibold tracking-tight sm:text-[24px]">
+        {label ?? report.builtin?.asset?.split(':')[0] ?? 'Contract'}
+        {report.builtin?.asset && <span className="ml-2 font-mono text-[13px] font-normal text-ink-2">{short(report.builtin.asset.split(':')[1] ?? '')}</span>}
+      </h1>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Mono value={report.contractId} />
+        <a className="link inline-flex items-center gap-1 text-[13px]" href={explorerUrl(report.network, 'contract', report.contractId)} target="_blank" rel="noreferrer">
+          StellarExpert <ExternalLink aria-hidden="true" className="size-3" />
+        </a>
+      </div>
+    </header>
+  );
+}
+
+export function SourceBadge({ source }: { source: ReportSource }) {
+  return source === 'live' ? (
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-met-bg px-1.5 py-0.5 font-medium text-met">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-met" /> Live read
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-unknown-bg px-1.5 py-0.5 font-medium text-unknown">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-unknown" /> Recorded
+    </span>
+  );
+}
+
+/* ---------- Powers ---------- */
+
+const CODE_CHANGE: Record<ContractReport['summary']['codeCanChange'], string> = {
+  yes: 'Yes',
+  no: 'No',
+  fleet: 'With its fleet (CAP-85)',
+  unknown: 'Unknown',
+};
+
+function PowersCard({ report }: { report: ContractReport }) {
+  const paths = custodyPaths(report);
+  const holders = report.powers;
+  const functions = report.code?.functions ?? report.builtin?.functions ?? [];
+  const privileged = functions.filter((f) => f.privileged);
+  return (
+    <section className="card overflow-hidden" aria-labelledby="powers-title">
+      <SectionTitle id="powers-title" eyebrow="Powers" title="Who can change this contract" />
+      <div className="px-5 py-5">
+        <p className="max-w-[56ch] font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-ink sm:text-[25px]">{report.summary.headline}</p>
+        <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-4">
+          <Fact term="Code can change" value={CODE_CHANGE[report.summary.codeCanChange]} />
+          <Fact term="Changed by" value={report.summary.changedBy} />
+          <Fact term="Upgrade paths" value={String(report.code?.upgradePaths.length ?? 0)} />
+          <Fact term="Privileged functions" value={String(privileged.length)} />
+        </dl>
+        <div className="mt-6 flex flex-col gap-5">
+          {paths.map((p, i) => (
+            <CustodyLine key={p.label} label={p.label} nodes={p.nodes} index={i} />
+          ))}
+        </div>
+      </div>
+      {holders.length > 0 && (
+        <div className="border-t border-line">
+          <h3 className="px-5 pt-4 text-[14px] font-semibold">Role holders found on the ledger</h3>
+          <ul className="divide-y divide-line">
+            {holders.map((h) => (
+              <HolderRow key={`${h.address}|${h.foundAt}`} power={h} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Fact({ term, value }: { term: string; value: string }) {
+  return (
+    <div className="bg-surface px-3 py-2.5">
+      <dt className="text-[12px] text-ink-2">{term}</dt>
+      <dd className="mt-0.5 text-[14px] font-medium">{value}</dd>
+    </div>
+  );
+}
+
+function HolderRow({ power }: { power: Power }) {
+  const c = power.control;
+  return (
+    <li className="grid gap-2 px-5 py-4 sm:grid-cols-[140px_1fr]">
+      <div className="text-[13px]">
+        <p className="font-medium capitalize">{power.role.replaceAll('_', ' ')}</p>
+        <p className="text-ink-2">
+          {power.storage} · <span className="font-mono text-[12px]">{power.foundAt}</span>
+        </p>
+      </div>
+      <div className="min-w-0">
+        <Mono value={power.address} {...(power.evidence[0] ? { href: power.evidence[0].url } : {})} />
+        <p className="mt-1 text-[14px]">
+          <span className="font-medium">{capitalize(describeControl(c))}</span>
+          {'reason' in c && <span className="text-ink-2"> · {c.reason}</span>}
+          {'note' in c && c.note && <span className="text-ink-2"> · {c.note}</span>}
+        </p>
+        {'signers' in c && c.signers && c.signers.length > 0 && <SignerList control={c} />}
+        {power.evidence.length > 1 && (
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px]">
+            {power.evidence.slice(1).map((e) => (
+              <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="link">
+                {e.label}
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function SignerList({ control }: { control: Control }) {
+  if (!('signers' in control) || !control.signers) return null;
+  const t = control.thresholds;
+  return (
+    <details className="mt-2 rounded-[8px] border border-line bg-paper/60 text-[13px]">
+      <summary className="cursor-pointer px-3 py-2 text-ink-2 hover:text-ink">
+        {control.signers.length} signer{control.signers.length === 1 ? '' : 's'}
+        {t && (
+          <>
+            {' '}
+            · thresholds low {t.low} / <strong className="font-medium text-ink">med {t.med}</strong> / high {t.high}
+          </>
+        )}
+      </summary>
+      <table className="w-full border-t border-line text-left">
+        <thead className="text-[12px] text-ink-2">
+          <tr>
+            <th className="px-3 py-1.5 font-medium">Signer</th>
+            <th className="px-3 py-1.5 text-right font-medium">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {control.signers.map((s) => (
+            <tr key={s.key} className="border-t border-line">
+              <td className="px-3 py-1.5 font-mono text-[12px]">
+                <span className="hidden sm:inline">{s.key}</span>
+                <span className="sm:hidden">{short(s.key)}</span>
+                {s.type !== 'ed25519_public_key' && <span className="ml-1 text-ink-2">({s.type})</span>}
+              </td>
+              <td className={`px-3 py-1.5 text-right tabular-nums ${s.weight === 0 ? 'text-ink-2' : ''}`}>{s.weight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+/** Builds the custody lines shown in the Powers card. */
+function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] }[] {
+  const holders = r.powers.filter((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
+  const holderNodes = (): CustodyNode[] => {
+    const h = holders[0];
+    if (!h) return [{ kicker: 'Holder', title: 'Not found in storage', sub: 'instance + probed persistent keys', tone: 'muted' }];
+    return [
+      { kicker: `${h.role.replaceAll('_', ' ')} · ${h.foundAt}`, title: short(h.address), mono: true },
+      { kicker: 'Who signs', title: capitalize(describeControl(h.control)), tone: h.control.type === 'locked' ? 'muted' : 'end' },
+    ];
+  };
+  const fnsLabel = (fns: Fn[]) => {
+    const names = fns.map((f) => `${f.name}()`);
+    return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
+  };
+  const out: { label: string; nodes: CustodyNode[] }[] = [];
+
+  if (r.executable.kind === 'stellar_asset') {
+    out.push({
+      label: 'Code',
+      nodes: [
+        { kicker: 'Executable', title: 'Stellar Asset Contract', sub: 'implemented by the network itself' },
+        { kicker: 'Can it be replaced?', title: 'Only by a protocol upgrade', sub: 'validators vote on network upgrades', tone: 'stop' },
+      ],
+    });
+    const fns = r.builtin?.functions.filter((f) => f.privileged) ?? [];
+    out.push({ label: 'Asset admin powers', nodes: [{ kicker: 'Admin functions', title: fnsLabel(fns), mono: true }, ...holderNodes()] });
+    return out;
+  }
+
+  if (r.executable.kind === 'external_ref') {
+    const owner = holders.find((h) => h.role === 'external_ref_owner');
+    out.push({
+      label: 'Code reference (CAP-85)',
+      nodes: [
+        { kicker: 'This contract', title: short(r.contractId), mono: true, sub: 'stores no code of its own' },
+        { kicker: 'Executable reference', title: `tag "${r.executable.tag}"`, sub: `owner ${short(r.executable.owner)}` },
+        { kicker: 'Who rewrites the tag', title: owner ? capitalize(describeControl(owner.control)) : 'Owner contract', tone: 'end' },
+      ],
+    });
+    return out;
+  }
+
+  const code = r.code;
+  if (!code) return out;
+  const direct = code.upgradePaths.filter((p) => p.via === 'direct');
+  for (const p of (direct.length ? direct : code.upgradePaths).slice(0, 3)) {
+    const ids = CAPABILITY_IMPORTS[p.capability as Capability];
+    const id = ids.find((x) => code.imports.includes(x)) ?? ids[0] ?? '';
+    out.push({
+      label: `Upgrade path${p.via === 'indirect' ? ' (only through an indirect call)' : ''}`,
+      nodes: [
+        { kicker: 'Exported function', title: `${p.fn}()`, mono: true },
+        { kicker: `Host call ${id}`, title: HOST_FUNCTION_NAMES[id] ?? id, mono: true, sub: p.capability === 'replace_code' ? 'replaces this contract’s Wasm' : 'moves onto a fleet reference' },
+        ...(p.authCheckReachable
+          ? holderNodes()
+          : [{ kicker: 'Authorization', title: 'No auth check reachable', sub: 'from this function, including indirect calls', tone: 'alert' as const }]),
+      ],
+    });
+  }
+  if (!code.upgradePaths.length) {
+    out.push({
+      label: 'Code',
+      nodes: [
+        { kicker: 'Wasm', title: short(code.wasmHash), mono: true, sub: `${bytes(code.sizeBytes)} · protocol ${code.interfaceProtocol ?? '?'}` },
+        { kicker: 'Can it be replaced?', title: 'No code-changing host call', sub: 'no l.6 or l.j import in the bytecode', tone: 'stop' },
+      ],
+    });
+  }
+  const otherPrivileged = code.functions.filter((f) => f.privileged && !f.reaches.includes('replace_code') && !f.reaches.includes('switch_to_external_ref'));
+  if (otherPrivileged.length && holders.length) {
+    out.push({ label: 'Other privileged functions', nodes: [{ kicker: `${otherPrivileged.length} function${otherPrivileged.length === 1 ? '' : 's'}`, title: fnsLabel(otherPrivileged), mono: true }, ...holderNodes()] });
+  }
+  return out;
+}
+
+/* ---------- Standards ---------- */
+
+function StandardsCard({ report }: { report: ContractReport }) {
+  return (
+    <section className="card" aria-labelledby="standards-title">
+      <SectionTitle
+        id="standards-title"
+        eyebrow="SDF DeFi security standards"
+        title="What the ledger shows, line by line"
+        aside={<span className="text-[12.5px] text-ink-2">No overall score</span>}
+      />
+      <ul className="divide-y divide-line">
+        {report.standards.map((s) => (
+          <li key={s.id} className="flex gap-3 px-5 py-3.5">
+            <StatusTag status={s.status} className="mt-0.5 w-[78px] justify-center" />
+            <div className="min-w-0 text-[14px]">
+              <p className="font-medium">{s.requirement}</p>
+              <p className="text-ink-2">{s.because}</p>
+              <p className="mt-1 text-[12.5px] text-ink-3">
+                “{s.quote}” —{' '}
+                <a className="link" href={SDF_STANDARDS_URL} target="_blank" rel="noreferrer">
+                  SDF, {s.sourceHeading}
+                </a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Readiness ---------- */
+
+function ReadinessCard({ report }: { report: ContractReport }) {
+  return (
+    <section className="card" aria-labelledby="readiness-title">
+      <SectionTitle id="readiness-title" eyebrow="Readiness" title="How it meets recent network changes" />
+      <ul className="divide-y divide-line">
+        {report.readiness.map((c) => (
+          <li key={c.id} className="flex gap-3 px-5 py-3.5">
+            <StatusTag status={c.status} className="mt-0.5 w-[78px] justify-center" />
+            <div className="min-w-0 text-[14px]">
+              <p className="font-medium">
+                {c.title}
+                {c.cap && <span className="ml-2 font-mono text-[12px] font-normal text-ink-2">{c.cap}</span>}
+              </p>
+              <p className="text-ink-2">{c.detail}</p>
+              {c.evidence.map((e) => (
+                <a key={e.url} className="link mt-1 inline-block text-[12.5px]" href={e.url} target="_blank" rel="noreferrer">
+                  {e.label}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Code ---------- */
+
+const CAP_LABEL: Record<Capability, string> = {
+  replace_code: 'Replace own code',
+  switch_to_external_ref: 'Switch to fleet reference',
+  create_executable_tag: 'Write fleet code tag',
+  deploy_contract: 'Deploy contracts',
+  require_auth: 'Check authorization',
+  verify_ml_dsa: 'Verify ML-DSA signatures',
+};
+
+function CodeCard({ report }: { report: ContractReport }) {
+  const code = report.code;
+  const functions = code?.functions ?? report.builtin?.functions ?? [];
+  return (
+    <section className="card" aria-labelledby="code-title">
+      <SectionTitle id="code-title" eyebrow="Code" title={code ? 'What the bytecode can do' : 'Built-in interface'} />
+      {code ? (
+        <div className="grid gap-5 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
+            <dt className="text-ink-2">Wasm hash</dt>
+            <dd className="min-w-0">
+              <Mono value={code.wasmHash} />
+            </dd>
+            <dt className="text-ink-2">Size</dt>
+            <dd>{bytes(code.sizeBytes)}</dd>
+            <dt className="text-ink-2">Interface</dt>
+            <dd>protocol {code.interfaceProtocol ?? 'unknown'}</dd>
+            <dt className="text-ink-2">soroban-sdk</dt>
+            <dd className="font-mono text-[13px]">{code.sdkVersion ?? 'not declared'}</dd>
+            <dt className="text-ink-2">Rust</dt>
+            <dd className="font-mono text-[13px]">{code.rustVersion ?? 'not declared'}</dd>
+            <dt className="text-ink-2">Source</dt>
+            <dd className="break-all font-mono text-[13px]">{code.sourceRepo ?? 'not declared'}</dd>
+            <dt className="text-ink-2">Call graph</dt>
+            <dd>{code.callGraphComplete ? 'decoded' : 'not decoded (imports only)'}</dd>
+          </dl>
+          <div>
+            <p className="text-[13px] font-medium">Host capabilities in the import table</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {(Object.keys(CAP_LABEL) as Capability[]).map((c) => (
+                <li
+                  key={c}
+                  className={`rounded-[6px] px-2 py-1 text-[12.5px] ${code.capabilities[c] ? 'bg-ink text-surface' : 'text-ink-2 ring-1 ring-inset ring-line line-through decoration-ink-3/60'}`}
+                >
+                  {CAP_LABEL[c]} <span className="font-mono opacity-80">{CAPABILITY_IMPORTS[c].join('/')}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[12.5px] text-ink-2">Struck-through capabilities are absent from the import table, so the code cannot call them.</p>
+          </div>
+        </div>
+      ) : (
+        report.builtin && (
+          <p className="px-5 pt-4 text-[14px] text-ink-2">
+            Stellar Asset Contracts have no Wasm. Functions below are the documented interface (
+            <a className="link" href={report.builtin.docs.url} target="_blank" rel="noreferrer">
+              {report.builtin.docs.label}
+            </a>
+            ).
+          </p>
+        )
+      )}
+      <FunctionTable functions={functions} />
+    </section>
+  );
+}
+
+function FunctionTable({ functions }: { functions: Fn[] }) {
+  const sorted = [...functions].sort((a, b) => Number(Boolean(b.privileged)) - Number(Boolean(a.privileged)) || a.name.localeCompare(b.name));
+  return (
+    <div className="overflow-x-auto border-t border-line">
+      <table className="w-full min-w-[560px] text-left text-[13.5px]">
+        <caption className="sr-only">Contract functions, privileged first</caption>
+        <thead className="text-[12px] text-ink-2">
+          <tr>
+            <th className="px-5 py-2 font-medium">Function</th>
+            <th className="px-3 py-2 font-medium">Why it matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((f) => (
+            <tr key={f.name} className="border-t border-line align-top">
+              <td className="px-5 py-2">
+                <span className="font-mono text-[13px]">
+                  {f.name}
+                  <span className="text-ink-2">({f.inputs.map((i) => `${i.name}: ${i.type}`).join(', ')})</span>
+                </span>
+              </td>
+              <td className="px-3 py-2">
+                {f.privileged ? (
+                  <span>
+                    <span className="mr-1.5 rounded-[5px] bg-warn-bg px-1.5 py-0.5 text-[12px] font-medium text-warn">privileged</span>
+                    <span className="text-ink-2">{f.privileged.reason}</span>
+                  </span>
+                ) : (
+                  <span className="text-ink-3">—</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ---------- Storage & evidence ---------- */
+
+function StorageCard({ report }: { report: ContractReport }) {
+  const refs = report.instance.references;
+  return (
+    <section className="card" aria-labelledby="storage-title">
+      <SectionTitle id="storage-title" eyebrow="Storage" title="Instance entry" />
+      <div className="grid gap-5 px-5 py-4 text-[13.5px] md:grid-cols-2">
+        <div>
+          <p className="font-medium">Keys ({report.instance.storageKeys.length})</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {report.instance.storageKeys.map((k) => (
+              <li key={k}>
+                <Code>{k}</Code>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-ink-2">
+            Last modified at ledger {ledger(report.instance.lastModifiedLedger)}
+            {report.instance.liveUntilLedger !== undefined && <> · live until ledger {ledger(report.instance.liveUntilLedger)}</>}
+          </p>
+        </div>
+        <div>
+          <p className="font-medium">Other addresses in storage ({refs.length})</p>
+          {refs.length ? (
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {refs.map((r) => (
+                <li key={`${r.address}|${r.foundAt}`} className="flex min-w-0 flex-wrap items-center gap-x-2">
+                  <Code>{r.foundAt}</Code>
+                  <Mono value={r.address} href={explorerUrl(report.network, r.address.startsWith('G') ? 'account' : 'contract', r.address)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-ink-2">None.</p>
+          )}
+          <p className="mt-3 text-[12.5px] text-ink-2">Keys that do not look like a role (tokens, oracles, fee recipients) are listed here, not as powers.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EvidenceCard({ report }: { report: ContractReport }) {
+  return (
+    <section className="card" aria-labelledby="evidence-title">
+      <SectionTitle id="evidence-title" eyebrow="Evidence" title="Check it yourself" />
+      <ul className="flex flex-col gap-1.5 px-5 py-4 text-[13.5px]">
+        {report.evidence.map((e) => (
+          <li key={e.url}>
+            <a className="link inline-flex items-center gap-1" href={e.url} target="_blank" rel="noreferrer">
+              {e.label} <ExternalLink aria-hidden="true" className="size-3" />
+            </a>
+          </li>
+        ))}
+        <li className="text-ink-2">
+          Read through <span className="font-mono text-[12.5px]">{report.rpcUrl}</span> at {utc(report.fetchedAt)} · analyzer {report.analyzerVersion}
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

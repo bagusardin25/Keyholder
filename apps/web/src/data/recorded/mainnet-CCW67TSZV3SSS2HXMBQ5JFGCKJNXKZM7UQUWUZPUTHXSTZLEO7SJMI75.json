@@ -1,0 +1,326 @@
+{
+  "analyzerVersion": "0.1.0",
+  "network": "mainnet",
+  "contractId": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+  "asOfLedger": 66090151,
+  "networkProtocol": 30,
+  "fetchedAt": "2026-12-20T04:48:51.811Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "executable": {
+    "kind": "stellar_asset"
+  },
+  "instance": {
+    "lastModifiedLedger": 65707997,
+    "storageKeys": [
+      "METADATA",
+      "Admin",
+      "AssetInfo"
+    ],
+    "references": [],
+    "liveUntilLedger": 69095570
+  },
+  "summary": {
+    "codeCanChange": "no",
+    "changedBy": "the network (protocol upgrades)",
+    "headline": "Built-in Stellar Asset Contract: its code changes only with a network protocol upgrade. Its admin, another contract, can mint, and (if the issuer allows) claw back or freeze balances."
+  },
+  "powers": [
+    {
+      "address": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+      "foundAt": "Admin",
+      "storage": "instance",
+      "role": "admin",
+      "control": {
+        "type": "contract",
+        "contractKind": "unknown",
+        "executable": {
+          "kind": "wasm",
+          "wasmHash": "aba81900bc82d24a6f5b66a6fee775bc51543f91dc89e824bd96ffcf3879dba1"
+        },
+        "reason": "A contract; Keyholder could not tell what governs it."
+      },
+      "evidence": [
+        {
+          "label": "Contract on StellarExpert",
+          "url": "https://stellar.expert/explorer/public/contract/CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W"
+        }
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "id": "interface-protocol",
+      "title": "Protocol interface",
+      "status": "n/a",
+      "detail": "Built-in Stellar Asset Contract: it always runs the network's own implementation (protocol 30).",
+      "evidence": []
+    },
+    {
+      "id": "muxed-destination",
+      "title": "Accepts W and M destinations",
+      "cap": "CAP-84",
+      "status": "pass",
+      "detail": "The Stellar Asset Contract takes `to: MuxedAddress` in transfer, so payments to M (muxed account) and W (muxed contract) addresses work.",
+      "evidence": [
+        {
+          "label": "CAP-0084 (stellar-protocol)",
+          "url": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md"
+        }
+      ]
+    },
+    {
+      "id": "instance-ttl",
+      "title": "Instance lifetime (TTL)",
+      "status": "info",
+      "detail": "Instance is live until ledger 69095570, about 173 day(s) from ledger 66090151, unless someone extends it.",
+      "evidence": []
+    }
+  ],
+  "standards": [
+    {
+      "id": "roles-visible",
+      "requirement": "Every privileged role can be identified on the ledger, with who holds it.",
+      "quote": "Public documentation of every privileged role",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "upgrade-path",
+      "requirement": "Any path that can replace the contract logic is known and constrained.",
+      "quote": "an upgrade path that can replace the contract logic",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Built-in contract: code changes only through a network protocol upgrade.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "multisig",
+      "requirement": "Admin keys use multisig with meaningful thresholds.",
+      "quote": "Multisig with meaningful thresholds",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "unknown",
+      "because": "Roles are held by contracts; their signer thresholds are not read yet.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "timelock",
+      "requirement": "Non-urgent privileged changes go through a timelock.",
+      "quote": "Timelocks on non-urgent privileged changes",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "unknown",
+      "because": "No timelock found; the role holder could not be classified.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "emergency-powers",
+      "requirement": "Emergency powers are listed, with who can use them.",
+      "quote": "Document what emergency powers exist, who can invoke them",
+      "sourceHeading": "Governance and upgrade controls",
+      "status": "met",
+      "because": "Emergency functions: set_authorized. Role holders listed above.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    },
+    {
+      "id": "audit-parity",
+      "requirement": "The code running on-chain is the code that was audited.",
+      "quote": "Audit-to-deployment parity",
+      "sourceHeading": "Security audits that actually mean something",
+      "status": "n/a",
+      "because": "Built-in contract.",
+      "evidence": [
+        {
+          "label": "SDF: Stellar DeFi security standards",
+          "url": "https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label": "Contract on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/contract/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    },
+    {
+      "label": "Ledger 66090151 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66090151"
+    },
+    {
+      "label": "Instance last modified at ledger 65707997",
+      "url": "https://stellar.expert/explorer/public/ledger/65707997"
+    },
+    {
+      "label": "Stellar Asset Contract (developers.stellar.org)",
+      "url": "https://developers.stellar.org/docs/tokens/stellar-asset-contract"
+    }
+  ],
+  "notes": [],
+  "builtin": {
+    "name": "Stellar Asset Contract",
+    "functions": [
+      {
+        "name": "set_admin",
+        "inputs": [
+          {
+            "name": "new_admin",
+            "type": "address"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": [],
+        "privileged": {
+          "reason": "changes who holds the asset admin role"
+        }
+      },
+      {
+        "name": "mint",
+        "inputs": [
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": [],
+        "privileged": {
+          "reason": "creates new units of the asset"
+        }
+      },
+      {
+        "name": "clawback",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": [],
+        "privileged": {
+          "reason": "removes balance from a holder (needs clawback enabled on the issuer)"
+        }
+      },
+      {
+        "name": "set_authorized",
+        "inputs": [
+          {
+            "name": "id",
+            "type": "address"
+          },
+          {
+            "name": "authorize",
+            "type": "bool"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": [],
+        "privileged": {
+          "reason": "freezes or unfreezes a holder (needs revocable/required auth on the issuer)"
+        }
+      },
+      {
+        "name": "transfer",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "muxed_address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "transfer_from",
+        "inputs": [
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      },
+      {
+        "name": "burn",
+        "inputs": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "i128"
+          }
+        ],
+        "outputs": [],
+        "reaches": [],
+        "mayReach": []
+      }
+    ],
+    "docs": {
+      "label": "Stellar Asset Contract (developers.stellar.org)",
+      "url": "https://developers.stellar.org/docs/tokens/stellar-asset-contract"
+    },
+    "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  }
+}

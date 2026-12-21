@@ -1,0 +1,22 @@
+{
+  "name": "@keyholder/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "keyholder CLI: inspect a Soroban contract's powers, diff a new WASM before upgrading.",
+  "license": "Apache-2.0",
+  "bin": {
+    "keyholder": "./src/main.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "echo \"cli: covered by analyzer tests\""
+  },
+  "dependencies": {
+    "@keyholder/analyzer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "6.0.3"
+  }
+}
