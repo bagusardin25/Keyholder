@@ -9,7 +9,7 @@ const R_OUTER = 200;
  * drawn from the example report's real signer set; spokes are custody lines.
  * Decorative for assistive tech: the same facts are in the caption and the report.
  */
-export function OrbitKeys({ required, total }: { required: number; total: number }) {
+export function OrbitKeys({ required, total, className = 'h-auto w-full' }: { required: number; total: number; className?: string }) {
   const n = Math.max(total, 1);
   const dots = Array.from({ length: n }, (_, i) => {
     const a = (-90 + (360 / n) * i) * (Math.PI / 180);
@@ -22,7 +22,7 @@ export function OrbitKeys({ required, total }: { required: number; total: number
   const spin = { transformBox: 'view-box', transformOrigin: '50% 50%' } as const;
 
   return (
-    <svg viewBox="0 0 480 480" aria-hidden="true" className="h-auto w-full overflow-visible">
+    <svg viewBox="0 0 480 480" aria-hidden="true" className={`overflow-visible ${className}`}>
       <defs>
         <radialGradient id="orbit-core" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.22" />

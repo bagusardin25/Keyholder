@@ -16,12 +16,12 @@ export function KeyholderMark({ className = '' }: { className?: string }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/70">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-ink">
           <span className="grid size-7 place-items-center rounded-[8px] bg-accent-soft ring-1 ring-inset ring-accent/30">
             <KeyholderMark className="size-[18px] text-accent" />
           </span>
-          <span>Keyholder</span>
+          <span className="max-[429px]:sr-only">Keyholder</span>
         </Link>
         <NavLinks />
         <div className="ml-auto">

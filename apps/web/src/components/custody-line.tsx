@@ -1,10 +1,13 @@
 import { ArrowRight, ArrowDown, Ban } from 'lucide-react';
+import { Identicon } from './identicon';
 
 export interface CustodyNode {
   kicker: string;
   title: string;
   sub?: string;
   mono?: boolean;
+  /** When the node is an address, its identicon is drawn before the title. */
+  address?: string;
   tone?: 'default' | 'end' | 'stop' | 'alert' | 'muted';
 }
 
@@ -21,7 +24,7 @@ export function CustodyLine({ label, nodes, index = 0 }: { label: string; nodes:
         {nodes.map((n, i) => (
           <li key={i} className="flex flex-col items-start sm:flex-row sm:items-center">
             <Node node={n} />
-            {i < nodes.length - 1 && <Connector delay={(index * nodes.length + i) * 90} />}
+            {i < nodes.length - 1 && <Connector delay={(index * nodes.length + i) * 90} step={i} />}
           </li>
         ))}
       </ol>
@@ -43,6 +46,7 @@ function Node({ node }: { node: CustodyNode }) {
       <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-2">{node.kicker}</p>
       <p className={`mt-0.5 flex items-center gap-1.5 [overflow-wrap:anywhere] text-[14px] font-medium text-ink ${node.mono ? 'font-mono text-[13px]' : ''}`}>
         {tone === 'stop' && <Ban aria-hidden="true" className="size-3.5 shrink-0 text-ink-2" />}
+        {node.address && <Identicon value={node.address} size={15} />}
         {node.title}
       </p>
       {node.sub && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-2">{node.sub}</p>}
@@ -50,14 +54,19 @@ function Node({ node }: { node: CustodyNode }) {
   );
 }
 
-function Connector({ delay }: { delay: number }) {
+function Connector({ delay, step }: { delay: number; step: number }) {
   return (
     <span aria-hidden="true" className="flex items-center justify-center text-accent/80">
       <span className="hidden items-center sm:flex">
         <span
-          className="block h-px w-6 origin-left animate-[grow-x_420ms_ease-out_both] bg-linear-to-r from-accent/25 to-accent/80"
+          className="relative block h-px w-6 origin-left overflow-hidden animate-[grow-x_420ms_ease-out_both] bg-linear-to-r from-accent/25 to-accent/80"
           style={{ animationDelay: `${delay}ms` }}
-        />
+        >
+          <span
+            className="custody-glint absolute inset-y-0 left-0 w-3 bg-linear-to-r from-transparent via-accent-hover to-transparent"
+            style={{ animationDelay: `${step * 520}ms` }}
+          />
+        </span>
         <ArrowRight className="-ml-1 size-3.5" />
       </span>
       <span className="flex flex-col items-center py-0.5 pl-4 sm:hidden">

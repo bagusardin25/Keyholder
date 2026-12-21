@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, CircleHelp, Info, Minus, X } from 'lucide-react';
 import type { CheckStatus, StandardStatus } from '@keyholder/analyzer';
 import { CopyButton } from './copy-button';
+import { Identicon } from './identicon';
 import { shortId } from '@/lib/format';
 
 type AnyStatus = CheckStatus | StandardStatus;
@@ -26,8 +27,20 @@ export function StatusTag({ status, className = '' }: { status: AnyStatus; class
   );
 }
 
-/** Address or hash: mono, truncated on small screens, copyable, optionally linked. */
-export function Mono({ value, href, full = false, className = '' }: { value: string; href?: string; full?: boolean; className?: string }) {
+/** Address or hash: mono, truncated on small screens, copyable, optionally linked; `avatar` adds the address identicon. */
+export function Mono({
+  value,
+  href,
+  full = false,
+  avatar = false,
+  className = '',
+}: {
+  value: string;
+  href?: string;
+  full?: boolean;
+  avatar?: boolean;
+  className?: string;
+}) {
   const text = (
     <>
       <span className={full ? 'break-all' : 'hidden sm:inline'}>{value}</span>
@@ -36,6 +49,7 @@ export function Mono({ value, href, full = false, className = '' }: { value: str
   );
   return (
     <span className={`inline-flex min-w-0 items-center gap-1 font-mono text-[13px] ${className}`}>
+      {avatar && <Identicon value={value} size={18} className="mr-1" />}
       {href ? (
         <a href={href} target="_blank" rel="noreferrer" className="link min-w-0 break-all" title={value}>
           {text}

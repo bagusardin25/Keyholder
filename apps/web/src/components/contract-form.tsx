@@ -30,7 +30,9 @@ export function ContractForm({ defaultId = '', defaultNetwork = 'mainnet' }: { d
         Contract ID
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className={`flex min-w-0 flex-1 items-stretch overflow-hidden rounded-[8px] border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${error ? 'border-fail' : 'border-line-strong'}`}>
+        <div
+          className={`flex min-w-0 flex-1 items-center overflow-hidden rounded-[8px] border bg-surface transition-colors focus-within:border-accent/70 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${error ? 'border-fail' : 'border-line-strong'}`}
+        >
           <input
             id={inputId}
             value={id}
@@ -46,23 +48,33 @@ export function ContractForm({ defaultId = '', defaultNetwork = 'mainnet' }: { d
             aria-describedby={error ? errorId : undefined}
             className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-mono text-[13.5px] text-ink outline-none placeholder:text-ink-3"
           />
-          <label className="sr-only" htmlFor={`${inputId}-net`}>
-            Network
-          </label>
-          <select
-            id={`${inputId}-net`}
-            value={network}
-            onChange={(e) => setNetwork(e.target.value as 'mainnet' | 'testnet')}
-            className="cursor-pointer border-l border-line bg-paper px-2 text-[13px] text-ink outline-none"
+          <div
+            role="group"
+            aria-label="Network"
+            className="mr-1.5 flex shrink-0 items-center gap-0.5 rounded-[6px] bg-paper p-0.5 font-mono text-[11.5px] ring-1 ring-inset ring-line"
           >
-            <option value="mainnet">Mainnet</option>
-            <option value="testnet">Testnet</option>
-          </select>
+            {(['mainnet', 'testnet'] as const).map((net) => {
+              const active = network === net;
+              return (
+                <button
+                  key={net}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setNetwork(net)}
+                  className={`cursor-pointer rounded-[4px] px-2 py-1 capitalize transition-colors ${
+                    active ? 'bg-raised font-medium text-ink ring-1 ring-inset ring-line-strong/60' : 'text-ink-3 hover:text-ink-2'
+                  }`}
+                >
+                  {net}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 btn-primary rounded-[8px] px-4 py-2.5 text-[14px] font-semibold transition-colors disabled:cursor-progress disabled:opacity-80"
+          className="btn-primary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-4 py-2.5 text-[14px] font-semibold transition-colors disabled:cursor-progress disabled:opacity-80"
         >
           {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
           {pending ? 'Reading the ledger…' : 'Inspect'}

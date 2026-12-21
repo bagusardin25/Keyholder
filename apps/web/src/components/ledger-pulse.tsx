@@ -59,7 +59,10 @@ export function LedgerPulse() {
           ·
         </span>
         <span className="tabular-nums">
-          ledger <span className="text-ink">{state.sequence.toLocaleString('en-US')}</span>
+          ledger{' '}
+          <span key={state.sequence} className="animate-tick text-ink">
+            {state.sequence.toLocaleString('en-US')}
+          </span>
         </span>
         <span aria-hidden="true" className="text-line-strong">
           ·
