@@ -118,13 +118,14 @@ export async function classifyContract(
     if (bypass) c.reason += ` It also has ${bypass}(), which may skip the delay.`;
     return c;
   }
-  if (hasName(/^(approve|confirm|sign)/) && hasName(/threshold|signers/)) {
-    return { type: 'contract', contractKind: 'multisig', executable, reason: 'Looks like a multisig (approve + threshold functions). Heuristic from the spec.' };
+  // Both names must be about signers: a lending contract has thresholds and approvals too.
+  if (hasName(/^(get_)?(threshold|required_signatures)$/) && hasName(/^(get_|total_|is_)?(signers?|owners?)$/)) {
+    return { type: 'contract', contractKind: 'multisig', executable, reason: 'Looks like a multisig (threshold and signer functions). Heuristic from the spec.' };
   }
   if (code.capabilities.create_executable_tag) {
     return { type: 'contract', contractKind: 'fleet_owner', executable, reason: 'Can write CAP-85 executable tags: it sets the code for contracts that reference it.' };
   }
-  return { type: 'contract', contractKind: 'unknown', executable, reason: 'A contract; Keyholder could not tell what governs it.' };
+  return { type: 'contract', contractKind: 'unknown', executable, reason: 'Its functions do not show what kind of contract this is.' };
 }
 
 export async function resolveControl(rpc: FallbackRpc, address: string): Promise<Control> {

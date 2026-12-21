@@ -1,3 +1,4 @@
+import type { Network } from '@keyholder/analyzer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,13 +7,16 @@ import { ReportView } from '@/components/report-view';
 import { Notice, Page, PageHeader } from '@/components/ui';
 import { errorStatus, getReport, isNetwork } from '@/lib/inspect';
 import { labelFor } from '@/lib/recorded';
+import { directoryName } from '@/lib/report';
 import { shortId } from '@/lib/format';
 
 type Params = { network: string; id: string };
 
+const nameOf = (network: Network, id: string) => labelFor(network, id)?.label ?? (network === 'mainnet' ? directoryName(id) : undefined);
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { network, id } = await params;
-  const label = isNetwork(network) ? labelFor(network, id)?.label : undefined;
+  const label = isNetwork(network) ? nameOf(network, id) : undefined;
   return { title: label ?? `Contract ${shortId(id)}` };
 }
 
@@ -31,7 +35,7 @@ export default async function ContractPage({ params }: { params: Promise<Params>
   let content: React.ReactNode;
   try {
     const { report, source, fallbackReason } = await getReport(network, id);
-    const label = labelFor(network, id)?.label;
+    const label = nameOf(network, id);
     content = <ReportView eyebrow={crumbs} report={report} source={source} {...(label ? { label } : {})} {...(fallbackReason ? { fallbackReason } : {})} />;
   } catch (e) {
     const err = errorStatus(e);

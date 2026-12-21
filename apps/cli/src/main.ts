@@ -85,6 +85,13 @@ const BASIS: Record<ContractReport['summary']['basis'], string> = {
   none: 'could not be determined',
 };
 
+const CONTROLLER_BASIS: Record<ContractReport['controllers'][number]['basis'], string> = {
+  simulation: 'proven by simulation',
+  getters: 'reported by the contract itself',
+  storage: 'role names in storage, NOT proven',
+  none: 'not readable',
+};
+
 const STATUS_MARK: Record<string, string> = {
   pass: '✓',
   met: '✓',
@@ -122,6 +129,11 @@ function renderReport(r: ContractReport): string {
       out.push(`  simulated    ${p.fn}() → ${by}`);
       out.push(`               ${p.detail}`);
       if (p.rejectedCallers.length && p.status === 'proven') out.push(`               turned away: ${p.rejectedCallers.join(', ')}`);
+    }
+    for (const c of r.controllers) {
+      const wait = c.delaySeconds !== undefined ? `, waits about ${formatDelay(c.delaySeconds)}` : '';
+      out.push(`  behind it    ${c.contractId} → ${c.by}${wait}  [${CONTROLLER_BASIS[c.basis]}]`);
+      out.push(`               ${c.detail}`);
     }
     const priv = r.code.functions.filter((f) => f.privileged);
     if (priv.length) out.push(`  privileged   ${priv.map((f) => f.name).join(', ')}`);

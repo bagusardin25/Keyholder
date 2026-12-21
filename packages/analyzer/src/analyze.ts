@@ -1,6 +1,7 @@
 /** `inspectContract`: one contract ID in, one ContractReport out. */
 import { StrKey } from '@stellar/stellar-sdk';
 import { readCode } from './code-cache.ts';
+import { followControllers } from './controllers.ts';
 import type { SpecUnion } from './contract-meta.ts';
 import { SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
 import { readExecutableTag, readInstance, readNetworkProtocol, simulateRead } from './ledger.ts';
@@ -17,12 +18,13 @@ import { readinessChecks } from './readiness.ts';
 import { SAC_DOCS, SAC_FUNCTIONS } from './sac.ts';
 import { renderScVal } from './scval.ts';
 import { standardsChecklist } from './standards.ts';
-import { summarize } from './summary.ts';
+import { provenPaths, summarize } from './summary.ts';
 import {
   KeyholderError,
   type CodeFacts,
   type ContractReport,
   type Control,
+  type Controller,
   type Evidence,
   type Network,
   type Power,
@@ -30,7 +32,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.3.0';
+export const ANALYZER_VERSION = '0.4.0';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -132,6 +134,26 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   await resolvingFound;
   await resolveAll(unique.map((p) => p.address)); // signers that only the simulation showed
   const proofs: UpgradeProof[] = raw.map((p) => ({ ...p, ...(fleetOwner ? { owner: fleetOwner } : {}), signers: p.signers.map((address) => ({ address, control: controls.get(address) ?? UNRESOLVED })) }));
+
+  // A contract has to sign: find out who runs that contract.
+  let controllers: Controller[] = [];
+  const contractSigner = provenPaths(proofs).flatMap((p) => p.signers).find((s) => s.control.type === 'contract' && s.address !== id);
+  if (contractSigner && code) {
+    try {
+      controllers = await followControllers({
+        rpc,
+        target: id,
+        wasmHash: code.wasmHash,
+        signer: contractSigner.address,
+        resolve: async (addresses) => {
+          await resolveAll(addresses);
+          return controls;
+        },
+      });
+    } catch (e) {
+      notes.push(`Who runs the contract that has to sign could not be read. ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
   const powers: Power[] = unique.map((p) => ({
     ...p,
     control: controls.get(p.address) ?? UNRESOLVED,
@@ -164,11 +186,12 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
       storageKeys: inst.storage.map((e) => renderScVal(e.key)),
       references: [...fromInstance.references, ...fromPersistent.references],
     },
-    summary: summarize(executable, code, powers, proofs),
+    summary: summarize(executable, code, powers, proofs, controllers),
     powers,
     proofs,
+    controllers,
     readiness: [],
-    standards: standardsChecklist({ executable, ...(code ? { code } : {}), functions, powers, proofs }),
+    standards: standardsChecklist({ executable, ...(code ? { code } : {}), functions, powers, proofs, controllers }),
     evidence,
     notes,
   };
@@ -204,7 +227,7 @@ async function proveOwner(rpc: FallbackRpc, owner: string, tag: string, wasmHash
     code,
     callers: callersFrom([...addressesFromStorage(inst.storage, 'instance').powers, ...persistent.powers]),
     passphrase: rpc.config.passphrase,
-    simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), owner, undefined, tag),
+    simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), owner, undefined, { tag }),
     tag,
   });
 }

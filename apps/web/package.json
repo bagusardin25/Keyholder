@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit -p .",
-    "test": "echo \"web: covered by e2e in P8\""
+    "test": "echo \"web: no unit tests, checked by the type check and the production build\""
   },
   "dependencies": {
     "@keyholder/analyzer": "workspace:*",

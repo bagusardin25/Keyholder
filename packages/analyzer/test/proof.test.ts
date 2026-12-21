@@ -2,15 +2,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Networks, rpc } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
-import { buildArgs, NO_ROLE_CALLER, proveFleet, proveUpgrades, readOutcome, type SimOutcome } from '../src/proof.ts';
+import { buildArgs, NO_ROLE_CALLER, proveFleet, proveThrough, proveUpgrades, readOutcome, type SimOutcome } from '../src/proof.ts';
 import { standardsChecklist } from '../src/standards.ts';
-import { describeControl, mainHolder, summarize } from '../src/summary.ts';
-import type { CodeFacts, Control, Fn, Power, UpgradeProof } from '../src/types.ts';
+import { atOnceThrough, chainDelay, describeControl, mainHolder, summarize } from '../src/summary.ts';
+import type { CodeFacts, Control, Controller, Fn, Power, UpgradeProof } from '../src/types.ts';
 
 /* ---------- Real RPC responses, recorded on mainnet ---------- */
 
 interface Recording {
   contractId: string;
+  target?: string;
   signer?: string;
   recordedAt: number;
   response: rpc.Api.RawSimulateTransactionResponse;
@@ -56,7 +57,7 @@ describe('readOutcome (recorded mainnet simulations)', () => {
 
 describe('readOutcome for a CAP-85 owner (recorded testnet simulation)', () => {
   const r = recording('sim-fleet-publish');
-  const read = (tag: string | undefined) => readOutcome(rpc.parseRawSimulation(r.response), r.contractId, r.recordedAt, tag);
+  const read = (tag: string | undefined) => readOutcome(rpc.parseRawSimulation(r.response), r.contractId, r.recordedAt, tag === undefined ? {} : { tag });
 
   it('counts rewriting the tag as replacing the code', () => {
     expect(read('vault')).toEqual({ ok: true, signers: [r.signer], replacedCode: true });
@@ -65,6 +66,19 @@ describe('readOutcome for a CAP-85 owner (recorded testnet simulation)', () => {
   it('does not count another tag, or a contract that was not asked about', () => {
     expect(read('other')).toMatchObject({ replacedCode: false });
     expect(read(undefined)).toMatchObject({ replacedCode: false });
+  });
+});
+
+describe('readOutcome one step up (recorded mainnet simulation)', () => {
+  const r = recording('sim-through-manager');
+  const sim = rpc.parseRawSimulation(r.response);
+
+  it('sees that a call on the manager replaced the code of the contract it manages', () => {
+    expect(readOutcome(sim, r.contractId, r.recordedAt, { target: r.target! })).toEqual({ ok: true, signers: [r.signer], replacedCode: true });
+  });
+
+  it('does not take that for a change of the manager itself', () => {
+    expect(readOutcome(sim, r.contractId, r.recordedAt)).toMatchObject({ replacedCode: false });
   });
 });
 
@@ -202,6 +216,33 @@ describe('proveUpgrades', () => {
     expect(proofs[0]).toMatchObject({ fn: 'publish', status: 'proven', signers: [ADMIN] });
   });
 
+  it('tells the contract to act on from the caller when both are addresses', () => {
+    const built = buildArgs(fn('schedule', [{ name: 'proposer', type: 'address' }, { name: 'target', type: 'address' }, hashArg]), HASH, ADMIN, { target: CONTRACT });
+    const text = 'args' in built ? built.args.map((a) => JSON.stringify(a.toJSON())) : [];
+    expect(text[0]).toContain(ADMIN);
+    expect(text[1]).toContain(CONTRACT);
+  });
+
+  it('proves who makes another contract change the code, and drops calls that do not', async () => {
+    const manager = codeWith([fn('upgrade_vault', [{ name: 'vault', type: 'address' }, hashArg]), fn('set_code_label', [hashArg]), fn('deposit', [hashArg])], []);
+    const called: string[] = [];
+    const proofs = await proveThrough({
+      contractId: recording('sim-through-manager').contractId,
+      target: CONTRACT,
+      wasmHash: HASH,
+      code: manager,
+      callers: [ADMIN],
+      passphrase: Networks.PUBLIC,
+      simulate: async (tx) => {
+        const name = /"function_name":"([^"]+)"/.exec(JSON.stringify(tx.toEnvelope().toJSON()))![1]!;
+        called.push(name);
+        return { ok: true, signers: [ADMIN], replacedCode: name === 'upgrade_vault' };
+      },
+    });
+    expect(called.sort()).toEqual(['set_code_label', 'upgrade_vault']);
+    expect(proofs.map((p) => [p.fn, p.status, p.signers])).toEqual([['upgrade_vault', 'proven', [ADMIN]]]);
+  });
+
   it('fills hash, caller and optional arguments', () => {
     const built = buildArgs(fn('upgrade', [hashArg, callerArg, { name: 'note', type: 'option<string>' }]), HASH, ADMIN);
     expect('args' in built && built.args.map((a) => a.type)).toEqual(['scvBytes', 'scvAddress', 'scvVoid']);
@@ -288,6 +329,50 @@ describe('summary and standards with proofs', () => {
     const proofs = [proof({ signers: [{ address: CONTRACT, control: timelock }] })];
     expect(summarize(wasm, code, powers, proofs).headline).toBe('A timelock contract (5 min delay) can replace this contract’s code via upgrade().');
     expect(line('timelock', proofs).status).toBe('met');
+  });
+
+  it('says who is behind a contract that signs, and what is only likely', () => {
+    const other: Control = { type: 'contract', contractKind: 'unknown', reason: '' };
+    const proofs = [proof({ signers: [{ address: CONTRACT, control: other }] })];
+    const step = (c: Partial<Controller>): Controller => ({ contractId: CONTRACT, basis: 'simulation', by: '1 key', signers: [], detail: '', ...c });
+    const by = (cs: Controller[]) => summarize(wasm, code, powers, proofs, cs).changedBy;
+    expect(by([step({ fn: 'upgrade_vault' })])).toBe('1 key, through another contract');
+    expect(by([step({ basis: 'getters', by: '5 of 9 signers' })])).toBe('5 of 9 signers, through another contract');
+    expect(by([step({ basis: 'storage' })])).toBe('another contract, likely run by 1 key');
+    expect(by([step({ basis: 'none', by: 'unknown' })])).toBe('another contract');
+    expect(by([step({ by: 'a timelock contract', fn: 'upgrade_pool' }), step({ basis: 'storage' })])).toBe('a timelock contract, through another contract, likely run by 1 key');
+    // A step after a guess is not known either, and its delay is not reported.
+    const afterGuess = [step({ basis: 'storage', by: 'a timelock contract' }), step({ fn: 'propose', delaySeconds: 300 })];
+    expect(by(afterGuess)).toBe('another contract, likely run by a timelock contract');
+    expect(chainDelay(afterGuess)).toBeUndefined();
+    expect(summarize(wasm, code, powers, proofs, [step({ basis: 'getters', by: '5 of 9 signers' })]).headline).toContain('own functions report the 5 of 9 signers; this is not checked');
+    expect(summarize(wasm, code, powers, proofs, [step({ fn: 'propose', delaySeconds: 300 })]).headline).toBe(
+      '1 key, through another contract, can replace this contract’s code via upgrade(). The change then waits about 5 min.',
+    );
+  });
+
+  it('judges the accounts behind a contract that signs only when they were proven', () => {
+    const other: Control = { type: 'contract', contractKind: 'unknown', reason: '' };
+    const owned: Power[] = [{ ...powers[0]!, address: CONTRACT, control: other }];
+    const proofs = [proof({ signers: [{ address: CONTRACT, control: other }] })];
+    const key: Control = { type: 'single_key', required: 1, total: 1 } as Control;
+    const verdicts = (basis: Controller['basis'], signers: Controller['signers']) =>
+      standardsChecklist({ executable: wasm, code, functions: code.functions, powers: owned, proofs, controllers: [{ contractId: CONTRACT, basis, by: '5 of 9 signers', signers, detail: '' }] })
+        .filter((l) => l.id === 'upgrade-path' || l.id === 'multisig')
+        .map((l) => l.status);
+    expect(verdicts('simulation', [{ address: ADMIN, control: key }])).toEqual(['not_met', 'not_met']);
+    expect(verdicts('storage', [{ address: ADMIN, control: key }])).toEqual(['unknown', 'unknown']);
+    expect(verdicts('getters', [])).toEqual(['unknown', 'unknown']);
+
+    // "At once" needs accounts at the end, every step simulated, and no wait on the way.
+    const chain = (c: Partial<Controller>): Controller[] => [{ contractId: CONTRACT, basis: 'simulation', by: '1 key', signers: [{ address: ADMIN, control: key }], detail: '', ...c }];
+    const timelock: Control = { type: 'contract', contractKind: 'timelock', reason: '', delaySeconds: 60 };
+    expect(atOnceThrough(proofs, chain({}))).toBe(true);
+    expect(atOnceThrough(proofs, chain({ basis: 'storage' }))).toBe(false);
+    expect(atOnceThrough(proofs, chain({ delaySeconds: 300 }))).toBe(false);
+    expect(atOnceThrough(proofs, chain({ signers: [{ address: CONTRACT, control: timelock }] }))).toBe(false);
+    expect(atOnceThrough([proof({ signers: [{ address: CONTRACT, control: timelock }] })], chain({}))).toBe(false);
+    expect(atOnceThrough(proofs, [])).toBe(false);
   });
 
   it('says likely, and withholds a verdict, when nothing was proven', () => {

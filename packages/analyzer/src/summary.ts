@@ -1,5 +1,5 @@
 /** One plain sentence for the top of the Powers card. Facts only, no safety verdict. */
-import type { CodeFacts, ContractReport, Control, Executable, Power, ProofSigner, Summary, UpgradeProof } from './types.ts';
+import type { CodeFacts, ContractReport, Control, Controller, Executable, Power, ProofSigner, Summary, UpgradeProof } from './types.ts';
 
 export function describeControl(c: Control): string {
   switch (c.type) {
@@ -87,7 +87,32 @@ export function hasTwoStepUpgrade(code: CodeFacts | undefined): boolean {
   return Boolean(code?.functions.some((f) => TWO_STEP.test(f.name)));
 }
 
-export function summarize(executable: Executable, code: CodeFacts | undefined, powers: Power[], proofs: UpgradeProof[] = []): Summary {
+/** The steps up to the first one that is only a guess: what comes after a guess is not known either. */
+export function knownSteps(controllers: Controller[]): Controller[] {
+  const end = controllers.findIndex((c) => c.basis === 'storage' || c.basis === 'none');
+  return end === -1 ? controllers : controllers.slice(0, end);
+}
+
+/** Waiting time enforced by a contract behind the one that signs. Steps that are only a guess do not count. */
+export function chainDelay(controllers: Controller[]): number | undefined {
+  const delays = knownSteps(controllers).flatMap((c) => [c.delaySeconds, ...c.signers.map((s) => (s.control.type === 'contract' ? s.control.delaySeconds : undefined))]).filter((d) => d !== undefined);
+  return delays.length ? Math.max(...delays) : undefined;
+}
+
+/** True when accounts can replace the code at once through the contracts in between: every step was simulated and none waits. */
+export function atOnceThrough(proofs: UpgradeProof[], controllers: Controller[]): boolean {
+  const last = controllers.at(-1);
+  return (
+    last !== undefined &&
+    controllers.every((c) => c.basis === 'simulation') &&
+    last.signers.length > 0 &&
+    last.signers.every((s) => s.control.type === 'single_key' || s.control.type === 'multisig') &&
+    chainDelay(controllers) === undefined &&
+    provenPaths(proofs).every((p) => p.step === 'replace' && p.signers.every((s) => s.control.type !== 'contract' || s.control.delaySeconds === undefined))
+  );
+}
+
+export function summarize(executable: Executable, code: CodeFacts | undefined, powers: Power[], proofs: UpgradeProof[] = [], controllers: Controller[] = []): Summary {
   const holders = powers.filter((p) => p.role === 'admin' || p.role === 'owner' || p.role === 'external_ref_owner');
   const who = [...new Set(holders.map((h) => describeControl(h.control)))].join(' or ');
 
@@ -185,16 +210,28 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
       return { ...base, changedBy: `${signedBy}, to finish a prepared upgrade`, headline: `An upgrade is already prepared, and ${signedBy} can finish it now via ${fns}.` };
     }
     // A contract in between may enforce its own delay, so "at once" is only said about accounts.
-    const viaContract = controls.some((c) => c.type === 'contract' && c.delaySeconds === undefined);
-    const timelocked = controls.some((c) => c.type === 'contract' && c.delaySeconds !== undefined);
-    return {
-      ...base,
-      headline: viaContract
-        ? `${subject} can replace this contract’s code via ${fns}. Any waiting time depends on that contract.`
-        : timelocked
-          ? `${subject} can replace this contract’s code via ${fns}.`
-        : `${subject} can replace this contract’s code at once, via ${fns}.`,
-    };
+    if (controls.some((c) => c.type === 'contract')) {
+      const known = knownSteps(controllers).at(-1);
+      const guess = controllers.find((c) => c.basis === 'storage');
+      // "1 key, through a timelock contract (5 min delay)"
+      const by = known ? `${known.by}, through ${signedBy}` : signedBy;
+      const delayKnown = controls.every((c) => c.type === 'contract' && c.delaySeconds !== undefined);
+      return {
+        ...base,
+        changedBy: guess ? `${by}, likely run by ${guess.by}` : by,
+        headline: [
+          `${by.charAt(0).toUpperCase()}${by.slice(1)}${known ? ',' : ''} can replace this contract’s code ${atOnceThrough(proofs, controllers) ? 'at once, ' : ''}via ${fns}.`,
+          known?.basis === 'getters' ? `That contract’s own functions report the ${known.by}; this is not checked by simulation.` : '',
+          known?.delaySeconds !== undefined ? `The change then waits about ${formatDelay(known.delaySeconds)}.` : '',
+          guess ? `The contract behind that is likely run by ${guess.by}, which is not proven.` : '',
+          controllers.at(-1)?.basis === 'none' ? 'Keyholder could not read who runs that contract.' : '',
+          !controllers.length && !delayKnown ? 'Any waiting time depends on that contract.' : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      };
+    }
+    return { ...base, headline: `${subject} can replace this contract’s code at once, via ${fns}.` };
   }
 
   const unguarded = code.upgradePaths.length > 0 && code.upgradePaths.every((p) => !p.authCheckReachable);

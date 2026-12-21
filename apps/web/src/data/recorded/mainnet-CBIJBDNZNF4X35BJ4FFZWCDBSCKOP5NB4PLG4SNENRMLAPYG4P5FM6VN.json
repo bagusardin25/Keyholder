@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.3.0",
+  "analyzerVersion": "0.4.0",
   "network": "mainnet",
   "contractId": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
-  "asOfLedger": 66119630,
+  "asOfLedger": 66120017,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T21:45:46.718Z",
+  "fetchedAt": "2026-12-21T22:18:00.423Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -189,6 +189,7 @@
       "detail": "Simulated upgrade() with this caller: the node replaced the code in that same call. It asked for this caller’s signature, and the same call from an address with no role was rejected. The contract may also accept callers that Keyholder did not find in storage."
     }
   ],
+  "controllers": [],
   "readiness": [
     {
       "id": "interface-protocol",
@@ -214,7 +215,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67178656, about 61 day(s) from ledger 66119630, unless someone extends it.",
+      "detail": "Instance is live until ledger 67178656, about 61 day(s) from ledger 66120017, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -310,8 +311,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN"
     },
     {
-      "label": "Ledger 66119630 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66119630"
+      "label": "Ledger 66120017 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66120017"
     },
     {
       "label": "Instance last modified at ledger 65884950",

@@ -1,5 +1,7 @@
 import { Database, ExternalLink, FileCode2, FlaskConical, HelpCircle } from 'lucide-react';
 import {
+  atOnceThrough,
+  chainDelay,
   describeControl,
   describeSigners,
   explorerUrl,
@@ -14,6 +16,7 @@ import {
   type Capability,
   type ContractReport,
   type Control,
+  type Controller,
   type Fn,
   type Power,
   type UpgradeProof,
@@ -155,9 +158,10 @@ function waitingTime(report: ContractReport): string {
   if (delay !== undefined) return `About ${formatDelay(delay)}`;
   const proven = provenPaths(report.proofs);
   const timelock = proven.flatMap((p) => p.signers).find((s) => s.control.type === 'contract' && s.control.delaySeconds !== undefined)?.control;
-  if (timelock?.type === 'contract' && timelock.delaySeconds !== undefined) return `${formatDelay(timelock.delaySeconds)} (timelock)`;
+  const behind = timelock?.type === 'contract' ? timelock.delaySeconds : chainDelay(report.controllers);
+  if (behind !== undefined) return `About ${formatDelay(behind)} (timelock)`;
   const byAccounts = proven.length > 0 && proven.every((p) => p.step === 'replace' && p.signers.every((s) => s.control.type !== 'contract'));
-  return byAccounts ? 'None' : 'Not known';
+  return byAccounts || atOnceThrough(report.proofs, report.controllers) ? 'None' : 'Not known';
 }
 
 function PowersCard({ report }: { report: ContractReport }) {
@@ -188,6 +192,7 @@ function PowersCard({ report }: { report: ContractReport }) {
         </div>
       </div>
       {report.proofs.length > 0 && <ProofList proofs={report.proofs} />}
+      {report.controllers.length > 0 && <ControllerList controllers={report.controllers} network={report.network} />}
       {holders.length > 0 && (
         <div className="border-t border-line">
           <h3 className="px-5 pt-4 text-[14px] font-semibold">Role holders found on the ledger</h3>
@@ -252,22 +257,72 @@ function ProofList({ proofs }: { proofs: UpgradeProof[] }) {
                   )}
                 </p>
                 <p className="mt-0.5 text-ink-2">{p.detail}</p>
-                {p.txXdr && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-2">
-                    Run it again: copy the unsigned transaction
-                    <CopyButton value={p.txXdr} label="Copy transaction XDR" />
-                    and paste it into{' '}
-                    <a className="link" href="https://lab.stellar.org/endpoints/rpc/simulate-transaction" target="_blank" rel="noreferrer">
-                      simulateTransaction in Stellar Lab
-                    </a>
-                  </p>
-                )}
+                {p.txXdr && <RunAgain xdr={p.txXdr} />}
               </div>
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+const CONTROLLER_BASIS: Record<Controller['basis'], { label: string; tone: Tone }> = {
+  simulation: { label: 'Proven', tone: 'met' },
+  getters: { label: 'Self-reported', tone: 'accent' },
+  storage: { label: 'Not proven', tone: 'unknown' },
+  none: { label: 'Not readable', tone: 'unknown' },
+};
+
+/** When a contract has to sign: who runs that contract, one step after another. */
+function ControllerList({ controllers, network }: { controllers: Controller[]; network: ContractReport['network'] }) {
+  return (
+    <div className="border-t border-line">
+      <h3 className="px-5 pt-4 text-[14px] font-semibold">Who runs the contract that has to sign</h3>
+      <p className="px-5 pt-1 text-[13px] text-ink-2">
+        A contract signs only when someone calls it. Keyholder simulates such calls to see whose signature makes it change the inspected contract’s code. Where that
+        shows nothing, it reads what the contract stores or reports, and says so.
+      </p>
+      <ol className="mt-2 divide-y divide-line">
+        {controllers.map((c) => (
+          <li key={c.contractId} className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[140px_minmax(0,1fr)]">
+            <div>
+              <Tag tone={CONTROLLER_BASIS[c.basis].tone}>{CONTROLLER_BASIS[c.basis].label}</Tag>
+            </div>
+            <div className="min-w-0 text-[14px]">
+              <Mono value={c.contractId} avatar href={explorerUrl(network, 'contract', c.contractId)} />
+              <p className="mt-1 font-medium">
+                {c.basis === 'none' ? 'Keyholder could not read who runs it' : `${c.basis === 'storage' ? 'Likely run' : 'Run'} by ${c.by}`}
+                {c.delaySeconds !== undefined && `, and waits about ${formatDelay(c.delaySeconds)}`}
+              </p>
+              <p className="mt-0.5 text-ink-2">{c.detail}</p>
+              {c.signers.length > 0 && (
+                <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                  {c.signers.map((s) => (
+                    <Mono key={s.address} value={s.address} avatar href={explorerUrl(network, s.address.startsWith('C') ? 'contract' : 'account', s.address)} />
+                  ))}
+                </p>
+              )}
+              {c.txXdr && <RunAgain xdr={c.txXdr} />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** Hands over the unsigned transaction, so a reader can repeat the simulation. */
+function RunAgain({ xdr }: { xdr: string }) {
+  return (
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-2">
+      Run it again: copy the unsigned transaction
+      <CopyButton value={xdr} label="Copy transaction XDR" />
+      and paste it into{' '}
+      <a className="link" href="https://lab.stellar.org/endpoints/rpc/simulate-transaction" target="_blank" rel="noreferrer">
+        simulateTransaction in Stellar Lab
+      </a>
+    </p>
   );
 }
 
@@ -364,7 +419,8 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
   const signerNodes = (p: UpgradeProof): CustodyNode[] =>
     p.signers.flatMap((s) => [
       { kicker: 'Has to sign', title: short(s.address), mono: true, address: s.address },
-      { kicker: 'Who signs', title: capitalize(describeControl(s.control)), tone: s.control.type === 'locked' ? ('muted' as const) : ('end' as const) },
+      { kicker: 'Who signs', title: capitalize(describeControl(s.control)), tone: s.control.type === 'locked' ? ('muted' as const) : s.control.type === 'contract' && r.controllers.length ? ('default' as const) : ('end' as const) },
+      ...(s.control.type === 'contract' ? r.controllers.map((c) => ({ kicker: c.basis === 'storage' ? 'Likely run by' : 'Run by', title: c.basis === 'none' ? 'Not readable' : capitalize(c.by), tone: c === r.controllers.at(-1) ? (c.basis === 'none' ? ('muted' as const) : ('end' as const)) : ('default' as const) })) : []),
     ]);
   const out: { label: string; nodes: CustodyNode[] }[] = [];
 

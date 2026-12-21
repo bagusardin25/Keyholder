@@ -196,6 +196,28 @@ export interface StandardLine {
 
 export type CodeChange = 'yes' | 'no' | 'fleet' | 'unknown';
 
+/**
+ * Who runs a contract that has to sign. Keyholder follows contracts that sign for
+ * contracts for a few steps, until it reaches accounts or cannot read further.
+ */
+export interface Controller {
+  /** The contract that has to sign. */
+  contractId: string;
+  /**
+   * `simulation`: a call on this contract replaced, or scheduled, the inspected contract's code.
+   * `getters`: the contract's own read functions report its signers and threshold.
+   * `storage`: role names in its storage. Not proven.
+   */
+  basis: 'simulation' | 'getters' | 'storage' | 'none';
+  /** Who runs it, in one phrase: "1 key", "3 of 5 signers". */
+  by: string;
+  signers: ProofSigner[];
+  fn?: string;
+  delaySeconds?: number;
+  detail: string;
+  txXdr?: string;
+}
+
 /** How Keyholder knows who can change the code. */
 export type Basis =
   /** An upgrade call was simulated on the live contract. */
@@ -239,6 +261,8 @@ export interface ContractReport {
   powers: Power[];
   /** Empty when the code cannot change or the contract follows a CAP-85 owner. */
   proofs: UpgradeProof[];
+  /** Filled when a contract has to sign: who runs that contract, and so on. */
+  controllers: Controller[];
   readiness: Check[];
   standards: StandardLine[];
   evidence: Evidence[];

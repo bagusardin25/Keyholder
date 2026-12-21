@@ -1,17 +1,17 @@
 {
-  "analyzerVersion": "0.3.0",
+  "analyzerVersion": "0.4.0",
   "network": "mainnet",
   "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
-  "asOfLedger": 66119630,
+  "asOfLedger": 66120017,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T21:45:49.878Z",
+  "fetchedAt": "2026-12-21T22:18:02.374Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
     "wasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439"
   },
   "instance": {
-    "lastModifiedLedger": 66119626,
+    "lastModifiedLedger": 66119986,
     "storageKeys": [
       "\"admin\"",
       "\"assets\"",
@@ -498,6 +498,7 @@
       "detail": "Simulated update_contract() on the live contract: the node replaced the code in that same call. It asked for one signature, and the contract picks the signer itself, so no other address can stand in."
     }
   ],
+  "controllers": [],
   "readiness": [
     {
       "id": "interface-protocol",
@@ -523,7 +524,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67233688, about 64 day(s) from ledger 66119630, unless someone extends it.",
+      "detail": "Instance is live until ledger 67233688, about 64 day(s) from ledger 66120017, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -619,12 +620,12 @@
       "url": "https://stellar.expert/explorer/public/contract/CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M"
     },
     {
-      "label": "Ledger 66119630 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66119630"
+      "label": "Ledger 66120017 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66120017"
     },
     {
-      "label": "Instance last modified at ledger 66119626",
-      "url": "https://stellar.expert/explorer/public/ledger/66119626"
+      "label": "Instance last modified at ledger 66119986",
+      "url": "https://stellar.expert/explorer/public/ledger/66119986"
     }
   ],
   "notes": [],

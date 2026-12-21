@@ -125,7 +125,10 @@ export default function ReportPage() {
             <li>“1 key” means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.</li>
             <li>A waiting time is the one the contract applies now. It may have ways to change or skip it, such as an emergency mode.</li>
             <li>Where a contract collects approvals, the proof covers who can start an upgrade, not how many must approve it.</li>
-            <li>When another contract has to sign, Keyholder names it but does not yet read who controls that contract.</li>
+            <li>
+              When another contract has to sign, Keyholder follows it up to three steps. A step counts as proven only if a simulated call on that contract
+              changes the inspected contract’s code; otherwise it says “likely” or “could not read”.
+            </li>
             <li>No safety score. A fact here is not an accusation; each project can explain its choices.</li>
           </ul>
         </div>
