@@ -69,7 +69,7 @@ export function findAddresses(
       break;
     }
     case 'scvVec':
-      (v.vec ?? []).forEach((x, i) => findAddresses(x, [...path, String(i)], out));
+      for (const [i, x] of (v.vec ?? []).entries()) findAddresses(x, [...path, String(i)], out);
       break;
     case 'scvMap':
       for (const e of v.map ?? []) findAddresses(e.val, [...path, renderScVal(e.key)], out);

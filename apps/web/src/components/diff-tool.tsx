@@ -305,6 +305,7 @@ function ChangeRow({ sign, change }: { sign: '+' | '-' | '~'; change: Change }) 
     <li className="flex gap-3 px-5 py-3 text-[14px]">
       <span
         className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] ${tone}`}
+        role="img"
         aria-label={sign === '+' ? 'added' : sign === '-' ? 'removed' : 'changed'}
       >
         <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />

@@ -15,6 +15,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: these are toggle buttons, not fields of a form
     <div
       role="group"
       aria-label={label}

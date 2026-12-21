@@ -73,7 +73,7 @@ export async function readExecutableTag(
   const key = contractDataKey(owner, xdr.ScVal.scvExecutableTag(tag), 'persistent');
   const res = await rpc.call((s) => s.getLedgerEntries(key));
   const entry = res.entries[0];
-  if (!entry || entry.val.type !== 'contractData') return undefined;
+  if (entry?.val.type !== 'contractData') return undefined;
   const v = entry.val.contractData.val;
   if (v.type === 'scvBytes') return Buffer.from(v.bytes.value).toString('hex');
   return undefined;

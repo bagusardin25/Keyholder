@@ -70,7 +70,7 @@ function pattern(value: string): { cells: boolean[]; hue: number } {
   const half: boolean[] = [];
   for (let i = 0; i < 15; i++) half.push((next() & 3) !== 0 ? (next() & 1) === 1 : false);
   // Guarantee a visible mark: at least 4 of the 15 independent cells are on.
-  if (half.filter(Boolean).length < 4) [1, 6, 7, 12].forEach((i) => (half[i] = true));
+  if (half.filter(Boolean).length < 4) for (const i of [1, 6, 7, 12]) half[i] = true;
   const cells: boolean[] = [];
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 5; col++) {
