@@ -4,7 +4,7 @@ import { Networks, rpc } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
 import { buildArgs, NO_ROLE_CALLER, proveFleet, proveUpgrades, readOutcome, type SimOutcome } from '../src/proof.ts';
 import { standardsChecklist } from '../src/standards.ts';
-import { mainHolder, summarize } from '../src/summary.ts';
+import { describeControl, mainHolder, summarize } from '../src/summary.ts';
 import type { CodeFacts, Control, Fn, Power, UpgradeProof } from '../src/types.ts';
 
 /* ---------- Real RPC responses, recorded on mainnet ---------- */
@@ -157,6 +157,17 @@ describe('proveUpgrades', () => {
     expect(proofs[1]).toMatchObject({ signers: [ADMIN], rejectedCallers: [PAUSER], delaySeconds: 259_200 });
   });
 
+  it('marks a finishing call that works now as a prepared upgrade, and still proves the first step', async () => {
+    const code = codeWith([fn('apply_upgrade', [callerArg]), fn('commit_upgrade', [callerArg, hashArg])], ['apply_upgrade']);
+    const proofs = await prove(code, [ADMIN], (name, c) =>
+      c !== ADMIN ? REJECTED : name === 'apply_upgrade' ? REPLACED(ADMIN) : { ok: true, signers: [ADMIN], replacedCode: false, delaySeconds: 259_200 },
+    );
+    expect(proofs.map((p) => [p.fn, p.step, p.status, Boolean(p.pending)])).toEqual([
+      ['apply_upgrade', 'replace', 'proven', true],
+      ['commit_upgrade', 'propose', 'proven', false],
+    ]);
+  });
+
   it('does not simulate a call whose arguments it cannot fill', async () => {
     const [p] = await prove(codeWith([fn('upgrade', [hashArg, { name: 'cfg', type: 'Config' }])], ['upgrade']), [ADMIN], () => {
       throw new Error('must not be called');
@@ -231,6 +242,38 @@ describe('summary and standards with proofs', () => {
     const proofs = [proof({ step: 'propose', delaySeconds: 172_800, signers: [{ address: PAUSER, control: key }] })];
     expect(summarize(wasm, code, powers, proofs)).toMatchObject({ basis: 'simulation', changedBy: '1 key, after 2 days' });
     expect(line('timelock', proofs).status).toBe('met');
+  });
+
+  it('does not say that whoever starts an upgrade can finish it, when others must approve', () => {
+    const proofs = [proof({ fn: 'propose_upgrade', step: 'propose', delaySeconds: 86_400, signers: [{ address: PAUSER, control: key }] })];
+    const voting = codeWith([fn('propose_upgrade', [hashArg]), fn('approve_upgrade', [callerArg])], []);
+    voting.capabilities.replace_code = true;
+    const s = summarize(wasm, voting, powers, proofs);
+    expect(s.changedBy).toBe('1 key to start, more may have to approve, after 1 day');
+    expect(s.headline).toContain('approve_upgrade()');
+    const path = standardsChecklist({ executable: wasm, code: voting, functions: voting.functions, powers, proofs }).find((l) => l.id === 'upgrade-path')!;
+    expect(path.status).toBe('unknown');
+  });
+
+  it('puts the general rule first and mentions a prepared upgrade', () => {
+    const proofs = [
+      proof({ fn: 'apply_upgrade', pending: true, signers: [{ address: PAUSER, control: key }] }),
+      proof({ fn: 'commit_upgrade', step: 'propose', delaySeconds: 259_200, signers: [{ address: PAUSER, control: key }] }),
+    ];
+    const s = summarize(wasm, code, powers, proofs);
+    expect(s.changedBy).toBe('1 key, after 3 days');
+    expect(s.headline).toContain('An upgrade is already prepared: 1 key can finish it now via apply_upgrade().');
+  });
+
+  it('does not present finishing a prepared upgrade as the general rule', () => {
+    const s = summarize(wasm, code, powers, [proof({ fn: 'apply_upgrade', pending: true, signers: [{ address: PAUSER, control: key }] })]);
+    expect(s.changedBy).toBe('1 key, to finish a prepared upgrade');
+    expect(s.headline).toBe('An upgrade is already prepared, and 1 key can finish it now via apply_upgrade().');
+  });
+
+  it('says when a timelock counts its delay in ledgers', () => {
+    const c: Control = { type: 'contract', contractKind: 'timelock', reason: '', delayLedgers: 12, delaySeconds: 60 };
+    expect(describeControl(c)).toBe('a timelock contract (delay of 12 ledgers, about 1 min)');
   });
 
   it('says that a fleet owner changes every contract on the tag', () => {

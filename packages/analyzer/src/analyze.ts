@@ -1,9 +1,9 @@
 /** `inspectContract`: one contract ID in, one ContractReport out. */
 import { StrKey } from '@stellar/stellar-sdk';
-import { analyzeWasm } from './code.ts';
+import { readCode } from './code-cache.ts';
 import type { SpecUnion } from './contract-meta.ts';
 import { SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
-import { readExecutableTag, readInstance, readNetworkProtocol, readWasm, simulateRead } from './ledger.ts';
+import { readExecutableTag, readInstance, readNetworkProtocol, simulateRead } from './ledger.ts';
 import { explorerUrl, FallbackRpc, NETWORKS, type RpcOptions } from './network.ts';
 import {
   addressesFromStorage,
@@ -30,7 +30,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.2.0';
+export const ANALYZER_VERSION = '0.3.0';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -46,6 +46,8 @@ export interface InspectOptions extends RpcOptions {
   network: Network;
   /** Keyholder's own demo contracts. This only adds a label to the report; they are read like any other contract. */
   fixtures?: FixtureLabel[];
+  /** Pass the same map to many calls in one run, so an account that controls many contracts is read once. */
+  controls?: Map<string, Promise<Control>>;
 }
 
 export async function inspectContract(contractId: string, opts: InspectOptions): Promise<ContractReport> {
@@ -73,7 +75,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   let code: CodeFacts | undefined;
   let unions: SpecUnion[] = [];
   if (codeHash) {
-    const { metaRaw, ...facts } = analyzeWasm(await readWasm(rpc, codeHash));
+    const { metaRaw, ...facts } = await readCode(rpc, codeHash);
     code = facts;
     unions = metaRaw.unions;
     if (metaRaw.undecodable.length) notes.push(`Could not decode: ${metaRaw.undecodable.join(', ')}.`);
@@ -92,7 +94,12 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   const controls = new Map<string, Control>();
   const resolveAll = async (addresses: string[]) => {
     const todo = [...new Set(addresses)].filter((a) => !controls.has(a));
-    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await resolveControl(rpc, a)] as const))) controls.set(a, c);
+    const read = (a: string) => {
+      const shared = opts.controls?.get(a) ?? resolveControl(rpc, a);
+      opts.controls?.set(a, shared);
+      return shared;
+    };
+    for (const [a, c] of await Promise.all(todo.map(async (a) => [a, await read(a)] as const))) controls.set(a, c);
   };
   const resolvingFound = resolveAll(unique.map((p) => p.address));
 
@@ -189,7 +196,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
 async function proveOwner(rpc: FallbackRpc, owner: string, tag: string, wasmHash: string): Promise<RawProof[]> {
   const inst = await readInstance(rpc, owner);
   if (inst.executable.kind !== 'wasm') return [];
-  const { metaRaw, ...code } = analyzeWasm(await readWasm(rpc, inst.executable.wasmHash));
+  const { metaRaw, ...code } = await readCode(rpc, inst.executable.wasmHash);
   const persistent = await findPersistentPowers(rpc, owner, metaRaw.unions);
   return proveFleet({
     contractId: owner,

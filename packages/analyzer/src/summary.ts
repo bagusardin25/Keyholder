@@ -14,7 +14,8 @@ export function describeControl(c: Control): string {
     case 'contract':
       switch (c.contractKind) {
         case 'timelock':
-          return c.delaySeconds !== undefined ? `a timelock contract (${formatDelay(c.delaySeconds)} delay)` : 'a timelock contract';
+          if (c.delaySeconds === undefined) return 'a timelock contract';
+          return c.delayLedgers === undefined ? `a timelock contract (${formatDelay(c.delaySeconds)} delay)` : `a timelock contract (delay of ${c.delayLedgers} ledgers, about ${formatDelay(c.delaySeconds)})`;
         case 'custom_account':
           return 'a custom account contract';
         case 'multisig':
@@ -44,11 +45,23 @@ export function describeSigners(signers: ProofSigner[]): string {
   return [...new Set(signers.map((s) => describeControl(s.control)))].join(' and ');
 }
 
-/** Proofs that name who authorizes an upgrade. Proofs of the final step win over proposals. */
+/**
+ * Proofs that name who authorizes an upgrade. A call that takes new code and replaces it wins;
+ * then the call that starts an upgrade; finishing one that is already prepared comes last.
+ */
 export function provenPaths(proofs: UpgradeProof[]): UpgradeProof[] {
   const proven = proofs.filter((p) => p.status === 'proven');
-  const final = proven.filter((p) => p.step === 'replace');
-  return final.length ? final : proven;
+  const direct = proven.filter((p) => p.step === 'replace' && !p.pending);
+  if (direct.length) return direct;
+  const started = proven.filter((p) => p.step === 'propose');
+  return started.length ? started : proven;
+}
+
+const APPROVAL = /(approve|confirm|vote|sign)\w*(upgrade|proposal|wasm)|(upgrade|proposal)\w*(approve|confirm|vote)/;
+
+/** A function that collects further approvals for an upgrade, so whoever starts one cannot finish it alone. */
+export function approvalFunction(code: CodeFacts | undefined): string | undefined {
+  return code?.functions.find((f) => APPROVAL.test(f.name))?.name;
 }
 
 /** Waiting period of a proven two-step upgrade; the shortest one if there are several. */
@@ -151,9 +164,25 @@ export function summarize(executable: Executable, code: CodeFacts | undefined, p
     }
     if (proven[0]!.step === 'propose') {
       const delay = proposalDelay(proofs);
-      if (delay === undefined) return { ...base, headline: `${subject} can start replacing this contract’s code via ${fns}. The change is a separate step; no waiting time was found.` };
-      const wait = formatDelay(delay);
-      return { ...base, changedBy: `${signedBy}, after ${wait}`, headline: `${subject} can replace this contract’s code, but only after waiting about ${wait}, started via ${fns}.` };
+      const wait = delay === undefined ? '' : formatDelay(delay);
+      const approve = approvalFunction(code);
+      const ready = proofs.find((p) => p.status === 'proven' && p.pending);
+      const by = approve ? `${signedBy} to start, more may have to approve` : signedBy;
+      return {
+        ...base,
+        changedBy: wait ? `${by}, after ${wait}` : by,
+        headline: [
+          `${subject} can start replacing this contract’s code via ${fns}.`,
+          wait ? `The change then has to wait about ${wait}.` : 'The change is a separate step; no waiting time was found.',
+          approve ? `The contract also has ${approve}(), so more signatures may be needed.` : '',
+          ready ? `An upgrade is already prepared: ${describeSigners(ready.signers)} can finish it now via ${ready.fn}().` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      };
+    }
+    if (proven.every((p) => p.pending)) {
+      return { ...base, changedBy: `${signedBy}, to finish a prepared upgrade`, headline: `An upgrade is already prepared, and ${signedBy} can finish it now via ${fns}.` };
     }
     // A contract in between may enforce its own delay, so "at once" is only said about accounts.
     const viaContract = controls.some((c) => c.type === 'contract' && c.delaySeconds === undefined);
