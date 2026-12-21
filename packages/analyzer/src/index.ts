@@ -5,6 +5,6 @@ export { diffCode, DEFAULT_POLICY, type DiffPolicy } from './diff.ts';
 export { classifyAccount, SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
 export { NETWORKS, explorerUrl, horizonAccountUrl, FallbackRpc, type NetworkConfig } from './network.ts';
 export { NO_ROLE_CALLER } from './proof.ts';
-export { describeControl, describeSigners, formatDelay, mainHolder, proposalDelay, provenPaths, short } from './summary.ts';
+export { approvalFunction, describeControl, describeSigners, formatDelay, mainHolder, proposalDelay, provenPaths, short } from './summary.ts';
 export { SDF_STANDARDS_URL } from './standards.ts';
 export { parseWasm, isWasm, WasmFormatError } from './wasm.ts';

@@ -1,6 +1,38 @@
-import { mainHolder, provenPaths, type ContractReport } from '@keyholder/analyzer';
-import { RECORDED_REPORTS } from '@/data/recorded/reports';
-import { RECORDED_AT, labelFor } from './recorded';
+import type { ContractReport, Control } from '@keyholder/analyzer';
+import mainnet from '../../../../evidence/mainnet-report.json';
+
+/** One contract as `pnpm report:mainnet` wrote it (scripts/report-mainnet.ts). */
+export interface MainnetRow {
+  contractId: string;
+  name: string;
+  domain: string;
+  kind: ContractReport['executable']['kind'];
+  wasmHash?: string;
+  codeCanChange: ContractReport['summary']['codeCanChange'];
+  changedBy: string;
+  basis: ContractReport['summary']['basis'];
+  signer: { address: string; type: Control['type']; required?: number; total?: number; contractKind?: string }[];
+  upgradeFn?: string;
+  delaySeconds?: number;
+  approvalFn?: string;
+  preparedFn?: string;
+  interfaceProtocol?: number;
+  asOfLedger: number;
+}
+
+/** Contracts of one domain that get the same answer. */
+export interface Setup {
+  answer: string;
+  kind: 'one_signature' | 'one_signature_wait' | 'several' | 'contract' | 'fixed' | 'network' | 'unproven' | 'other';
+  proven: boolean;
+  contracts: { contractId: string; name: string }[];
+}
+
+export interface Protocol {
+  domain: string;
+  contracts: number;
+  setups: Setup[];
+}
 
 export interface Bucket {
   key: string;
@@ -10,89 +42,99 @@ export interface Bucket {
 
 export interface EcosystemReport {
   title: string;
-  /** The preview uses Keyholder's recorded sample; the full report (≥ 30 contracts) is generated in P7. */
-  scope: 'preview_sample' | 'full';
-  recordedAt: string;
+  createdAt: string;
+  list: { source: string; commit: string; listed: number; withDomain: number };
   ledgerRange: [number, number];
-  total: number;
-  codeChange: Bucket[];
-  holderControl: Bucket[];
-  /** Of the contracts whose code can be replaced: how many answers a simulation proved. */
+  contracts: number;
+  unread: number;
+  /** Contracts whose code can be replaced. */
+  replaceable: number;
+  /** Of those: the simulation proved who starts or makes the change. */
   proven: number;
-  /** Of those: how many need the signature of just one key. */
-  oneKey: number;
+  /** Domains with at least one replaceable contract. */
+  protocolsReplaceable: number;
+  /** Domains where a single signature is enough to replace the code of at least one contract at once. */
+  protocolsOneSignature: number;
+  /** Domains where every replaceable contract has a proven waiting time or a timelock contract in between. */
+  protocolsAllWait: number;
+  protocols: Protocol[];
+  byAnswer: Bucket[];
   interfaceProtocol: Bucket[];
-  rows: {
-    contractId: string;
-    network: ContractReport['network'];
-    label: string;
-    labelSource: string;
-    kind: string;
-    codeCanChange: ContractReport['summary']['codeCanChange'];
-    changedBy: string;
-    proven: boolean;
-    privileged: number;
-    interfaceProtocol?: number;
-    asOfLedger: number;
-  }[];
 }
 
-function count<T extends string>(items: T[], labels: Record<T, string>): Bucket[] {
-  return (Object.keys(labels) as T[]).map((k) => ({ key: k, label: labels[k], count: items.filter((x) => x === k).length }));
+function kindOf(r: MainnetRow): Setup['kind'] {
+  if (r.kind === 'stellar_asset') return 'network';
+  if (r.codeCanChange === 'no') return 'fixed';
+  if (r.basis !== 'simulation') return 'unproven';
+  if (r.signer.some((s) => s.type === 'contract')) return 'contract';
+  if (r.signer.some((s) => s.type === 'multisig')) return 'several';
+  // Others may have to approve this upgrade, or it only finishes one that is already prepared.
+  // Neither shows that one signature is enough in general, so neither is counted as that.
+  if (r.approvalFn || (r.preparedFn && r.delaySeconds === undefined)) return 'other';
+  if (r.signer.some((s) => s.type === 'single_key')) return r.delaySeconds === undefined ? 'one_signature' : 'one_signature_wait';
+  return 'other';
 }
 
-export function buildEcosystemReport(reports: ContractReport[] = RECORDED_REPORTS): EcosystemReport {
-  const holderKinds = reports.map((r) => {
-    const h = mainHolder(r);
-    if (!h) return 'none' as const;
-    const t = h.control.type;
-    return t === 'not_activated' ? ('unknown' as const) : t;
+const waits = (r: MainnetRow) => r.delaySeconds !== undefined || r.signer.some((s) => s.contractKind === 'timelock');
+
+const ANSWER: Record<Setup['kind'], string> = {
+  one_signature: 'One signature, at once',
+  one_signature_wait: 'One signature, after a wait',
+  several: 'Several signatures',
+  contract: 'Another contract has to sign',
+  other: 'Other: approvals, a prepared upgrade or an inactive account',
+  unproven: 'Can change, signer not proven',
+  fixed: 'Nobody: the code is fixed',
+  network: 'Only the network (built-in asset contract)',
+};
+/** Order of concern, used to sort protocols and setups. */
+const RANK = Object.keys(ANSWER) as Setup['kind'][];
+
+function build(): EcosystemReport {
+  const rows = mainnet.rows as MainnetRow[];
+  const byDomain = new Map<string, MainnetRow[]>();
+  for (const r of rows) {
+    // The list has both matrixdock.com and www.matrixdock.com; that is one project.
+    const domain = r.domain.replace(/^www\./, '');
+    byDomain.set(domain, [...(byDomain.get(domain) ?? []), r]);
+  }
+
+  const protocols = [...byDomain].map(([domain, xs]): Protocol => {
+    const setups = new Map<string, Setup>();
+    for (const r of xs) {
+      const kind = kindOf(r);
+      const answer = kind === 'fixed' || kind === 'network' ? ANSWER[kind] : r.changedBy;
+      const s = setups.get(answer) ?? { answer, kind, proven: r.basis === 'simulation', contracts: [] };
+      s.contracts.push({ contractId: r.contractId, name: r.name });
+      setups.set(answer, s);
+    }
+    return { domain, contracts: xs.length, setups: [...setups.values()].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.contracts.length - a.contracts.length) };
   });
-  const protocols = [...new Set(reports.flatMap((r) => (r.code?.interfaceProtocol !== undefined ? [r.code.interfaceProtocol] : [])))].sort((a, b) => a - b);
-  const ledgers = reports.map((r) => r.asOfLedger);
-  const provenReports = reports.filter((r) => r.summary.basis === 'simulation');
+  const first = (p: Protocol) => RANK.indexOf(p.setups[0]!.kind);
+  protocols.sort((a, b) => first(a) - first(b) || b.contracts - a.contracts || a.domain.localeCompare(b.domain));
+
+  const replaceable = rows.filter((r) => r.codeCanChange !== 'no');
+  const withReplaceable = [...byDomain.values()].filter((xs) => xs.some((r) => r.codeCanChange !== 'no'));
+  const kinds = rows.map(kindOf);
+  const versions = [...new Set(rows.flatMap((r) => (r.interfaceProtocol !== undefined ? [r.interfaceProtocol] : [])))].sort((a, b) => a - b);
+  const ledgers = rows.map((r) => r.asOfLedger);
   return {
-    title: 'State of Soroban upgrade powers — December 2026',
-    scope: 'preview_sample',
-    recordedAt: RECORDED_AT,
+    title: 'State of Soroban upgrade powers, December 2026',
+    createdAt: mainnet.createdAt,
+    list: mainnet.list,
     ledgerRange: [Math.min(...ledgers), Math.max(...ledgers)],
-    total: reports.length,
-    codeChange: count(
-      reports.map((r) => r.summary.codeCanChange),
-      { yes: 'Code can be replaced', no: 'Code is fixed', fleet: 'Follows a CAP-85 fleet owner', unknown: 'Could not tell' },
-    ),
-    holderControl: count(holderKinds, {
-      single_key: 'One key',
-      multisig: 'Several keys (m of n)',
-      locked: 'Locked account',
-      contract: 'Another contract',
-      unknown: 'Unidentified',
-      none: 'No role holder found',
-    }),
-    proven: provenReports.length,
-    oneKey: provenReports.filter((r) => provenPaths(r.proofs).some((p) => p.signers.length === 1 && p.signers[0]!.control.type === 'single_key')).length,
-    interfaceProtocol: protocols.map((p) => ({
-      key: String(p),
-      label: `Protocol ${p}`,
-      count: reports.filter((r) => r.code?.interfaceProtocol === p).length,
-    })),
-    rows: reports.map((r) => {
-      const entry = labelFor(r.network, r.contractId);
-      const fns = r.code?.functions ?? r.builtin?.functions ?? [];
-      const row: EcosystemReport['rows'][number] = {
-        contractId: r.contractId,
-        network: r.network,
-        label: entry?.label ?? r.contractId,
-        labelSource: entry?.labelSource ?? '',
-        kind: r.executable.kind === 'wasm' ? 'Wasm' : r.executable.kind === 'stellar_asset' ? 'SAC' : 'CAP-85 ref',
-        codeCanChange: r.summary.codeCanChange,
-        changedBy: r.summary.changedBy,
-        proven: r.summary.basis === 'simulation',
-        privileged: fns.filter((f) => f.privileged).length,
-        asOfLedger: r.asOfLedger,
-      };
-      if (r.code?.interfaceProtocol !== undefined) row.interfaceProtocol = r.code.interfaceProtocol;
-      return row;
-    }),
+    contracts: rows.length,
+    unread: mainnet.unread.length,
+    replaceable: replaceable.length,
+    proven: replaceable.filter((r) => r.basis === 'simulation').length,
+    protocolsReplaceable: withReplaceable.length,
+    protocolsOneSignature: withReplaceable.filter((xs) => xs.some((r) => kindOf(r) === 'one_signature')).length,
+    protocolsAllWait: withReplaceable.filter((xs) => xs.filter((r) => r.codeCanChange !== 'no').every(waits)).length,
+    protocols,
+    byAnswer: RANK.map((k) => ({ key: k, label: ANSWER[k], count: kinds.filter((x) => x === k).length })),
+    interfaceProtocol: versions.map((v) => ({ key: String(v), label: `Protocol ${v}`, count: rows.filter((r) => r.interfaceProtocol === v).length })),
   };
 }
+
+let cached: EcosystemReport | undefined;
+export const buildEcosystemReport = (): EcosystemReport => (cached ??= build());

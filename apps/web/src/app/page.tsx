@@ -165,13 +165,11 @@ export default function InspectPage() {
   );
   const heroExamples = chips.map((c) => c.example);
 
-  const sample = buildEcosystemReport();
-  const bucket = (list: { key: string; count: number }[], key: string) => list.find((b) => b.key === key)?.count ?? 0;
-  const replaceable = bucket(sample.codeChange, 'yes');
+  const eco = buildEcosystemReport();
   const stats = [
-    { label: 'Code can be replaced', count: replaceable, of: sample.total, note: 'an exported function reaches a host call that swaps the Wasm' },
-    { label: 'Signer proven', count: sample.proven, of: replaceable, note: 'a simulated upgrade showed whose signature it takes' },
-    { label: 'One key is enough', count: sample.oneKey, of: replaceable, note: 'the ledger asks for a single signature' },
+    { label: 'Code can be replaced', count: eco.replaceable, of: eco.contracts, note: 'contracts with a function that swaps the Wasm' },
+    { label: 'Signer proven', count: eco.proven, of: eco.replaceable, note: 'of those, a simulated upgrade showed whose signature it takes' },
+    { label: 'One signature is enough', count: eco.protocolsOneSignature, of: eco.protocolsReplaceable, note: 'projects where one key can replace a contract’s code at once' },
   ];
 
   return (
@@ -259,9 +257,9 @@ export default function InspectPage() {
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line ring-1 ring-line lg:grid-cols-4">
               <div className="bg-surface p-4 sm:p-5">
                 <dt className="eyebrow">Contracts read</dt>
-                <dd className="mt-3 font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[58px]">{sample.total}</dd>
+                <dd className="mt-3 font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[58px]">{eco.contracts}</dd>
                 <dd className="mt-3 text-[12.5px] leading-snug text-ink-2">
-                  mainnet ledgers {ledger(sample.ledgerRange[0])}–{ledger(sample.ledgerRange[1])}
+                  from {eco.protocols.length} projects, mainnet ledgers {ledger(eco.ledgerRange[0])}–{ledger(eco.ledgerRange[1])}
                 </dd>
               </div>
               {stats.map((s) => (
@@ -282,8 +280,8 @@ export default function InspectPage() {
               ))}
             </dl>
             <p className="mt-3 text-[13px] text-ink-2">
-              A preview sample of {sample.total} recorded mainnet contracts, too few to describe the ecosystem.{' '}
-              <ArrowLink href="/report">Per-contract table and method in Report</ArrowLink>
+              Every contract with a web domain in StellarExpert’s public directory, not all of Stellar.{' '}
+              <ArrowLink href="/report">Every project, and the method, in Report</ArrowLink>
             </p>
           </Reveal>
         </section>
@@ -356,7 +354,7 @@ export default function InspectPage() {
               href="/report"
               className="btn btn-secondary"
             >
-              See the {sample.total}-contract sample <ArrowRight aria-hidden="true" className="size-4" />
+              See the {eco.contracts}-contract report <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </section>

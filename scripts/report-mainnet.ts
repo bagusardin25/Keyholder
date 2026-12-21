@@ -1,0 +1,131 @@
+/**
+ * Reads every mainnet contract in data/mainnet-contracts.json that belongs to a named domain
+ * and writes evidence/mainnet-report.json, which the Report page shows. Read-only: upgrades
+ * are simulated, never signed or sent. Takes several minutes on public RPC endpoints.
+ *
+ *   pnpm report:mainnet
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ANALYZER_VERSION, approvalFunction, inspectContract, KeyholderError, mainHolder, proposalDelay, provenPaths, type ContractReport, type Control } from '@keyholder/analyzer';
+
+const root = join(import.meta.dirname, '..');
+/** Gentle on the free public endpoints. */
+const PARALLEL = 4;
+const ATTEMPTS = 4;
+
+interface Listed {
+  contractId: string;
+  name: string;
+  domain: string | null;
+  tags: string[];
+}
+
+export interface ReportRow {
+  contractId: string;
+  name: string;
+  domain: string;
+  kind: ContractReport['executable']['kind'];
+  wasmHash?: string;
+  codeCanChange: ContractReport['summary']['codeCanChange'];
+  changedBy: string;
+  basis: ContractReport['summary']['basis'];
+  /** What signs: an account (with the signatures it needs), a contract, or nothing that was found. */
+  signer: { address: string; type: Control['type']; required?: number; total?: number; contractKind?: string }[];
+  upgradeFn?: string;
+  delaySeconds?: number;
+  /** The contract collects approvals, so whoever starts an upgrade may not be able to finish it. */
+  approvalFn?: string;
+  /** An upgrade is already prepared on the ledger, and this function finishes it now. */
+  preparedFn?: string;
+  interfaceProtocol?: number;
+  asOfLedger: number;
+}
+
+const list = JSON.parse(await readFile(join(root, 'data', 'mainnet-contracts.json'), 'utf8')) as { source: string; commit: string; contracts: Listed[] };
+const targets = list.contracts.filter((c): c is Listed & { domain: string } => c.domain !== null);
+const controls = new Map<string, Promise<Control>>();
+
+const rows: ReportRow[] = [];
+const unread: { contractId: string; name: string; domain: string; reason: string }[] = [];
+let next = 0;
+let done = 0;
+const started = Date.now();
+
+async function read(c: Listed & { domain: string }): Promise<void> {
+  let reason = '';
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      const r = await inspectContract(c.contractId, { network: 'mainnet', controls });
+      // A lookup that failed is not an answer. Read it again instead of reporting "unknown".
+      const flaky = r.notes.some((n) => n.startsWith('The upgrade could not be simulated')) || r.powers.some((p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason));
+      if (flaky && attempt < ATTEMPTS) {
+        for (const p of r.powers) if (p.control.type === 'unknown') controls.delete(p.address);
+        throw new Error(r.notes[0] ?? 'a signer account could not be read');
+      }
+      rows.push(toRow(c, r));
+      return;
+    } catch (e) {
+      reason = e instanceof Error ? e.message : String(e);
+      if (e instanceof KeyholderError && e.code === 'not_found') break;
+      await new Promise((ok) => setTimeout(ok, 1500 * attempt));
+    }
+  }
+  unread.push({ contractId: c.contractId, name: c.name, domain: c.domain, reason: reason.slice(0, 200) });
+}
+
+function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
+  const proofs = provenPaths(r.proofs);
+  const holder = mainHolder(r);
+  const signers = proofs.length ? proofs.flatMap((p) => p.signers) : r.summary.codeCanChange === 'no' || !holder ? [] : [{ address: holder.address, control: holder.control }];
+  const seen = new Set<string>();
+  const row: ReportRow = {
+    contractId: c.contractId,
+    name: c.name,
+    domain: c.domain,
+    kind: r.executable.kind,
+    codeCanChange: r.summary.codeCanChange,
+    changedBy: r.summary.changedBy,
+    basis: r.summary.basis,
+    signer: signers
+      .filter((s) => !seen.has(s.address) && seen.add(s.address))
+      .map(({ address, control: k }) => ({
+        address,
+        type: k.type,
+        ...(k.type === 'multisig' || k.type === 'single_key' ? { required: k.required, total: k.total } : {}),
+        ...(k.type === 'contract' ? { contractKind: k.contractKind } : {}),
+      })),
+    asOfLedger: r.asOfLedger,
+  };
+  if (r.code) row.wasmHash = r.code.wasmHash;
+  if (r.code?.interfaceProtocol !== undefined) row.interfaceProtocol = r.code.interfaceProtocol;
+  const fn = proofs[0]?.fn ?? r.code?.upgradePaths[0]?.fn;
+  if (fn) row.upgradeFn = fn;
+  const delay = proposalDelay(r.proofs);
+  if (delay !== undefined) row.delaySeconds = delay;
+  const approve = approvalFunction(r.code);
+  if (approve && proofs.some((p) => p.step === 'propose')) row.approvalFn = approve;
+  const prepared = r.proofs.find((p) => p.status === 'proven' && p.pending);
+  if (prepared) row.preparedFn = prepared.fn;
+  return row;
+}
+
+console.log(`Reading ${targets.length} contracts from ${list.source} at ${list.commit}…`);
+await Promise.all(
+  Array.from({ length: PARALLEL }, async () => {
+    while (next < targets.length) {
+      await read(targets[next++]!);
+      if (++done % 25 === 0) console.log(`${done}/${targets.length}  ${Math.round((Date.now() - started) / 1000)} s  unread ${unread.length}`);
+    }
+  }),
+);
+
+const order = new Map(targets.map((t, i) => [t.contractId, i]));
+rows.sort((a, b) => order.get(a.contractId)! - order.get(b.contractId)!);
+await mkdir(join(root, 'evidence'), { recursive: true });
+await writeFile(
+  join(root, 'evidence', 'mainnet-report.json'),
+  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: targets.length }, unread, rows }, null, 1)}\n`,
+);
+console.log(`Wrote evidence/mainnet-report.json: ${rows.length} read, ${unread.length} unread, ${Math.round((Date.now() - started) / 1000)} s`);
+process.exit(0);

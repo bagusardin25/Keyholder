@@ -1,11 +1,11 @@
 {
-  "analyzerVersion": "0.2.0",
+  "analyzerVersion": "0.3.0",
   "network": "mainnet",
   "contractId": "CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV",
-  "asOfLedger": 66118643,
+  "asOfLedger": 66119631,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T20:23:28.504Z",
-  "rpcUrl": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+  "fetchedAt": "2026-12-21T21:45:51.175Z",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "stellar_asset"
   },
@@ -74,7 +74,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "warn",
-      "detail": "Instance is live until ledger 66229475, about 6 day(s) from ledger 66118643, unless someone extends it.",
+      "detail": "Instance is live until ledger 66229475, about 6 day(s) from ledger 66119631, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -170,8 +170,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CB23WRDQWGSP6YPMY4UV5C4OW5CBTXKYN3XEATG7KJEZCXMJBYEHOUOV"
     },
     {
-      "label": "Ledger 66118643 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66118643"
+      "label": "Ledger 66119631 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66119631"
     },
     {
       "label": "Instance last modified at ledger 54347121",

@@ -1,6 +1,6 @@
-import { buildEcosystemReport } from '@/lib/report';
+import mainnet from '../../../../../../evidence/mainnet-report.json';
 
-/** GET /api/report → the dated ecosystem snapshot (preview sample until the full run in P7). */
+/** GET /api/report → the mainnet report exactly as `pnpm report:mainnet` wrote it. */
 export function GET() {
-  return Response.json(buildEcosystemReport());
+  return Response.json(mainnet);
 }

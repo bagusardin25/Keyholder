@@ -48,6 +48,7 @@ export interface RawProof {
   exhaustive: boolean;
   rejectedCallers: string[];
   delaySeconds?: number;
+  pending?: boolean;
   detail: string;
   txXdr?: string;
 }
@@ -185,14 +186,21 @@ export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
   const direct = a.code.upgradePaths.filter((p) => p.via === 'direct');
   const paths = (direct.length ? direct : a.code.upgradePaths).filter((p) => !p.fn.startsWith('__')).slice(0, MAX_PATHS);
   const proofs = (await Promise.all(paths.map((p) => provePath(a, p)))).flat();
-  if (proofs.length === 0 || proofs.some((p) => p.status !== 'not_proven')) return proofs;
+  if (proofs.length === 0) return proofs;
 
-  // The last step of a two-step upgrade fails while nothing is pending, so prove the first step.
+  // The last step of a two-step upgrade takes no new code. It fails while nothing is pending, and
+  // succeeds when an upgrade is already prepared. Either way the first step shows the general rule.
   const propose = a.code.functions.find((f) => PROPOSE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'));
-  if (!propose) return proofs;
+  const takesCode = (name: string) => a.code.functions.some((f) => f.name === name && f.inputs.some((i) => i.type === 'bytes_n<32>'));
+  if (!propose || proofs.some((p) => p.status !== 'not_proven' && takesCode(p.fn))) return proofs;
   const started = await proveFunction(a, propose, 'propose');
+  for (const p of proofs) {
+    if (p.status === 'not_proven' || p.step !== 'replace') continue;
+    p.pending = true;
+    p.detail += ' It takes no new code, so an upgrade is already prepared on the ledger and this call finishes it.';
+  }
   if (started.some((p) => p.status === 'proven')) {
-    for (const p of proofs) p.detail += ` This is expected while no upgrade is pending; ${propose.name}() starts one.`;
+    for (const p of proofs.filter((x) => x.status === 'not_proven')) p.detail += ` This is expected while no upgrade is pending; ${propose.name}() starts one.`;
   }
   return [...proofs, ...started];
 }

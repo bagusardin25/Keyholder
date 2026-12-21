@@ -122,6 +122,8 @@ export type Control =
       reason: string;
       executable?: Executable;
       delaySeconds?: number;
+      /** Set when the contract counts its delay in ledgers; `delaySeconds` is then an estimate. */
+      delayLedgers?: number;
     }
   | { type: 'unknown'; reason: string };
 
@@ -160,6 +162,8 @@ export interface UpgradeProof {
   rejectedCallers: string[];
   /** For `propose`: how far ahead the time is that the call stored, i.e. the waiting period. */
   delaySeconds?: number;
+  /** For `replace`: the call takes no new code, so it finishes an upgrade that is already prepared on the ledger. */
+  pending?: boolean;
   detail: string;
   /** Unsigned transaction envelope (base64). Simulate it again to check the result. */
   txXdr?: string;

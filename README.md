@@ -15,7 +15,15 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 
 **[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: a proven 3-day wait](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
 
-> Status: **in development** for Stellar Hacks: Full Orbit (14–29 Dec 2026). Items marked *not yet* are planned, not built.
+## What it found on mainnet
+
+`pnpm report:mainnet` ran on every contract with a web domain in [StellarExpert's public directory](https://github.com/stellar-expert/public-directory): 464 contracts from 50 projects (2026-12-21). It describes that list, not all of Stellar.
+
+- The code of **287 of 464** contracts can be replaced. For **283 of those 287** the simulation proved whose signature it takes.
+- In **23 of the 36** projects with replaceable contracts, one signature is enough to replace the code of at least one contract at once.
+- In 4 of those 36 projects, every upgrade has to wait first.
+
+Results: [Report page](https://keyholder-stellar.vercel.app/report) · [`evidence/mainnet-report.json`](evidence/mainnet-report.json). Built for Stellar Hacks: Full Orbit (14–29 Dec 2026).
 
 ## Built with Stellar
 
@@ -57,6 +65,8 @@ Other commands:
 
 | Command | What it does |
 |---|---|
+| `pnpm verify` | everything below that checks: types, tests, web build, contract tests (if Rust is installed) and live answers from testnet |
+| `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 5 minutes, no key) |
 | `pnpm test` | analyzer unit tests (vitest) |
 | `pnpm typecheck` | TypeScript strict across all packages |
 | `pnpm build` | production build of the web app |
@@ -65,8 +75,6 @@ Other commands:
 | `pnpm fixtures:deploy` | deploys a fresh set of fixtures (creates and funds a testnet key in `.env` if there is none; about 6 minutes) |
 | `cd contracts && cargo test` | fixture contract tests (needs Rust) |
 | `pnpm contracts:build` | rebuilds the fixture Wasm in `fixtures/wasm` (needs Rust + Stellar CLI 30.0.1) |
-
-*not yet:* `pnpm verify`, `pnpm report:mainnet`.
 
 ## Contract IDs and transactions
 
@@ -109,7 +117,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 | Part | Status |
 |---|---|
 | Mainnet contract data | read-only, live, stamped with the ledger number |
-| Home-page example and Report page | real analyzer output saved earlier, labelled "Recorded" with its ledger; the Report is a 12-contract preview sample |
+| Home-page example and Report page | real analyzer output saved earlier, with its ledger; the Report covers 464 contracts from a public list we did not choose |
 | Diff sample | two local builds of `contracts/vault` (v1 → v2), labelled as such |
 | Testnet fixtures | contracts we wrote for the demo, labelled "Demo fixture" and read exactly like any other contract |
 | Role discovery for unusual storage layouts | key-name heuristic; shown as "not found" rather than guessed |
@@ -119,9 +127,10 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 - When a simulation cannot prove the signer, the report says "likely" and "not proven" and falls back to role names in storage.
 - "1 key" means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.
 - A waiting time is the one the contract applies now. The contract may have ways to change or skip it, such as an emergency mode.
+- Where a contract collects approvals for an upgrade, the proof covers who can start it, not how many must approve.
 - When a contract has to sign, Keyholder names it but does not yet read who controls that contract.
 - Upgrade functions with custom argument types are not simulated.
-- Timelock and multisig contracts are recognised from their function names.
+- Timelock and multisig contracts are recognised from their function names. A timelock delay stored as `u32` is read as a number of ledgers.
 - Audit-to-deployment parity is shown as "unknown" (the deployed hash and declared source are shown, not yet matched to audits).
 
 ## Prior work and credits
@@ -130,4 +139,4 @@ No code was written before 14 Dec 2026. Built with AI assistance (Claude Code). 
 
 ## License
 
-Apache-2.0 (license file added before submission).
+[Apache-2.0](LICENSE)

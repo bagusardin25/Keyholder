@@ -1,12 +1,15 @@
 /** Finds the addresses that hold power over a contract and works out who controls each one. */
 import { xdr } from '@stellar/stellar-sdk';
-import { analyzeWasm } from './code.ts';
+import { readCode } from './code-cache.ts';
 import type { SpecUnion } from './contract-meta.ts';
 import { resolveAccountControl } from './control.ts';
-import { probePersistent, readInstance, readWasm } from './ledger.ts';
+import { probePersistent, readInstance } from './ledger.ts';
 import { explorerUrl, horizonAccountUrl, type FallbackRpc } from './network.ts';
 import { findAddresses, renderScVal } from './scval.ts';
 import type { Control, Evidence, Executable, Power, Role } from './types.ts';
+
+/** Ledger close time on mainnet and testnet, used to turn ledger counts into time. */
+export const SECONDS_PER_LEDGER = 5;
 
 /** First match wins. Keys are matched case-insensitively against the rendered storage key. */
 const ROLE_PATTERNS: { re: RegExp; role: Role }[] = [
@@ -85,7 +88,7 @@ export async function classifyContract(
   if (executable.kind === 'external_ref') {
     return { type: 'contract', contractKind: 'unknown', executable, reason: `Runs code from CAP-85 owner ${executable.owner}.` };
   }
-  const code = analyzeWasm(await readWasm(rpc, executable.wasmHash));
+  const code = await readCode(rpc, executable.wasmHash);
   const names = code.functions.map((f) => f.name);
   const hasName = (re: RegExp) => names.some((n) => re.test(n));
   if (code.isCustomAccount) {
@@ -104,9 +107,15 @@ export async function classifyContract(
       reason: 'Looks like a timelock (schedule/propose + execute + delay functions). Heuristic from the spec.',
     };
     const delay = inst.storage.find((e) => /delay/i.test(renderScVal(e.key)));
-    if (delay && (delay.val.type === 'scvU64' || delay.val.type === 'scvU32')) {
-      c.delaySeconds = Number(delay.val.type === 'scvU64' ? delay.val.u64 : delay.val.u32);
+    if (delay?.val.type === 'scvU64') c.delaySeconds = Number(delay.val.u64);
+    if (delay?.val.type === 'scvU32') {
+      // OpenZeppelin's Stellar timelock, and contracts that follow it, count the delay in ledgers and store it as u32.
+      c.delayLedgers = delay.val.u32;
+      c.delaySeconds = delay.val.u32 * SECONDS_PER_LEDGER;
+      c.reason += ' Its delay is stored as a u32, which is read as a number of ledgers.';
     }
+    const bypass = names.find((n) => /bypass/.test(n));
+    if (bypass) c.reason += ` It also has ${bypass}(), which may skip the delay.`;
     return c;
   }
   if (hasName(/^(approve|confirm|sign)/) && hasName(/threshold|signers/)) {

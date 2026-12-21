@@ -2,7 +2,7 @@
  * Maps what the ledger shows to the Stellar DeFi security standards post (SDF, 2026).
  * Each line uses our own wording plus a short attributed fragment. No overall score.
  */
-import { formatDelay, hasTwoStepUpgrade, proposalDelay, provenPaths } from './summary.ts';
+import { approvalFunction, formatDelay, hasTwoStepUpgrade, proposalDelay, provenPaths } from './summary.ts';
 import type { CodeFacts, Control, Evidence, Executable, Fn, Power, StandardLine, UpgradeProof } from './types.ts';
 
 export const SDF_STANDARDS_URL = 'https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices';
@@ -29,6 +29,7 @@ export function standardsChecklist(args: {
   // Who can replace the code: proven signers when a simulation named them, else every role holder.
   const proven = provenPaths(proofs).flatMap((p) => p.signers.map((s) => s.control));
   const upgraders = proven.length ? proven : controls;
+  const approve = approvalFunction(code);
   const openToAnyone = proofs.some((p) => p.status === 'anyone' && p.step === 'replace');
   const allLocked = controls.length > 0 && controls.every((c) => c.type === 'locked');
 
@@ -56,6 +57,8 @@ export function standardsChecklist(args: {
           ? ['met', 'The bytecode has no call that replaces its code.']
           : openToAnyone
             ? ['not_met', 'In a simulation the code was replaced and no role holder had to sign.']
+            : approve && provenPaths(proofs).some((p) => p.step === 'propose')
+              ? ['unknown', `Starting an upgrade was proven, but the contract also has ${approve}(). Keyholder does not read how many approvals it needs.`]
             : (strongest(upgraders, proven.length > 0) ?? ['unknown', 'The code can change, but who authorizes it was not found.']),
     ),
   );
