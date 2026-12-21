@@ -1,5 +1,6 @@
 import 'server-only';
 import { inspectContract, KeyholderError, type ContractReport, type Network } from '@keyholder/analyzer';
+import { FIXTURE_LABELS } from '@/data/fixtures';
 import { recordedReport } from './recorded';
 
 export type ReportSource = 'live' | 'recorded';
@@ -27,7 +28,7 @@ export async function getReport(network: Network, contractId: string): Promise<S
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return { report: hit.value, source: 'live' };
   try {
-    const report = await inspectContract(contractId, { network });
+    const report = await inspectContract(contractId, { network, ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}) });
     cache.set(key, { at: Date.now(), value: report });
     return { report, source: 'live' };
   } catch (e) {

@@ -101,7 +101,7 @@ export default function ReportPage() {
             <li>“1 key” means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.</li>
             <li>A waiting time is the one the contract applies now. It may have ways to change or skip it, such as an emergency mode.</li>
             <li>When a contract has to sign, Keyholder names it but does not yet read who controls that contract.</li>
-            <li>Timelock and multisig contracts are recognised from their function names. Our own fixtures are recognised exactly.</li>
+            <li>Timelock and multisig contracts are recognised from their function names.</li>
             <li>No safety score. A fact here is not an accusation; each protocol can explain its choices.</li>
           </ul>
         </div>

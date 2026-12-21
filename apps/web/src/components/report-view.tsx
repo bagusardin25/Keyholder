@@ -163,6 +163,8 @@ function waitingTime(report: ContractReport): string {
   const delay = proposalDelay(report.proofs);
   if (delay !== undefined) return `About ${formatDelay(delay)}`;
   const proven = provenPaths(report.proofs);
+  const timelock = proven.flatMap((p) => p.signers).find((s) => s.control.type === 'contract' && s.control.delaySeconds !== undefined)?.control;
+  if (timelock?.type === 'contract' && timelock.delaySeconds !== undefined) return `${formatDelay(timelock.delaySeconds)} (timelock)`;
   const byAccounts = proven.length > 0 && proven.every((p) => p.step === 'replace' && p.signers.every((s) => s.control.type !== 'contract'));
   return byAccounts ? 'None' : 'Not known';
 }
@@ -232,7 +234,10 @@ function ProofList({ proofs }: { proofs: UpgradeProof[] }) {
     <div className="border-t border-line">
       <h3 className="px-5 pt-4 text-[14px] font-semibold">What the simulation showed</h3>
       <p className="px-5 pt-1 text-[13px] text-ink-2">
-        Keyholder called the contract’s own upgrade function in a simulation, with the code hash that is already live. Nothing was signed or sent.
+        {proofs[0]?.owner
+          ? 'This contract stores no code, so Keyholder called its CAP-85 owner in a simulation, with the code hash that is already live.'
+          : 'Keyholder called the contract’s own upgrade function in a simulation, with the code hash that is already live.'}{' '}
+        Nothing was signed or sent.
       </p>
       <ul className="mt-2 divide-y divide-line">
         {proofs.map((p, i) => {
@@ -363,6 +368,11 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
     const names = fns.map((f) => `${f.name}()`);
     return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
   };
+  const signerNodes = (p: UpgradeProof): CustodyNode[] =>
+    p.signers.flatMap((s) => [
+      { kicker: 'Has to sign', title: short(s.address), mono: true, address: s.address },
+      { kicker: 'Who signs', title: capitalize(describeControl(s.control)), tone: s.control.type === 'locked' ? ('muted' as const) : ('end' as const) },
+    ]);
   const out: { label: string; nodes: CustodyNode[] }[] = [];
 
   if (r.executable.kind === 'stellar_asset') {
@@ -380,12 +390,13 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
 
   if (r.executable.kind === 'external_ref') {
     const owner = holders.find((h) => h.role === 'external_ref_owner');
+    const proven = provenPaths(r.proofs)[0];
     out.push({
       label: 'Code reference (CAP-85)',
       nodes: [
         { kicker: 'This contract', title: short(r.contractId), mono: true, sub: 'stores no code of its own' },
         { kicker: 'Executable reference', title: `tag "${r.executable.tag}"`, sub: `owner ${short(r.executable.owner)}` },
-        { kicker: 'Who rewrites the tag', title: owner ? capitalize(describeControl(owner.control)) : 'Owner contract', tone: 'end' },
+        ...(proven ? [{ kicker: 'Rewrites the tag', title: `${proven.fn}()`, mono: true, sub: 'on the owner, for every contract that follows it' }, ...signerNodes(proven)] : [{ kicker: 'Who rewrites the tag', title: owner ? capitalize(describeControl(owner.control)) : 'Owner contract', tone: 'end' as const }]),
       ],
     });
     return out;
@@ -394,11 +405,6 @@ function custodyPaths(r: ContractReport): { label: string; nodes: CustodyNode[] 
   const code = r.code;
   if (!code) return out;
   const direct = code.upgradePaths.filter((p) => p.via === 'direct');
-  const signerNodes = (p: UpgradeProof): CustodyNode[] =>
-    p.signers.flatMap((s) => [
-      { kicker: 'Has to sign', title: short(s.address), mono: true, address: s.address },
-      { kicker: 'Who signs', title: capitalize(describeControl(s.control)), tone: s.control.type === 'locked' ? ('muted' as const) : ('end' as const) },
-    ]);
   const started = provenPaths(r.proofs).filter((p) => p.step === 'propose');
   for (const p of started) {
     out.push({
