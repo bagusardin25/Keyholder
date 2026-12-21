@@ -1,16 +1,19 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { currentTheme, onThemeChange } from '@/lib/theme';
 import { sceneBus, type SceneData } from './scene-bus';
 
 /**
  * One fixed, full-viewport WebGL layer behind the page content (z-0), with a static grain layer
  * over it. Three.js loads in its own chunk after hydration, so the form is usable first.
- * Without WebGL the stages keep their SVG.
+ * Without WebGL the stages keep their SVG. A change of theme builds the scene again with that
+ * theme's colours; the SVG covers the moment in between.
  */
 export function SceneCanvas({ data }: { data: SceneData }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const theme = useSyncExternalStore(onThemeChange, currentTheme, () => 'dark' as const);
 
   useEffect(() => {
     let disposed = false;
@@ -38,12 +41,21 @@ export function SceneCanvas({ data }: { data: SceneData }) {
 
     import('./key-scene')
       .then(({ createKeyScene }) => {
-        const canvas = canvasRef.current;
+        const host = hostRef.current;
         const overlay = overlayRef.current;
-        if (disposed || !canvas || !overlay) return;
+        if (disposed || !host || !overlay) return;
+        // A fresh canvas every time: disposing a scene drops its WebGL context, and a canvas cannot get a new one.
+        const canvas = document.createElement('canvas');
+        canvas.className = 'block size-full';
+        host.appendChild(canvas);
         try {
-          dispose = createKeyScene({ canvas, overlay, data, reducedMotion, compact }).dispose;
+          const created = createKeyScene({ canvas, overlay, data, reducedMotion, compact, theme });
+          dispose = () => {
+            created.dispose();
+            canvas.remove();
+          };
         } catch {
+          canvas.remove();
           sceneBus.setStatus('failed');
         }
       })
@@ -56,11 +68,11 @@ export function SceneCanvas({ data }: { data: SceneData }) {
       sceneBus.pointer.y = 0;
       dispose?.();
     };
-  }, [data]);
+  }, [data, theme]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-      <canvas ref={canvasRef} className="block size-full" />
+      <div ref={hostRef} className="size-full" />
       {/* Film grain over the scene and the page background; cards sit above it, so text contrast is unchanged. */}
       <div className="grain absolute inset-0" />
       <div ref={overlayRef} className="absolute inset-0 overflow-hidden" />
