@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Identicon } from '@/components/identicon';
 import { Notice } from '@/components/ui';
 import { ledger, shortId, utc } from '@/lib/format';
 import { buildEcosystemReport, type Bucket } from '@/lib/report';
@@ -40,7 +41,7 @@ export default function ReportPage() {
                 <th className="px-5 py-2 font-medium">Contract</th>
                 <th className="px-3 py-2 font-medium">Kind</th>
                 <th className="px-3 py-2 font-medium">Code can change</th>
-                <th className="px-3 py-2 font-medium">Main role held by</th>
+                <th className="px-3 py-2 font-medium">Changed by</th>
                 <th className="px-3 py-2 text-right font-medium">Privileged fns</th>
                 <th className="px-3 py-2 text-right font-medium">Interface</th>
                 <th className="px-5 py-2 text-right font-medium">Ledger</th>
@@ -50,17 +51,25 @@ export default function ReportPage() {
               {r.rows.map((row) => (
                 <tr key={row.contractId} className="border-t border-line align-top">
                   <td className="px-5 py-2.5">
-                    <Link className="link font-medium" href={`/contract/${row.network}/${row.contractId}`}>
-                      {row.label}
-                    </Link>
-                    <p className="font-mono text-[12px] text-ink-2">{shortId(row.contractId, 6, 6)}</p>
-                    <p className="text-[11.5px] text-ink-3" title={row.labelSource}>
-                      label: {row.labelSource.startsWith('http') ? 'published contract list' : row.labelSource.split(' = ')[0]}
-                    </p>
+                    <div className="flex items-start gap-2.5">
+                      <Identicon value={row.contractId} size={26} className="mt-0.5" />
+                      <div className="min-w-0">
+                        <Link className="link font-medium" href={`/contract/${row.network}/${row.contractId}`}>
+                          {row.label}
+                        </Link>
+                        <p className="font-mono text-[12px] text-ink-2">{shortId(row.contractId, 6, 6)}</p>
+                        <p className="text-[11.5px] text-ink-3" title={row.labelSource}>
+                          label: {row.labelSource.startsWith('http') ? 'published contract list' : row.labelSource.split(' = ')[0]}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-3 py-2.5">{row.kind}</td>
                   <td className="px-3 py-2.5">{row.codeCanChange === 'yes' ? <span className="font-medium text-warn">Yes</span> : row.codeCanChange === 'no' ? 'No' : row.codeCanChange}</td>
-                  <td className="px-3 py-2.5">{row.changedBy}</td>
+                  <td className="px-3 py-2.5">
+                    {row.changedBy}
+                    {row.proven && <span className="block text-[11.5px] text-met">proven by simulation</span>}
+                  </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{row.privileged}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{row.interfaceProtocol ?? '—'}</td>
                   <td className="px-5 py-2.5 text-right font-mono text-[12.5px] tabular-nums">{ledger(row.asOfLedger)}</td>
@@ -79,6 +88,8 @@ export default function ReportPage() {
           <ul className="mt-2 list-disc space-y-1.5 pl-4">
             <li>Instance, Wasm and persistent role keys are read with Soroban RPC <span className="font-mono text-[12.5px]">getLedgerEntries</span>; account signers from Horizon.</li>
             <li>“Code can be replaced” means the Wasm imports <span className="font-mono text-[12.5px]">update_current_contract_wasm</span> (l.6) or <span className="font-mono text-[12.5px]">update_current_contract_executable_ref</span> (l.j). The call graph shows which exported function reaches it.</li>
+            <li>Who can replace the code is <strong className="font-medium text-ink">proven by simulation</strong>: Keyholder calls the contract’s own upgrade function through RPC <span className="font-mono text-[12.5px]">simulateTransaction</span>, with the code hash that is already live. Nothing is signed or sent. It counts as proof only if the node reports the code as replaced, or the call stores a future time for it.</li>
+            <li>When the function takes a caller, each role holder is tried and compared with an address that has no role. Holders the contract rejects are listed as turned away.</li>
             <li>An account is “locked” when its signers cannot reach the medium threshold, the rule Soroban applies to account authorization.</li>
             <li>Contract identities come from the contract’s own metadata, a Stellar Asset Contract’s <span className="font-mono text-[12.5px]">name()</span>, or the protocol’s published contract list (hover a label).</li>
           </ul>
@@ -86,8 +97,10 @@ export default function ReportPage() {
         <div>
           <h2 className="text-[16px] font-semibold text-ink">Limits</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-4">
-            <li>Role holders are found by key names (admin, owner, setter…). A role stored under an unusual key is reported as “not found”, never guessed.</li>
-            <li>A reachable <span className="font-mono text-[12.5px]">require_auth</span> is not proof that it guards the upgrade; it is shown as “auth check reachable”.</li>
+            <li>If the simulation fails, the answer falls back to role names in storage and says “likely” and “not proven”.</li>
+            <li>“1 key” means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.</li>
+            <li>A waiting time is the one the contract applies now. It may have ways to change or skip it, such as an emergency mode.</li>
+            <li>When a contract has to sign, Keyholder names it but does not yet read who controls that contract.</li>
             <li>Timelock and multisig contracts are recognised from their function names. Our own fixtures are recognised exactly.</li>
             <li>No safety score. A fact here is not an accusation; each protocol can explain its choices.</li>
           </ul>

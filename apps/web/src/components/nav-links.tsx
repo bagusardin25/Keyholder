@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 
 const LINKS = [
   { href: '/', label: 'Inspect', match: (p: string) => p === '/' || p.startsWith('/contract') },
+  { href: '/report', label: 'Report', match: (p: string) => p.startsWith('/report') },
   { href: '/fixtures', label: 'Fixtures', match: (p: string) => p.startsWith('/fixtures') },
   { href: '/diff', label: 'Diff', match: (p: string) => p.startsWith('/diff') },
-  { href: '/report', label: 'Report', match: (p: string) => p.startsWith('/report') },
 ];
 
 export function NavLinks() {
@@ -21,7 +21,7 @@ export function NavLinks() {
             key={l.href}
             href={l.href}
             aria-current={active ? 'page' : undefined}
-            className={`whitespace-nowrap rounded-md px-2.5 py-1.5 transition-colors ${active ? 'bg-raised font-medium text-ink ring-1 ring-inset ring-line' : 'text-ink-2 hover:text-ink'}`}
+            className={`whitespace-nowrap rounded-md px-2 py-1.5 transition-colors sm:px-2.5 ${active ? 'bg-raised font-medium text-ink ring-1 ring-inset ring-line' : 'text-ink-2 hover:text-ink'}`}
           >
             {l.label}
           </Link>
