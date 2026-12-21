@@ -1,17 +1,21 @@
 [package]
 name = "timelock"
-version = "0.1.0"
-edition = "2021"
-publish = false
-description = "Keyholder demo fixture: an upgrade timelock that holds the admin role of a vault."
+version = "1.0.0"
+description = "Keyholder demo: an upgrade timelock that holds the admin role of other contracts."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["lib", "cdylib"]
 doctest = false
 
 [dependencies]
+common = { workspace = true }
 soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
-vault = { path = "../vault" }
+vault = { workspace = true }
