@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
-  "asOfLedger": 66120539,
+  "asOfLedger": 66121326,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:33.563Z",
+  "fetchedAt": "2026-12-22T00:07:09.689Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -215,7 +215,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67178656, about 61 day(s) from ledger 66120539, unless someone extends it.",
+      "detail": "Instance is live until ledger 67178656, about 61 day(s) from ledger 66121326, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -296,7 +296,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash and its declared source (solv-finance/SolvBTC-Stellar-Contract). Matching it to an audited build is not implemented yet.",
+      "because": "No signed build ties the running code to a commit, so it cannot be compared with an audited version.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -311,8 +311,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN"
     },
     {
-      "label": "Ledger 66120539 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120539"
+      "label": "Ledger 66121326 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121326"
     },
     {
       "label": "Instance last modified at ledger 65884950",
@@ -953,5 +953,17 @@
     "rustVersion": "1.85.0",
     "sdkVersion": "22.0.8",
     "sourceRepo": "solv-finance/SolvBTC-Stellar-Contract"
+  },
+  "source": {
+    "status": "declared",
+    "declared": "solv-finance/SolvBTC-Stellar-Contract",
+    "repo": "solv-finance/SolvBTC-Stellar-Contract",
+    "detail": "The code names solv-finance/SolvBTC-Stellar-Contract as its source, but GitHub has no signed build of it.",
+    "evidence": [
+      {
+        "label": "solv-finance/SolvBTC-Stellar-Contract on GitHub",
+        "url": "https://github.com/solv-finance/SolvBTC-Stellar-Contract"
+      }
+    ]
   }
 }

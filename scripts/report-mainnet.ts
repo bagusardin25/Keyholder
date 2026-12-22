@@ -17,8 +17,10 @@ import {
   inspectContract,
   KeyholderError,
   mainHolder,
+  type PreparedUpgrade,
   proposalDelay,
   provenPaths,
+  type SourceProof,
 } from '@keyholder/analyzer';
 
 const root = join(import.meta.dirname, '..');
@@ -61,6 +63,10 @@ export interface ReportRow {
   /** A timelock behind the contract that signs makes every upgrade wait this long. */
   behindDelaySeconds?: number;
   interfaceProtocol?: number;
+  /** Where the code comes from. The proof itself is in `sources`, by Wasm hash. */
+  source?: SourceProof['status'];
+  /** New code that waits to be applied. */
+  prepared?: PreparedUpgrade;
   asOfLedger: number;
 }
 
@@ -78,13 +84,18 @@ if (!targets.length) throw new Error(`No contract on the list belongs to ${only}
 const controls = new Map<string, Promise<Control>>();
 
 const rows: ReportRow[] = [];
+/** Verified proofs by Wasm hash. They never change, so the website does not look them up again. */
+const sources = new Map<string, SourceProof>();
 const unread: { contractId: string; name: string; domain: string; reason: string }[] = [];
+
+const last = JSON.parse(await readFile(join(root, 'evidence', 'mainnet-report.json'), 'utf8')) as {
+  analyzerVersion: string;
+  rows: ReportRow[];
+  unread: typeof unread;
+  sources: Record<string, SourceProof>;
+};
+const known = new Map(Object.entries(last.sources));
 if (only !== undefined) {
-  const last = JSON.parse(await readFile(join(root, 'evidence', 'mainnet-report.json'), 'utf8')) as {
-    analyzerVersion: string;
-    rows: ReportRow[];
-    unread: typeof unread;
-  };
   // Rows of two analyzer versions cannot be compared, so they are never mixed.
   if (last.analyzerVersion !== ANALYZER_VERSION)
     throw new Error(
@@ -92,6 +103,10 @@ if (only !== undefined) {
     );
   rows.push(...last.rows.filter((r) => r.domain !== only));
   unread.push(...last.unread.filter((r) => r.domain !== only));
+  for (const { wasmHash } of rows) {
+    const proof = wasmHash && known.get(wasmHash);
+    if (proof) sources.set(wasmHash, proof);
+  }
 }
 let next = 0;
 let done = 0;
@@ -101,11 +116,14 @@ async function read(c: Listed & { domain: string }): Promise<void> {
   let reason = '';
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
-      const r = await inspectContract(c.contractId, { network: 'mainnet', controls });
+      const r = await inspectContract(c.contractId, { network: 'mainnet', controls, source: { known } });
       // A lookup that failed is not an answer. Read it again instead of reporting "unknown".
       const flaky =
         r.notes.some((n) => n.startsWith('The upgrade could not be simulated')) ||
-        r.powers.some((p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason));
+        r.powers.some(
+          (p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason),
+        ) ||
+        Boolean(r.source?.detail.includes('could not be looked up'));
       if (flaky && attempt < ATTEMPTS) {
         for (const p of r.powers) if (p.control.type === 'unknown') controls.delete(p.address);
         throw new Error(r.notes[0] ?? 'a signer account could not be read');
@@ -156,6 +174,9 @@ function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
   if (delay !== undefined) row.delaySeconds = delay;
   const approve = approvalFunction(r.code);
   if (approve && proofs.some((p) => p.step === 'propose')) row.approvalFn = approve;
+  if (r.source) row.source = r.source.status;
+  if (r.source?.status === 'verified' && r.code) sources.set(r.code.wasmHash, r.source);
+  if (r.prepared) row.prepared = r.prepared;
   if (r.controllers.length)
     row.controllers = r.controllers.map(({ contractId, basis, by }) => ({ contractId, basis, by }));
   const behind = chainDelay(r.controllers);
@@ -183,7 +204,7 @@ rows.sort((a, b) => order.get(a.contractId)! - order.get(b.contractId)!);
 await mkdir(join(root, 'evidence'), { recursive: true });
 await writeFile(
   join(root, 'evidence', 'mainnet-report.json'),
-  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: named.length }, unread, rows }, null, 1)}\n`,
+  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), list: { source: list.source, commit: list.commit, listed: list.contracts.length, withDomain: named.length }, unread, sources: Object.fromEntries([...sources].sort(([a], [b]) => a.localeCompare(b))), rows }, null, 1)}\n`,
 );
 console.log(
   `Wrote evidence/mainnet-report.json: ${rows.length} read, ${unread.length} unread, ${Math.round((Date.now() - started) / 1000)} s`,

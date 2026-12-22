@@ -1,13 +1,12 @@
 /**
- * Records real analyzer output for a few mainnet contracts. The web UI uses these
- * recordings (labelled "Recorded") until live API calls are wired in, and tests use
- * them as fixtures. Every label names where the identity comes from.
+ * Records real analyzer output for a few mainnet contracts. The website shows them, labelled
+ * "Recorded", on the home page and when no RPC answers. Every label names where the identity comes from.
  *
  *   pnpm record
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type ContractReport, inspectContract, type Network } from '@keyholder/analyzer';
+import { type ContractReport, inspectContract, type Network, type SourceProof } from '@keyholder/analyzer';
 
 interface Target {
   network: Network;
@@ -21,6 +20,12 @@ const DIRECTORY = (id: string) =>
 const AQUARIUS = 'CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK';
 const SOLVBTC = 'CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN';
 const SOROSWAP = 'https://github.com/soroswap/core/blob/main/public/mainnet.contracts.json';
+
+/** Signed builds that the mainnet report has checked already. */
+const { sources } = JSON.parse(
+  await readFile(join(import.meta.dirname, '..', 'evidence', 'mainnet-report.json'), 'utf8'),
+) as { sources: Record<string, SourceProof> };
+const known = new Map(Object.entries(sources));
 
 const TARGETS: Target[] = [
   {
@@ -101,7 +106,7 @@ async function main() {
   const index: RecordedIndexEntry[] = [];
   const record = async (t: Target, i: number) => {
     const started = Date.now();
-    const report = await inspectContract(t.contractId, { network: t.network });
+    const report = await inspectContract(t.contractId, { network: t.network, source: { known } });
     const file = `${t.network}-${t.contractId}.json`;
     await writeFile(join(OUT, file), `${JSON.stringify(report, null, 2)}\n`);
     index[i] = {

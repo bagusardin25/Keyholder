@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG",
-  "asOfLedger": 66120539,
+  "asOfLedger": 66121326,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:33.666Z",
+  "fetchedAt": "2026-12-22T00:07:07.498Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -172,7 +172,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67179995, about 61 day(s) from ledger 66120539, unless someone extends it.",
+      "detail": "Instance is live until ledger 67179995, about 61 day(s) from ledger 66121326, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -253,7 +253,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash and its declared source (redstone-finance/redstone-public-contracts). Matching it to an audited build is not implemented yet.",
+      "because": "The running code was built from redstone-finance/redstone-public-contracts at commit aaf18c2, which a signed build proves. Compare that commit with the one in the audit report; Keyholder does not read audits.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -268,8 +268,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG"
     },
     {
-      "label": "Ledger 66120539 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120539"
+      "label": "Ledger 66121326 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121326"
     },
     {
       "label": "Instance last modified at ledger 62520450",
@@ -566,5 +566,23 @@
     "rustVersion": "1.95.0",
     "sdkVersion": "25.3.1",
     "sourceRepo": "redstone-finance/redstone-public-contracts"
+  },
+  "source": {
+    "status": "verified",
+    "declared": "redstone-finance/redstone-public-contracts",
+    "repo": "redstone-finance/redstone-public-contracts",
+    "commit": "aaf18c265ae782919b8baef01b45c17849b7d9a6",
+    "ref": "main",
+    "detail": "GitHub signed that a workflow of redstone-finance/redstone-public-contracts built exactly this code from commit aaf18c2. Keyholder checked the signature. It proves where the code comes from, not that it is safe.",
+    "evidence": [
+      {
+        "label": "Source at commit aaf18c2",
+        "url": "https://github.com/redstone-finance/redstone-public-contracts/tree/aaf18c265ae782919b8baef01b45c17849b7d9a6"
+      },
+      {
+        "label": "The workflow run that built it",
+        "url": "https://github.com/redstone-finance/redstone-public-contracts/actions/runs/25683325311/attempts/1"
+      }
+    ]
   }
 }

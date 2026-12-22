@@ -1,0 +1,38 @@
+name: Signed contract build
+
+# Builds the demo contracts and lets GitHub sign the files (SEP-55), so that anyone can check that the
+# code on the network was built from this repository. Deploy the files of this run, not a local build:
+# another machine can produce other bytes.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["contracts-v*"]
+
+permissions:
+  contents: read
+  id-token: write # sign the statement
+  attestations: write # publish it
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: stellar/stellar-cli@v30.0.1
+      - run: pnpm contracts:build
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: fixtures/wasm/*.wasm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: contracts
+          path: fixtures/wasm/*.wasm
+          if-no-files-found: error

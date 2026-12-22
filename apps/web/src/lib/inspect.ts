@@ -2,6 +2,7 @@ import 'server-only';
 import { type ContractReport, inspectContract, KeyholderError, type Network } from '@keyholder/analyzer';
 import { FIXTURE_LABELS } from '@/data/fixtures';
 import { recordedReport } from './recorded';
+import { KNOWN_SOURCES } from './report';
 
 export type ReportSource = 'live' | 'recorded';
 
@@ -30,6 +31,7 @@ export async function getReport(network: Network, contractId: string): Promise<S
   try {
     const report = await inspectContract(contractId, {
       network,
+      source: { known: KNOWN_SOURCES },
       ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}),
     });
     cache.set(key, { at: Date.now(), value: report });

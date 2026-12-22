@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Code, Page, PageHeader, SectionTitle, Tag, type Tone } from '@/components/ui';
 import { ledger, shortId, utc } from '@/lib/format';
 import { type Bucket, buildEcosystemReport, type Setup } from '@/lib/report';
+import { UPGRADE_CHECK } from '@/lib/upgrade-check';
 
 export const metadata: Metadata = {
   title: 'State of Soroban upgrade powers',
@@ -83,6 +84,13 @@ export default function ReportPage() {
           buckets={r.interfaceProtocol}
           total={r.interfaceProtocol.reduce((s, b) => s + b.count, 0)}
           note="Contracts with their own Wasm. The network runs protocol 30."
+        />
+        <UpgradeCheckCard />
+        <BarCard
+          title="Where the running code comes from"
+          buckets={r.bySource}
+          total={r.bySource.reduce((s, b) => s + b.count, 0)}
+          note="A signed build is GitHub’s signature that a workflow of the named repository built exactly this code. Keyholder checks the signature. It does not say that the code is safe."
         />
       </div>
 
@@ -167,6 +175,10 @@ export default function ReportPage() {
               When the function takes a caller, each role holder is tried and compared with an address that
               has no role.
             </li>
+            <li>
+              The real upgrades come from the network’s own <Code>executable_update</Code> events. The
+              transaction shows who signed, or which contracts called each other.
+            </li>
             <li>Account signers and thresholds come from Horizon. Soroban asks for the medium threshold.</li>
             <li>
               Run it yourself: <Code>pnpm report:mainnet</Code>. It takes about five minutes and needs no key.
@@ -202,6 +214,42 @@ export default function ReportPage() {
         </div>
       </section>
     </Page>
+  );
+}
+
+/** How the answers compare with upgrades that really happened. */
+function UpgradeCheckCard() {
+  const c = UPGRADE_CHECK;
+  return (
+    <section className="card" aria-labelledby="check-title">
+      <SectionTitle id="check-title" title="Checked against real upgrades" />
+      <div className="px-5 py-4 text-[14px]">
+        <p className="text-[34px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[42px]">
+          {c.same}
+          <span className="ml-1.5 font-mono text-[13px] font-normal tracking-normal text-ink-2">
+            of {c.upgrades}
+          </span>
+        </p>
+        <p className="mt-3 max-w-[60ch]">
+          upgrades were authorized by the one address that Keyholder names. These are all upgrades on mainnet
+          in the {c.days} days before {utc(c.createdAt)}, in {c.contracts} contracts.
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-4 text-[13px] text-ink-2">
+          <li>
+            {c.byAccount} signed by an account, {c.byItself} by a smart wallet that changed its own code, and{' '}
+            {c.byContract} made by contracts, where the named one was on the way to the upgrade call.
+          </li>
+          <li>
+            {c.different === 0 ? 'In none' : `In ${c.different}`} did Keyholder name another address. For{' '}
+            {c.notProven} it says that the signer is not proven.
+          </li>
+          <li>
+            Keyholder read each contract after its upgrade, not before. Run it yourself:{' '}
+            <Code>pnpm upgrades:check</Code>.
+          </li>
+        </ul>
+      </div>
+    </section>
   );
 }
 

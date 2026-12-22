@@ -245,6 +245,35 @@ describe('proveUpgrades', () => {
     ]);
   });
 
+  it('finds the first step when it is called upgrade and another function applies it', async () => {
+    const code = codeWith([fn('execute_upgrade', []), fn('upgrade', [hashArg])], ['execute_upgrade']);
+    const proofs = await prove(code, [ADMIN], (name) =>
+      name === 'upgrade'
+        ? { ok: true, signers: [ADMIN], replacedCode: false, delaySeconds: 172_800 }
+        : REJECTED,
+    );
+    expect(proofs.map((p) => [p.fn, p.step, p.status, p.delaySeconds])).toEqual([
+      ['execute_upgrade', 'replace', 'not_proven', undefined],
+      ['upgrade', 'propose', 'proven', 172_800],
+    ]);
+  });
+
+  it('tries the prepared code when the contract refuses the live one', async () => {
+    const prepared = 'cd'.repeat(32);
+    const [p] = await proveUpgrades({
+      contractId: CONTRACT,
+      wasmHash: HASH,
+      code: codeWith([fn('upgrade', [hashArg])], ['upgrade']),
+      callers: [],
+      prepared,
+      passphrase: Networks.PUBLIC,
+      simulate: async (tx) =>
+        JSON.stringify(tx.toEnvelope().toJSON()).includes(prepared) ? REPLACED(ADMIN) : REJECTED,
+    });
+    expect(p).toMatchObject({ status: 'proven', pending: true });
+    expect(p!.detail).toContain('already prepared on the ledger');
+  });
+
   it('does not simulate a call whose arguments it cannot fill', async () => {
     const [p] = await prove(
       codeWith([fn('upgrade', [hashArg, { name: 'cfg', type: 'Config' }])], ['upgrade']),
