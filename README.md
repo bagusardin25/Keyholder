@@ -4,6 +4,8 @@
 
 ![Who holds the key? A map of 464 Stellar contracts, one dot each. In 49 of them, one key can rewrite the code at once](apps/web/src/app/opengraph-image.png)
 
+**[Watch the demo video](https://youtu.be/MHaNDshGVgo)** (1:37)
+
 Search a project by name, or paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
 
 Who it is for, and when they need it:
