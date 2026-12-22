@@ -65,3 +65,38 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm fixtures:check
+
+  tools:
+    # Uses the plugin and the action the way another project would. Reads Stellar testnet.
+    name: Stellar CLI plugin and GitHub Action
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find the demo vault
+        id: vault
+        run: echo "id=$(jq -r '.fixtures["vault-single-key"].contractId' evidence/fixtures.json)" >> "$GITHUB_OUTPUT"
+      - name: The same code adds no power
+        id: same
+        uses: ./
+        with:
+          contract: ${{ steps.vault.outputs.id }}
+          wasm: fixtures/wasm/vault_v1.wasm
+          network: testnet
+      - name: The next version adds a fee setter
+        id: next
+        uses: ./
+        with:
+          contract: ${{ steps.vault.outputs.id }}
+          wasm: fixtures/wasm/vault_v2.wasm
+          network: testnet
+          fail-on-new-powers: "false"
+      - name: Check both answers
+        run: test "${{ steps.same.outputs.new-powers }} ${{ steps.next.outputs.new-powers }}" = 'false true'
+      - uses: stellar/stellar-cli@v30.0.1
+      - name: Install the plugin and use it
+        run: |
+          pnpm plugin:pack
+          npm install --global ./apps/cli/dist/keyholder.tgz
+          stellar plugin ls | grep keyholder
+          stellar keyholder inspect "${{ steps.vault.outputs.id }}" --network testnet | grep '1 key can replace'
