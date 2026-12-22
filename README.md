@@ -6,13 +6,19 @@
 
 Search a project by name, or paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
 
-Who it is for: wallets, aggregators and vault curators who are about to depend on someone else's contract, and depositors who want to check it themselves. Teams that upgrade their own contract can also use `keyholder diff` to see which powers a new Wasm adds.
+Who it is for, and when they need it:
+
+| Who | The moment | What they run |
+|---|---|---|
+| A wallet, aggregator or vault curator | before listing someone else's contract | `keyholder inspect <contract> --json` in the listing review |
+| A depositor | before putting money in | the [website](https://keyholder-stellar.vercel.app): search the project by name |
+| A team that upgrades its own contract | in the pull request, before anyone signs | the [GitHub Action](#in-your-ci): it fails when the new code adds a power |
 
 Why not just read the `Admin` key in storage? Because names mislead. Two mainnet contracts from the examples below:
 
 | Contract | What storage names suggest | What the simulation proves |
 |---|---|---|
-| Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other five role holders are turned away |
+| Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other six role holders are turned away. The report also names `set_emergency_mode()`: in [the code of Aquarius's 2025 audit contest](https://github.com/Certora/aquarius-cantina-fv/blob/03a865a/upgrade/src/lib.rs#L29), emergency mode skips the wait |
 | Unnamed price oracle | an owner with 1 key and an `upgrade()` function | `upgrade()` does not replace the code: it schedules the change about 2 days ahead |
 
 **[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: a proven 3-day wait](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
@@ -26,7 +32,14 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 - In 4 of those 36 projects, every upgrade has to wait first.
 - The running code of 36 of 459 contracts, from 12 projects, can be traced to a public commit by a signed build. 6 more only name a repository.
 
-**Checked against reality.** Every upgrade on mainnet publishes an event, so the answers can be compared with what really happened. `pnpm upgrades:check` read all 96 upgrades of the 6 days before 2026-12-21, in 93 contracts. For **93 of them**, the one address that Keyholder names is the account that signed, or a contract on the way to the upgrade call. For the other 3, Keyholder says that the signer is not proven. It never named a different one. It reads a contract after its upgrade, not before.
+**Checked against reality.** Every upgrade on mainnet publishes an event, so the answers can be compared with what really happened. `pnpm upgrades:check` read all 95 upgrades from 16 to 22 December 2026, in 93 contracts. 92 of the 95 upgrades went through the one address that Keyholder names, and it never named a different one:
+
+- **18** were signed by the account that Keyholder names. This is the strongest match: a real signature against a named account.
+- **18** were signed by smart wallets that changed their own code.
+- **56** were made by contracts, and the contract that Keyholder names was on the way to the upgrade call. This does not say who runs that contract.
+- **3** did not get a name: Keyholder says that the signer is not proven.
+
+This is a second sample, not the list above: only 2 of the 95 upgrades are of contracts on it. Keyholder read each contract after its upgrade, not before.
 
 Results: [Report page](https://keyholder-stellar.vercel.app/report) · [`evidence/mainnet-report.json`](evidence/mainnet-report.json) · [`evidence/upgrade-check.json`](evidence/upgrade-check.json). Built for Stellar Hacks: Full Orbit (14–29 Dec 2026).
 
@@ -96,9 +109,9 @@ It also sets the output `new-powers`, and `fail-on-new-powers: 'false'` only rep
 | Command | What it does |
 |---|---|
 | `pnpm verify` | everything below that checks: lint, types, tests, web build, contracts (if Rust is installed) and live answers from testnet |
-| `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 5 minutes, no key). `--domain xoxno.com` reads one project again in seconds |
-| `pnpm upgrades:check` | compares Keyholder's answers with the real mainnet upgrades of the last days and writes `evidence/upgrade-check.json` (under 2 minutes, no key) |
-| `pnpm test` | analyzer unit tests (vitest) |
+| `pnpm report:mainnet` | reads the listed mainnet contracts again and writes `evidence/mainnet-report.json` (about 4 minutes, no key). `--domain xoxno.com` reads one project again in seconds |
+| `pnpm upgrades:check` | compares Keyholder's answers with the real mainnet upgrades of the last days and writes `evidence/upgrade-check.json` (about a minute, no key) |
+| `pnpm test` | analyzer, website and command line tests (vitest). Whole reads of five real contracts are replayed from recordings, so no network is needed |
 | `pnpm typecheck` · `pnpm lint` | TypeScript strict across all packages; Biome for lint and format |
 | `pnpm build` | production build of the web app |
 | `pnpm record` | re-reads the example mainnet contracts and saves their reports to `apps/web/src/data/recorded/` |
@@ -154,7 +167,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 ## How it works
 
 1. **Bytecode.** The analyzer parses the Wasm import table and code section, builds a call graph, and reports which exported functions reach a code-changing host call and whether `require_auth` is reachable from them. Indirect calls are tracked separately.
-2. **Simulation.** It calls that upgrade function through `simulateTransaction`, passing the code hash that is already live. The node runs the real code on the real state and records who must authorize the call. Only a run in which the node reports the code as replaced, or in which the call stores a future time for the change, counts as proof. If the function takes a caller, every role holder is tried next to an address that has no role; a holder counts only if the no-role address is rejected. Each result includes the unsigned transaction, so anyone can run it again.
+2. **Simulation.** It calls that upgrade function through `simulateTransaction`, passing the code hash that is already live. The node runs the real code on the real state and records who must authorize the call. Only a run in which the node reports the code as replaced, or in which the call stores the new code or a future time for it, counts as proof. If the function takes a caller, every role holder found in storage is tried (up to 20, and the report says so when there are more) next to an address that has no role; a holder counts only if the no-role address is rejected. Each result includes the unsigned transaction, so anyone can run it again.
 3. **Contracts that sign.** When the signer is itself a contract, the same method is used one step up: a function of that contract is simulated, and it counts only if the inspected contract's code is replaced or scheduled. For example, a simulated `upgrade_vault()` call on a manager contract replaces the code of the vault it manages, and names the account behind the manager.
 4. **Storage and accounts.** Role addresses come from instance storage and from persistent keys built from the contract's own spec (`DataKey::Admin` → `vec[symbol("Admin")]`). Each account's signers are checked against the medium threshold that Soroban uses for account authorization; an account whose signers cannot reach it is reported as locked.
 5. **Source.** If the Wasm names a GitHub repository, Keyholder looks for a build statement that GitHub signed for exactly this file, checks the signature, and shows the repository and the commit from the certificate. A name without such a proof is shown as "not proven".
@@ -175,7 +188,7 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 
 - When a simulation cannot prove the signer, the report says "likely" and "not proven" and falls back to role names in storage.
 - "1 key" means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.
-- A waiting time is the one the contract applies now. The contract may have ways to change or skip it, such as an emergency mode.
+- A waiting time is the one the contract applies now. The contract may have ways to change or skip it. Keyholder names a function that looks like one, such as `set_emergency_mode()`, but does not test it.
 - Where a contract collects approvals for an upgrade, the proof covers who can start it, not how many must approve.
 - When a contract has to sign, Keyholder follows it up to three steps. A step it cannot simulate is read from the contract's own signer functions, or from role names in storage and then marked "likely". Some contracts, such as Chainlink's timelock, keep their roles where Keyholder cannot read them yet.
 - Upgrade functions with custom argument types are not simulated.

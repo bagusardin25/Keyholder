@@ -1,17 +1,17 @@
 {
-  "analyzerVersion": "0.5.0",
+  "analyzerVersion": "0.6.0",
   "network": "mainnet",
   "contractId": "CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM",
-  "asOfLedger": 66121325,
+  "asOfLedger": 66131835,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-22T00:07:03.254Z",
+  "fetchedAt": "2026-12-22T14:42:59.827Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
     "wasmHash": "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12"
   },
   "instance": {
-    "lastModifiedLedger": 66121324,
+    "lastModifiedLedger": 66131827,
     "storageKeys": [
       "Admin",
       "AssetAddress",
@@ -183,7 +183,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 66790758, about 38 day(s) from ledger 66121325, unless someone extends it.",
+      "detail": "Instance is live until ledger 66790758, about 38 day(s) from ledger 66131835, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -194,7 +194,7 @@
       "quote": "Public documentation of every privileged role",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "because": "Found 2 role holder(s) and resolved how each is controlled.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -279,12 +279,12 @@
       "url": "https://stellar.expert/explorer/public/contract/CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM"
     },
     {
-      "label": "Ledger 66121325 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66121325"
+      "label": "Ledger 66131835 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66131835"
     },
     {
-      "label": "Instance last modified at ledger 66121324",
-      "url": "https://stellar.expert/explorer/public/ledger/66121324"
+      "label": "Instance last modified at ledger 66131827",
+      "url": "https://stellar.expert/explorer/public/ledger/66131827"
     }
   ],
   "notes": [],

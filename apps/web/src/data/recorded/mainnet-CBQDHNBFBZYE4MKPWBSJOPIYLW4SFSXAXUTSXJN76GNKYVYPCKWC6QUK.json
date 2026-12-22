@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.5.0",
+  "analyzerVersion": "0.6.0",
   "network": "mainnet",
   "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
-  "asOfLedger": 66121325,
+  "asOfLedger": 66131835,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-22T00:07:03.288Z",
+  "fetchedAt": "2026-12-22T14:42:59.933Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -50,6 +50,11 @@
       {
         "address": "CAUJNVN5DWOBCKLV5KPR3KRQBKRI7L2X7VOUAWF5FDISVSQNXCEYITPJ",
         "foundAt": "ConfigStorage",
+        "storage": "instance"
+      },
+      {
+        "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "foundAt": "FutureEmergencyAdmin",
         "storage": "instance"
       },
       {
@@ -99,7 +104,7 @@
     "codeCanChange": "yes",
     "changedBy": "2 of 3 keys, after 3 days",
     "basis": "simulation",
-    "headline": "2 of 3 keys can start replacing this contract’s code via commit_upgrade(). The change then has to wait about 3 days."
+    "headline": "2 of 3 keys can start replacing this contract’s code via commit_upgrade(). The change then has to wait about 3 days. The contract also has set_emergency_mode(), which may skip that wait; the simulation does not show it."
   },
   "powers": [
     {
@@ -190,44 +195,6 @@
     {
       "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
       "foundAt": "EmergencyAdmin",
-      "storage": "instance",
-      "role": "guardian",
-      "control": {
-        "type": "single_key",
-        "required": 1,
-        "total": 1,
-        "thresholds": {
-          "low": 0,
-          "med": 0,
-          "high": 0
-        },
-        "signers": [
-          {
-            "key": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
-            "weight": 1,
-            "type": "ed25519_public_key"
-          }
-        ],
-        "note": "One signature on the ledger. If that key is split off-chain (MPC or a custodian), the ledger does not show it."
-      },
-      "evidence": [
-        {
-          "label": "Account signers and thresholds (Horizon)",
-          "url": "https://horizon.stellar.org/accounts/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
-        },
-        {
-          "label": "Account on StellarExpert",
-          "url": "https://stellar.expert/explorer/public/account/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
-        },
-        {
-          "label": "How Soroban checks account signatures (medium threshold)",
-          "url": "https://github.com/stellar/rs-soroban-env/blob/112b5847f481773021267c94f099490ecb10df28/soroban-env-host/src/builtin_contracts/account_contract.rs#L175-L265"
-        }
-      ]
-    },
-    {
-      "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
-      "foundAt": "FutureEmergencyAdmin",
       "storage": "instance",
       "role": "guardian",
       "control": {
@@ -429,9 +396,10 @@
         "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
         "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
         "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
-        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK"
       ],
-      "detail": "The simulated apply_upgrade() call was rejected: Error(Contract, #102). That was an address with no role; none of the 6 role holder(s) in storage got through either. This is expected while no upgrade is pending; commit_upgrade() starts one.",
+      "detail": "The simulated apply_upgrade() call was rejected: Error(Contract, #102). That was an address with no role; none of the 7 role holder(s) in storage got through either. This is expected while no upgrade is pending; commit_upgrade() starts one.",
       "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAANYXBwbHlfdXBncmFkZQAAAAAAAAEAAAASAAAAAAAAAADpMX8B1p9hMM5XJ+t0MmKezpmN1vkzwBh7bKqcvDgBrAAAAAAAAAAAAAAAAA=="
     },
     {
@@ -475,7 +443,8 @@
         "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
         "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
         "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
-        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM"
+        "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK"
       ],
       "txXdr": "AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAGAAAAAAAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAAOY29tbWl0X3VwZ3JhZGUAAAAAAAIAAAASAAAAAAAAAAAr0oWKHrJeX0w1hthij/qKv7Is8fIcfOqCw8DE8hCv1AAAAA0AAAAgs2n7Ma6njUuudnhAWxtG/mNJ6huZl89kP7I//nKGVEIAAAAAAAAAAAAAAAA=",
       "status": "proven",
@@ -509,7 +478,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 68996833, about 166 day(s) from ledger 66121325, unless someone extends it.",
+      "detail": "Instance is live until ledger 68996833, about 165 day(s) from ledger 66131835, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -520,7 +489,7 @@
       "quote": "Public documentation of every privileged role",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Found 7 role holder(s) in storage and resolved how each is controlled.",
+      "because": "Found 7 role holder(s) and resolved how each is controlled.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -562,7 +531,7 @@
       "quote": "Timelocks on non-urgent privileged changes",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Proven by simulation: starting an upgrade does not change the code and stores a time about 3 days ahead. The contract may have ways to change or skip that wait, and other privileged changes are not checked.",
+      "because": "Proven by simulation: starting an upgrade does not change the code and stores a time about 3 days ahead. set_emergency_mode() may skip that wait, and other privileged changes are not checked.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -575,8 +544,8 @@
       "requirement": "Emergency powers are listed, with who can use them.",
       "quote": "Document what emergency powers exist, who can invoke them",
       "sourceHeading": "Governance and upgrade controls",
-      "status": "n/a",
-      "because": "No pause, freeze or halt function found.",
+      "status": "met",
+      "because": "Emergency functions: set_emergency_mode. Role holders listed above.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -605,8 +574,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
     },
     {
-      "label": "Ledger 66121325 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66121325"
+      "label": "Ledger 66131835 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66131835"
     },
     {
       "label": "Instance last modified at ledger 65942664",
@@ -1435,7 +1404,7 @@
         ],
         "mayReach": [],
         "privileged": {
-          "reason": "setter: changes a stored parameter"
+          "reason": "emergency power"
         }
       },
       {

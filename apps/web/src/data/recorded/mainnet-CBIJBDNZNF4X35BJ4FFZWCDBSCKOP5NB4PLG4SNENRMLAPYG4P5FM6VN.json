@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.5.0",
+  "analyzerVersion": "0.6.0",
   "network": "mainnet",
   "contractId": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
-  "asOfLedger": 66121326,
+  "asOfLedger": 66131836,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-22T00:07:09.689Z",
+  "fetchedAt": "2026-12-22T14:43:02.105Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -215,7 +215,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67178656, about 61 day(s) from ledger 66121326, unless someone extends it.",
+      "detail": "Instance is live until ledger 67178656, about 60 day(s) from ledger 66131836, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -226,7 +226,7 @@
       "quote": "Public documentation of every privileged role",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Found 2 role holder(s) in storage and resolved how each is controlled.",
+      "because": "Found 2 role holder(s) and resolved how each is controlled.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -282,7 +282,7 @@
       "quote": "Document what emergency powers exist, who can invoke them",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Emergency functions: paused, pause, unpause. Role holders listed above.",
+      "because": "Emergency functions: pause, unpause. Role holders listed above.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -311,8 +311,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN"
     },
     {
-      "label": "Ledger 66121326 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66121326"
+      "label": "Ledger 66131836 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66131836"
     },
     {
       "label": "Instance last modified at ledger 65884950",
@@ -438,10 +438,7 @@
           "bool"
         ],
         "reaches": [],
-        "mayReach": [],
-        "privileged": {
-          "reason": "emergency power"
-        }
+        "mayReach": []
       },
       {
         "name": "pause",

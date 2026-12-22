@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.5.0",
+  "analyzerVersion": "0.6.0",
   "network": "mainnet",
   "contractId": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
-  "asOfLedger": 66121327,
+  "asOfLedger": 66131836,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-22T00:07:12.785Z",
+  "fetchedAt": "2026-12-22T14:43:03.815Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "stellar_asset"
@@ -75,7 +75,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 69095570, about 172 day(s) from ledger 66121327, unless someone extends it.",
+      "detail": "Instance is live until ledger 69095570, about 171 day(s) from ledger 66131836, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -86,7 +86,7 @@
       "quote": "Public documentation of every privileged role",
       "sourceHeading": "Governance and upgrade controls",
       "status": "met",
-      "because": "Found 1 role holder(s) in storage and resolved how each is controlled.",
+      "because": "Found 1 role holder(s) and resolved how each is controlled.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -171,8 +171,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
     },
     {
-      "label": "Ledger 66121327 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66121327"
+      "label": "Ledger 66131836 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66131836"
     },
     {
       "label": "Instance last modified at ledger 65707997",
