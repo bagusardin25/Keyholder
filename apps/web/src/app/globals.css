@@ -315,11 +315,16 @@
     }
     .ask > input {
       flex: 1 0 100%;
-      padding: 12px 18px 10px;
+      padding: 12px 16px 10px;
       font-size: 16px;
+    }
+    .ask .switch label {
+      padding-inline: 10px;
+      font-size: 15px;
     }
     .ask .btn {
       flex: 1;
+      padding-inline: 18px;
     }
   }
 

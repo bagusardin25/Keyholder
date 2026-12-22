@@ -100,6 +100,7 @@ export function HomeInspect({
       canvas.width = box.width * dpr;
       canvas.height = box.height * dpr;
       canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The top padding of the section keeps at least 200 pixels free for the map on every screen.
       const bottom = title.getBoundingClientRect().top - box.top - 6;
       mapRef.current = layout(dots, box.width, box.height, 76, bottom);
       paint.current();
@@ -149,7 +150,7 @@ export function HomeInspect({
         ref={heroRef}
         data-tone="blue"
         aria-label="Inspect a contract"
-        className="band band-head relative flex h-svh min-h-[660px] flex-col justify-end overflow-hidden"
+        className="band relative flex min-h-[max(100svh,660px)] flex-col justify-end overflow-hidden pt-[300px]"
       >
         {/* The same contracts are listed as text on the Report page. */}
         <canvas
@@ -179,7 +180,7 @@ export function HomeInspect({
                 type="button"
                 aria-pressed={only === l.tone}
                 onClick={() => setOnly(only === l.tone ? null : l.tone)}
-                className="flex cursor-pointer items-center gap-2.5 py-1 font-medium decoration-2 underline-offset-[6px] hover:underline aria-pressed:underline"
+                className="flex cursor-pointer items-center gap-2.5 py-1 text-left font-medium decoration-2 underline-offset-[6px] hover:underline aria-pressed:underline"
               >
                 <span aria-hidden="true" className={`size-[15px] shrink-0 rounded-full ${l.dot}`} />
                 <span>
