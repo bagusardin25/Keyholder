@@ -23,6 +23,7 @@
     "fixtures:deploy": "tsx scripts/deploy-fixtures.ts",
     "fixtures:check": "tsx scripts/check-fixtures.ts",
     "demo:upgrade": "tsx scripts/demo-upgrade.ts",
+    "plugin:pack": "pnpm --filter @keyholder/cli pack:plugin",
     "record": "tsx scripts/record-snapshots.ts",
     "report:mainnet": "tsx scripts/report-mainnet.ts"
   },

@@ -1,9 +1,11 @@
-#!/usr/bin/env -S npx tsx
 /**
  * keyholder: who can change this Soroban contract, read from the ledger.
  *
  *   keyholder inspect <contractId> [--network mainnet|testnet] [--json]
  *   keyholder diff <contractId> <new.wasm> [--network mainnet|testnet] [--json]
+ *
+ * Installed on the PATH as `stellar-keyholder`, it is also a plugin of the Stellar CLI:
+ * `stellar keyholder inspect <contractId>`.
  *
  * Exit codes: 0 ok · 1 diff found policy violations · 2 usage or lookup error.
  */
@@ -22,9 +24,13 @@ import {
   type Network,
 } from '@keyholder/analyzer';
 
-const USAGE = `Usage:
+const USAGE = `Who can change a Soroban contract, and what a new Wasm would add.
+
   keyholder inspect <contractId> [--network mainnet|testnet] [--json]
-  keyholder diff <contractId> <new.wasm> [--network mainnet|testnet] [--json]`;
+  keyholder diff <contractId> <new.wasm> [--network mainnet|testnet] [--json]
+
+As a plugin of the Stellar CLI: stellar keyholder inspect <contractId>
+Nothing is signed or sent. diff exits with 1 when the new code adds a power.`;
 
 async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -94,6 +100,13 @@ const CONTROLLER_BASIS: Record<ContractReport['controllers'][number]['basis'], s
   none: 'not readable',
 };
 
+const SOURCE_STATUS: Record<NonNullable<ContractReport['source']>['status'], string> = {
+  verified: 'proven by a signed build',
+  declared: 'claimed by the code, NOT proven',
+  none: 'not named',
+  unchecked: 'claimed by the code, could not be checked',
+};
+
 const STATUS_MARK: Record<string, string> = {
   pass: '✓',
   met: '✓',
@@ -123,11 +136,23 @@ function renderReport(r: ContractReport): string {
     out.push(
       `  code         ${r.code.sizeBytes} bytes · interface protocol ${r.code.interfaceProtocol ?? '?'} · sdk ${r.code.sdkVersion ?? '?'}`,
     );
+    if (r.source) {
+      out.push(
+        `  source       ${SOURCE_STATUS[r.source.status]}${r.source.repo ? `: ${r.source.repo}` : ''}${r.source.commit ? ` @ ${r.source.commit}` : ''}`,
+      );
+      out.push(`               ${r.source.detail}`);
+    }
     out.push(`  host calls   ${caps.join(', ') || 'none of interest'}`);
     for (const p of r.code.upgradePaths) {
       out.push(
         `  upgrade path ${p.fn}() → ${p.capability} (${p.via}${p.authCheckReachable ? ', auth check reachable' : ', NO auth check reachable'})`,
       );
+    }
+    if (r.prepared) {
+      const when = r.prepared.notBefore
+        ? `, with the time ${new Date(r.prepared.notBefore * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+        : '';
+      out.push(`  prepared     new code that does not run yet: wasm ${r.prepared.wasmHash}${when}`);
     }
     for (const p of r.proofs) {
       const wait = p.delaySeconds !== undefined ? `, waits about ${formatDelay(p.delaySeconds)}` : '';
