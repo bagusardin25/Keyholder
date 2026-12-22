@@ -14,13 +14,15 @@ import {
   HOST_FUNCTION_NAMES,
   mainHolder,
   type Power,
+  type PreparedUpgrade,
   proposalDelay,
   provenPaths,
   SDF_STANDARDS_URL,
+  type SourceProof,
   short,
   type UpgradeProof,
 } from '@keyholder/analyzer';
-import { Database, ExternalLink, FileCode2, FlaskConical, HelpCircle } from 'lucide-react';
+import { BadgeCheck, Database, ExternalLink, FileCode2, FlaskConical, HelpCircle } from 'lucide-react';
 import { bytes, ledger, utc } from '@/lib/format';
 import type { ReportSource } from '@/lib/inspect';
 import { CopyButton } from './copy-button';
@@ -71,7 +73,9 @@ export function ReportView({
           </ul>
         </Notice>
       )}
+      {report.prepared && <PreparedNotice prepared={report.prepared} />}
       <PowersCard report={report} />
+      {report.source && <SourceCard source={report.source} />}
       <div className={`grid grid-cols-1 gap-4 ${compact ? '' : 'lg:grid-cols-2'}`}>
         <StandardsCard report={report} />
         {!compact && <ReadinessCard report={report} />}
@@ -157,6 +161,11 @@ function ReportHeader({
           </Tag>
         )}
         {report.fixture && <Tag tone="warn">Demo fixture</Tag>}
+        {report.source?.status === 'verified' && (
+          <Tag tone="met" Icon={BadgeCheck}>
+            Verified source
+          </Tag>
+        )}
         <span>{report.network}</span>
         <span aria-hidden="true">·</span>
         <span>ledger {ledger(report.asOfLedger)}</span>
@@ -166,6 +175,72 @@ function ReportHeader({
         <span>{kind}</span>
       </div>
     </header>
+  );
+}
+
+/** The contract names new code in its storage that it does not run yet. */
+function PreparedNotice({ prepared }: { prepared: PreparedUpgrade }) {
+  return (
+    <Notice tone="warn" title="New code is prepared">
+      The storage of this contract names code that it does not run yet,{' '}
+      <span className="font-mono text-[12.5px] [overflow-wrap:anywhere]">{prepared.wasmHash}</span>
+      {prepared.notBefore !== undefined &&
+        `. The time stored next to it is ${utc(new Date(prepared.notBefore * 1000).toISOString())}`}
+      .
+    </Notice>
+  );
+}
+
+/* ---------- Source ---------- */
+
+const SOURCE_STATUS: Record<SourceProof['status'], { label: string; tone: Tone; title: string }> = {
+  verified: { label: 'Proven', tone: 'met', title: 'Built from public source code' },
+  declared: { label: 'Not proven', tone: 'unknown', title: 'Names a source, without proof' },
+  none: { label: 'Not named', tone: 'unknown', title: 'The code does not say where it comes from' },
+  unchecked: { label: 'Not checked', tone: 'unknown', title: 'Names a source that could not be checked' },
+};
+
+function SourceCard({ source }: { source: SourceProof }) {
+  const status = SOURCE_STATUS[source.status];
+  return (
+    <section className="card" aria-labelledby="source-title">
+      <SectionTitle
+        id="source-title"
+        eyebrow="Source"
+        title={status.title}
+        aside={<Tag tone={status.tone}>{status.label}</Tag>}
+      />
+      <div className="flex flex-col gap-2 px-5 py-4 text-[14px]">
+        {source.repo && (
+          <p className="font-mono text-[13px] [overflow-wrap:anywhere]">
+            {source.repo}
+            {source.commit && (
+              <span className="text-ink-2">
+                {' '}
+                @ {source.commit.slice(0, 7)}
+                {source.ref && ` (${source.ref})`}
+              </span>
+            )}
+          </p>
+        )}
+        <p className="max-w-[80ch] text-ink-2">{source.detail}</p>
+        {source.evidence.length > 0 && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+            {source.evidence.map((e) => (
+              <a
+                key={e.url}
+                className="link inline-flex items-center gap-1"
+                href={e.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {e.label} <ExternalLink aria-hidden="true" className="size-3" />
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
 

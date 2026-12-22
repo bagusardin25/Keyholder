@@ -1,4 +1,4 @@
-import type { ContractReport, Control } from '@keyholder/analyzer';
+import type { ContractReport, Control, PreparedUpgrade, SourceProof } from '@keyholder/analyzer';
 import mainnet from '../../../../evidence/mainnet-report.json';
 
 /** One contract as `pnpm report:mainnet` wrote it (scripts/report-mainnet.ts). */
@@ -24,8 +24,15 @@ export interface MainnetRow {
   approvalFn?: string;
   preparedFn?: string;
   interfaceProtocol?: number;
+  source?: SourceProof['status'];
+  prepared?: PreparedUpgrade;
   asOfLedger: number;
 }
+
+/** Signed builds that were checked for the report, by Wasm hash. They never change. */
+export const KNOWN_SOURCES: ReadonlyMap<string, SourceProof> = new Map(
+  Object.entries(mainnet.sources as Record<string, SourceProof>),
+);
 
 /** Contracts of one domain that get the same answer. */
 export interface Setup {
@@ -75,6 +82,8 @@ export interface EcosystemReport {
   protocols: Protocol[];
   byAnswer: Bucket[];
   interfaceProtocol: Bucket[];
+  /** Contracts with their own Wasm, by what is known about its source. */
+  bySource: Bucket[];
 }
 
 function kindOf(r: MainnetRow): Setup['kind'] {
@@ -105,6 +114,12 @@ const ANSWER: Record<Setup['kind'], string> = {
   unproven: 'Can change, signer not proven',
   fixed: 'Nobody: the code is fixed',
   network: 'Only the network (built-in asset contract)',
+};
+const SOURCE: Record<SourceProof['status'], string> = {
+  verified: 'Proven by a signed build',
+  declared: 'Named by the code, not proven',
+  unchecked: 'Named, but the proof could not be checked',
+  none: 'Not named',
 };
 /** Order of concern, used to sort protocols and setups. */
 const RANK = Object.keys(ANSWER) as Setup['kind'][];
@@ -167,6 +182,11 @@ function build(): EcosystemReport {
       key: String(v),
       label: `Protocol ${v}`,
       count: rows.filter((r) => r.interfaceProtocol === v).length,
+    })),
+    bySource: (Object.keys(SOURCE) as SourceProof['status'][]).map((k) => ({
+      key: k,
+      label: SOURCE[k],
+      count: rows.filter((r) => r.source === k).length,
     })),
   };
 }
