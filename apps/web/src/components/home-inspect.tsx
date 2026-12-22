@@ -20,7 +20,7 @@ interface ContractDot extends Dot {
 
 const LEGEND: { tone: Tone; label: string; dot: string }[] = [
   { tone: 'hot', label: 'need only one key', dot: 'bg-hot' },
-  { tone: 'mid', label: 'need more keys, or a wait', dot: 'bg-white/62' },
+  { tone: 'mid', label: 'need more, or a closer look', dot: 'bg-white/62' },
   { tone: 'off', label: 'can’t change', dot: 'border-2 border-white/60' },
 ];
 

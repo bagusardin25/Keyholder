@@ -59,8 +59,8 @@ export default function ReportPage() {
               <Words text="Every project" />
             </h2>
             <p className="max-w-[44ch] text-ink-2">
-              One dot is one contract. Yellow needs one key, grey needs more keys or a wait, a ring can’t
-              change. Open a project to see its contracts.
+              One dot is one contract. Yellow needs one key, a ring can’t change, and grey is everything in
+              between. Open a project to see its contracts.
             </p>
           </div>
           <ProjectFolds projects={projects} />
@@ -98,7 +98,8 @@ export default function ReportPage() {
                 Who can replace the code is <strong className="font-bold">proven by simulation</strong>:
                 Keyholder calls the contract’s own upgrade function through RPC{' '}
                 <Code>simulateTransaction</Code>, with the code hash that is already live. It counts as proof
-                only if the node reports the code as replaced, or the call stores a future time for it.
+                only if the node reports the code as replaced, or the call stores the new code or a future
+                time for it.
               </li>
               <li>
                 When the function takes a caller, each role holder is tried and compared with an address that
@@ -112,7 +113,7 @@ export default function ReportPage() {
                 Account signers and thresholds come from Horizon. Soroban asks for the medium threshold.
               </li>
               <li>
-                Run it yourself: <Code>pnpm report:mainnet</Code>. It takes about five minutes and needs no
+                Run it yourself: <Code>pnpm report:mainnet</Code>. It takes about four minutes and needs no
                 key.
               </li>
             </ul>
@@ -185,12 +186,16 @@ function UpgradeCheck() {
         <span className="ml-2 font-sans text-[19px] font-semibold tracking-normal">of {c.upgrades}</span>
       </p>
       <p className="mt-3 max-w-[52ch] text-[21px] leading-snug">
-        were authorized by the one address that Keyholder names.
+        went through the one address that Keyholder names.
       </p>
       <ul className="mt-6 max-w-[84ch] list-disc space-y-2.5 pl-5">
         <li>
-          {c.byAccount} were signed by an account, {c.byItself} by a smart wallet that changed its own code,
-          and {c.byContract} were made by contracts, where the named one was on the way to the upgrade call.
+          {c.byAccount} were signed by the account that Keyholder names, and {c.byItself} by smart wallets
+          that changed their own code.
+        </li>
+        <li>
+          {c.byContract} were made by contracts. There Keyholder names the contract that was on the way to the
+          upgrade call, which does not say who runs that contract.
         </li>
         <li>
           {c.different === 0 ? 'In none' : `In ${c.different}`} did Keyholder name another address. For{' '}

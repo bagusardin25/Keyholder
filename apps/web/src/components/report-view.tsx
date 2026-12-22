@@ -404,7 +404,7 @@ function HolderFold({ report }: { report: ContractReport }) {
   const proven = provenPaths(report.proofs);
   const upgraders = new Set(proven.flatMap((p) => p.signers.map((s) => s.address)));
   const turnedAway = new Set(proven.flatMap((p) => p.rejectedCallers));
-  const n = report.powers.length;
+  const n = new Set(report.powers.map((p) => p.address)).size;
   return (
     <Fold title="Who holds a role" answer={`${n} role holder${n === 1 ? '' : 's'} found on the ledger`}>
       <ul>
