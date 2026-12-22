@@ -43,7 +43,6 @@ const PRIVILEGED_NAMES: { re: RegExp; reason: string }[] = [
     re: /(set|transfer|change|accept|propose|renounce|update)_(admin|owner|ownership|governor|governance|manager|authority)/,
     reason: 'changes who holds a privileged role',
   },
-  { re: /^(pause|unpause|freeze|unfreeze|halt|shutdown|emergency|kill)/, reason: 'emergency power' },
   {
     re: /^(add|remove|set)_(signer|admin|minter|operator|guardian|pauser|keeper)/,
     reason: 'manages a privileged role',
@@ -81,7 +80,7 @@ export function analyzeWasm(bytes: Uint8Array): CodeFacts & { metaRaw: ContractM
       reaches,
       mayReach,
     };
-    const privileged = privilegeReason(name, reaches);
+    const privileged = privilegeReason(fn);
     if (privileged) fn.privileged = { reason: privileged };
     return fn;
   });
@@ -131,7 +130,24 @@ function capsIn(ids: Set<string>): Capability[] {
   return CAPABILITIES.filter((c) => CAPABILITY_IMPORTS[c].some((id) => ids.has(id)));
 }
 
-function privilegeReason(name: string, reaches: Capability[]): string | undefined {
+const EMERGENCY_WORD = /(^|_)(un)?(paused?|freeze|frozen|halt(ed)?|shutdown|emergency|kill)(_|$)/;
+
+/** A function that stops a contract or starts it again. Reading that state, or naming who may do it, is not that. */
+export function isEmergencyPower({
+  name,
+  inputs,
+  outputs,
+}: Pick<Fn, 'name' | 'inputs' | 'outputs'>): boolean {
+  if (!EMERGENCY_WORD.test(name) || /_(admins?|guardians?|managers?|roles?)$/.test(name)) return false;
+  const onlyReads =
+    /^(get|is|has|require|assert|migrate)_/.test(name) ||
+    (/_paused$/.test(name) && !name.startsWith('set_')) ||
+    (inputs.length === 0 && outputs.some((o) => !/void/.test(o)));
+  return !onlyReads;
+}
+
+function privilegeReason(fn: Fn): string | undefined {
+  const { name, reaches } = fn;
   if (reaches.includes('replace_code'))
     return 'calls update_current_contract_wasm (replaces this contract’s code)';
   if (reaches.includes('switch_to_external_ref'))
@@ -139,6 +155,7 @@ function privilegeReason(name: string, reaches: Capability[]): string | undefine
   if (reaches.includes('create_executable_tag'))
     return 'writes a CAP-85 executable tag (changes code for a fleet)';
   if (name === '__check_auth') return 'custom account: decides which signatures authorize this address';
+  if (isEmergencyPower(fn)) return 'emergency power';
   return PRIVILEGED_NAMES.find((p) => p.re.test(name))?.reason;
 }
 

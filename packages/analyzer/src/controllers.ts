@@ -9,7 +9,6 @@ import type { CodeFacts, Control, Controller, ProofSigner } from './types.ts';
 
 /** Contracts that sign for contracts that sign for contracts: three steps cover what exists today. */
 const MAX_STEPS = 3;
-const MAX_CALLERS = 6;
 
 export interface FollowArgs {
   rpc: FallbackRpc;
@@ -71,7 +70,7 @@ async function readController(
     target,
     wasmHash,
     code,
-    callers: [...new Set(roles.map((r) => r.address))].slice(0, MAX_CALLERS),
+    callers: roles.map((r) => r.address),
     passphrase: rpc.config.passphrase,
     simulate: async (tx) =>
       readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id, undefined, { target }),

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Networks, rpc } from '@stellar/stellar-sdk';
+import { Networks, rpc, StrKey } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
 import {
   buildArgs,
@@ -54,6 +54,16 @@ describe('readOutcome (recorded mainnet simulations)', () => {
     const o = outcome('sim-rejected');
     expect(o.ok).toBe(false);
     expect(!o.ok && o.error).toMatch(/^Error\(.+\)$/);
+  });
+
+  it('sees that a call stored the code hash it was given', () => {
+    const r = recording('sim-scheduled');
+    const read = (newCode: string) =>
+      readOutcome(rpc.parseRawSimulation(r.response), r.contractId, r.recordedAt, { newCode });
+    expect(read('e9fb63faab03deb3a2a18cb70dbb0353ac15257fd1658dc33def766b32e8c321')).toMatchObject({
+      storedCode: true,
+    });
+    expect(read('00'.repeat(32))).not.toHaveProperty('storedCode');
   });
 
   it('ignores a code change in some other contract', () => {
@@ -225,6 +235,47 @@ describe('proveUpgrades', () => {
       ['commit_upgrade', 'propose', 'proven'],
     ]);
     expect(proofs[1]).toMatchObject({ signers: [ADMIN], rejectedCallers: [PAUSER], delaySeconds: 259_200 });
+  });
+
+  it('does not take a call for the first step when it stores neither a time nor the new code', async () => {
+    const code = codeWith([fn('apply_upgrade', []), fn('cancel_upgrade', [hashArg])], ['apply_upgrade']);
+    const cancel = (stored: object) =>
+      prove(code, [ADMIN], (name) =>
+        name === 'cancel_upgrade' ? { ok: true, signers: [ADMIN], replacedCode: false, ...stored } : REJECTED,
+      );
+    expect((await cancel({})).map((p) => p.status)).toEqual(['not_proven', 'not_proven']);
+    expect((await cancel({ storedCode: true })).map((p) => p.status)).toEqual(['not_proven', 'proven']);
+  });
+
+  it('tries many role holders, and says so when there are more', async () => {
+    const holders = Array.from({ length: 23 }, (_, i) =>
+      StrKey.encodeEd25519PublicKey(Buffer.alloc(32, i + 1)),
+    );
+    const [few] = await prove(withCaller, holders.slice(0, 7), (_, c) =>
+      c === holders[6] ? REPLACED(c!) : REJECTED,
+    );
+    expect(few).toMatchObject({ status: 'proven', signers: [holders[6]] });
+    expect(few!.rejectedCallers).toHaveLength(6);
+    expect(few!.detail).not.toContain('not tried');
+
+    const [many] = await prove(withCaller, holders, () => REJECTED);
+    expect(many!.rejectedCallers).toHaveLength(20);
+    expect(many!.detail).toContain('3 more role holder(s) were not tried');
+  });
+
+  it('names the upgrade functions that it did not simulate', async () => {
+    const names = ['migrate', 'upgrade', 'upgrade_a', 'upgrade_b'];
+    const proofs = await prove(
+      codeWith(
+        names.map((n) => fn(n, [hashArg])),
+        names,
+      ),
+      [ADMIN],
+      () => REPLACED(ADMIN),
+    );
+    expect(proofs.map((p) => p.status)).toEqual(['proven', 'proven', 'proven', 'not_proven']);
+    expect(proofs[3]).toMatchObject({ fn: 'upgrade_b' });
+    expect(proofs[3]!.detail).toContain('Not simulated');
   });
 
   it('marks a finishing call that works now as a prepared upgrade, and still proves the first step', async () => {
@@ -441,6 +492,15 @@ describe('summary and standards with proofs', () => {
       changedBy: '1 key, after 2 days',
     });
     expect(line('timelock', proofs).status).toBe('met');
+  });
+
+  it('does not call a timelock a limit when a function may skip its delay', () => {
+    const timelock: Control = { type: 'contract', contractKind: 'timelock', reason: '', delaySeconds: 300 };
+    const signedBy = (control: Control) => [proof({ signers: [{ address: CONTRACT, control }] })];
+    expect(line('upgrade-path', signedBy(timelock)).status).toBe('met');
+    const open = signedBy({ ...timelock, bypassFn: 'bypasser_execute_batch' });
+    expect(line('upgrade-path', open)).toMatchObject({ status: 'unknown' });
+    expect(line('timelock', open).because).toContain('bypasser_execute_batch()');
   });
 
   it('does not say that whoever starts an upgrade can finish it, when others must approve', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeWasm } from '../src/code.ts';
+import { analyzeWasm, isEmergencyPower } from '../src/code.ts';
 import { diffCode } from '../src/diff.ts';
 import { parseWasm, reachableImports, WasmFormatError } from '../src/wasm.ts';
 import { buildWasm, envMeta } from './wasm-builder.ts';
@@ -9,6 +9,32 @@ const IMPORTS: [string, string][] = [
   ['l', '6'],
   ['a', '0'],
 ];
+
+describe('isEmergencyPower', () => {
+  const address = [{ name: 'admin', type: 'address' }];
+  const fn = (name: string, outputs: string[] = [], inputs = address) => ({ name, inputs, outputs });
+
+  it('finds the word anywhere in the name', () => {
+    for (const name of [
+      'pause',
+      'unpause',
+      'set_paused',
+      'set_emergency_mode',
+      'kill_swap',
+      'pause_borrow_g',
+    ])
+      expect(isEmergencyPower(fn(name)), name).toBe(true);
+    expect(isEmergencyPower(fn('pause', [], []))).toBe(true);
+  });
+
+  it('leaves out functions that only read it, or that name who may do it', () => {
+    for (const name of ['get_emergency_mode', 'is_paused', 'funding_paused', 'require_not_paused'])
+      expect(isEmergencyPower(fn(name, ['bool'])), name).toBe(false);
+    expect(isEmergencyPower(fn('paused', ['bool'], []))).toBe(false);
+    expect(isEmergencyPower(fn('set_pause_admin'))).toBe(false);
+    expect(isEmergencyPower(fn('skill_points'))).toBe(false);
+  });
+});
 
 describe('parseWasm', () => {
   it('rejects bytes that are not WebAssembly', () => {

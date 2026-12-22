@@ -119,6 +119,8 @@ export type Control =
       delaySeconds?: number;
       /** Set when the contract counts its delay in ledgers; `delaySeconds` is then an estimate. */
       delayLedgers?: number;
+      /** For a timelock: a function that, by its name, may skip the delay. */
+      bypassFn?: string;
     }
   | { type: 'unknown'; reason: string };
 

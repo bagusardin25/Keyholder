@@ -8,8 +8,9 @@
  *   - an `executable_update` system event if the code was replaced in that run, and
  *   - the ledger entries the call would write.
  * A run that emits that event proves an immediate upgrade. A run that instead stores a time
- * in the future proves a scheduled one, and that time gives the waiting period. The new Wasm
- * hash passed in is the hash that is already live, so even the simulated change is a no-op.
+ * in the future proves a scheduled one, and that time gives the waiting period; one that only
+ * stores the new hash proves the first of two steps. The new Wasm hash passed in is the hash
+ * that is already live, so even the simulated change is a no-op.
  *
  * Functions that take a caller address (`upgrade(new_wasm_hash, operator)`) record whatever
  * address is passed, so each role holder is tried and compared with an address that has no
@@ -33,7 +34,7 @@ import {
   TransactionBuilder,
   xdr,
 } from '@stellar/stellar-sdk';
-import { addressToString } from './scval.ts';
+import { addressToString, leaves } from './scval.ts';
 import { formatDelay } from './summary.ts';
 import type { CodeFacts, Fn, UpgradePath } from './types.ts';
 
@@ -46,15 +47,20 @@ export const NO_ROLE_CALLER = StrKey.encodeEd25519PublicKey(
 const PROPOSE =
   /^(propose|schedule|queue|commit|request|submit|announce)_?(upgrade|update|wasm|code)|^(upgrade|update)_(propose|schedule|queue|commit|request)/;
 
+/** Limits that keep one read short. Whatever they leave out is named in the report. */
 const MAX_PATHS = 3;
-const MAX_CALLERS = 6;
+const MAX_CALLERS = 20;
 
-/** What one simulated call did. `delaySeconds`: the call stored a time this far in the future. */
+/**
+ * What one simulated call did. `delaySeconds`: the call stored a time this far in the future.
+ * `storedCode`: the call stored the new code hash that it was given.
+ */
 export type SimOutcome =
-  | { ok: true; signers: string[]; replacedCode: boolean; delaySeconds?: number }
+  | { ok: true; signers: string[]; replacedCode: boolean; delaySeconds?: number; storedCode?: true }
   | { ok: false; error: string };
 
-export type Simulate = (tx: Transaction) => Promise<SimOutcome>;
+/** Runs one unsigned call. `newCode` is the code hash among its arguments. */
+export type Simulate = (tx: Transaction, newCode: string) => Promise<SimOutcome>;
 
 /** A proof before the signers' own keys are looked up. */
 export interface RawProof {
@@ -74,12 +80,13 @@ export interface RawProof {
  * Reads the signers, the `executable_update` event and any scheduled time out of a simulation response.
  * With `tag`, `contractId` is a CAP-85 owner and writing its entry for that tag counts as replacing the code.
  * With `target`, the call is on `contractId` but the code that has to change is the target's.
+ * `newCode` is the hash that the call was given.
  */
 export function readOutcome(
   sim: rpcApi.Api.SimulateTransactionResponse,
   contractId: string,
   nowSeconds = Date.now() / 1000,
-  { tag, target = contractId }: { tag?: string; target?: string } = {},
+  { tag, target = contractId, newCode }: { tag?: string; target?: string; newCode?: string } = {},
 ): SimOutcome {
   if (rpcApi.Api.isSimulationError(sim)) return { ok: false, error: shortError(sim.error) };
   const signers = (sim.result?.auth ?? []).map((e) => credentialAddress(e.credentials));
@@ -90,7 +97,15 @@ export function readOutcome(
   const out: SimOutcome = { ok: true, signers: [...new Set(signers)], replacedCode };
   const delay = scheduledDelay(sim.stateChanges ?? [], contractId, nowSeconds);
   if (delay !== undefined) out.delaySeconds = delay;
+  if (newCode !== undefined && storesCode(sim.stateChanges ?? [], contractId, newCode)) out.storedCode = true;
   return out;
+}
+
+/** Whether the call wrote this code hash into the contract's own storage, where it was not before. */
+function storesCode(changes: rpcApi.Api.LedgerEntryChange[], contractId: string, codeHash: string): boolean {
+  const copies = (entry: xdr.LedgerEntry | null) =>
+    storedValues(entry, contractId).flatMap((v) => leaves(v).hashes.filter((h) => h === codeHash)).length;
+  return changes.some((c) => copies(c.after) > copies(c.before));
 }
 
 function isTagEntry(key: xdr.LedgerKey, owner: string, tag: string): boolean {
@@ -122,11 +137,15 @@ function scheduledDelay(
 }
 
 function storedTimes(entry: xdr.LedgerEntry | null, contractId: string): bigint[] {
+  return storedValues(entry, contractId).flatMap(u64s);
+}
+
+/** The values that a ledger entry holds for this contract: one, or everything in its instance storage. */
+function storedValues(entry: xdr.LedgerEntry | null, contractId: string): xdr.ScVal[] {
   if (entry?.data.type !== 'contractData') return [];
   const { contract: owner, val } = entry.data.contractData;
   if (addressToString(owner) !== contractId) return [];
-  if (val.type === 'scvContractInstance') return (val.instance.storage ?? []).flatMap((e) => u64s(e.val));
-  return u64s(val);
+  return val.type === 'scvContractInstance' ? (val.instance.storage ?? []).map((e) => e.val) : [val];
 }
 
 function u64s(v: xdr.ScVal): bigint[] {
@@ -252,9 +271,13 @@ export async function proveFleet(a: ProveArgs & { tag: string }): Promise<RawPro
 
 export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
   const direct = a.code.upgradePaths.filter((p) => p.via === 'direct');
-  const paths = (direct.length ? direct : a.code.upgradePaths)
-    .filter((p) => !p.fn.startsWith('__'))
-    .slice(0, MAX_PATHS);
+  const all = (direct.length ? direct : a.code.upgradePaths).filter((p) => !p.fn.startsWith('__'));
+  const paths = all.slice(0, MAX_PATHS);
+  const left = all
+    .slice(MAX_PATHS)
+    .map((p) =>
+      notProven(p.fn, 'replace', `Not simulated: Keyholder tries the first ${MAX_PATHS} upgrade functions.`),
+    );
   let proofs = (await Promise.all(paths.map((p) => provePath(a, p)))).flat();
   if (proofs.length === 0) return proofs;
 
@@ -279,7 +302,8 @@ export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
     taking.find((f) => PROPOSE.test(f.name)) ??
     // Some contracts call the first step just `upgrade`: it stores the hash, and another call applies it.
     taking.find((f) => /upgrade/.test(f.name) && !paths.some((p) => p.fn === f.name));
-  if (!propose || proofs.some((p) => p.status !== 'not_proven' && takesCode(p.fn))) return proofs;
+  if (!propose || proofs.some((p) => p.status !== 'not_proven' && takesCode(p.fn)))
+    return [...proofs, ...left];
   const started = await proveFunction(a, propose, 'propose');
   for (const p of proofs) {
     if (p.status === 'not_proven' || p.step !== 'replace') continue;
@@ -291,7 +315,7 @@ export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
     for (const p of proofs.filter((x) => x.status === 'not_proven'))
       p.detail += ` This is expected while no upgrade is pending; ${propose.name}() starts one.`;
   }
-  return [...proofs, ...started];
+  return [...proofs, ...left, ...started];
 }
 
 async function provePath(a: ProveArgs, path: UpgradePath): Promise<RawProof[]> {
@@ -324,11 +348,14 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
       .addOperation(new Contract(a.contractId).call(fn.name, ...built.args))
       .setTimeout(0) // no expiry, so the envelope can be simulated again later
       .build();
-    return { caller, outcome: await a.simulate(tx), txXdr: tx.toXDR() };
+    return { caller, outcome: await a.simulate(tx, a.wasmHash), txXdr: tx.toXDR() };
   };
 
   // The no-role caller and the role holders are independent runs, so they go out together.
-  const callers = takesCaller ? [...new Set(a.callers)].slice(0, MAX_CALLERS) : [];
+  const holders = takesCaller ? [...new Set(a.callers)] : [];
+  const callers = holders.slice(0, MAX_CALLERS);
+  const untried = holders.length - callers.length;
+  const leftOut = untried ? ` ${untried} more role holder(s) were not tried.` : '';
   const [control, ...tried] = await Promise.all([run(NO_ROLE_CALLER), ...callers.map(run)]);
   if ('unsupported' in control)
     return [
@@ -338,9 +365,9 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
         `Keyholder cannot fill the argument ${control.unsupported}, so it did not simulate this call.`,
       ),
     ];
-  /** The call did its job: it replaced the code, or it started a two-step upgrade. */
+  /** The call did its job: it replaced the code, or it started an upgrade by storing its time or its code. */
   const done = (o: SimOutcome): o is Extract<SimOutcome, { ok: true }> =>
-    o.ok && (step === 'propose' || o.replacedCode || o.delaySeconds !== undefined);
+    o.ok && (o.replacedCode || o.delaySeconds !== undefined || (step === 'propose' && o.storedCode === true));
   const effect = (o: Extract<SimOutcome, { ok: true }>) => {
     const did: RawProof['step'] = o.replacedCode ? 'replace' : 'propose';
     const delay = !o.replacedCode && o.delaySeconds !== undefined ? { delaySeconds: o.delaySeconds } : {};
@@ -406,7 +433,7 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
         ...notProven(
           fn.name,
           step,
-          `${failure(fn.name, control.outcome)} That was an address with no role; ${why}.`,
+          `${failure(fn.name, control.outcome)} That was an address with no role; ${why}.${leftOut}`,
           control.txXdr,
         ),
         rejectedCallers,
@@ -439,14 +466,14 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
       ...base,
       status: 'proven' as const,
       exhaustive: false,
-      detail: `Simulated ${fn.name}() with this caller: ${what}. It asked for this caller’s signature, and the same call from an address with no role was rejected. The contract may also accept callers that Keyholder did not find in storage.`,
+      detail: `Simulated ${fn.name}() with this caller: ${what}. It asked for this caller’s signature, and the same call from an address with no role was rejected. The contract may also accept callers that Keyholder did not find in storage.${leftOut}`,
     };
   });
 }
 
 function failure(fn: string, o: SimOutcome): string {
   return o.ok
-    ? `The simulated ${fn}() call ran, but it did not replace the code.`
+    ? `The simulated ${fn}() call ran, but it did not replace the code or store a new one.`
     : `The simulated ${fn}() call was rejected: ${o.error}.`;
 }
 

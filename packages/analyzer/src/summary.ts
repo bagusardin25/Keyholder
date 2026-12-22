@@ -1,4 +1,5 @@
 /** One plain sentence for the top of the Powers card. Facts only, no safety verdict. */
+import { isEmergencyPower } from './code.ts';
 import type {
   CodeFacts,
   ContractReport,
@@ -75,6 +76,13 @@ const APPROVAL =
 /** A function that collects further approvals for an upgrade, so whoever starts one cannot finish it alone. */
 export function approvalFunction(code: CodeFacts | undefined): string | undefined {
   return code?.functions.find((f) => APPROVAL.test(f.name))?.name;
+}
+
+/** A function that turns an emergency mode on. Some contracts, such as Aquarius, let an upgrade skip its wait then. */
+export function emergencySwitch(code: CodeFacts | undefined): string | undefined {
+  return code?.functions.find(
+    (f) => /^(set|enable|activate|toggle)_emergency/.test(f.name) && isEmergencyPower(f),
+  )?.name;
 }
 
 /** Waiting period of a proven two-step upgrade; the shortest one if there are several. */
@@ -241,6 +249,7 @@ export function summarize(
       const wait = delay === undefined ? '' : formatDelay(delay);
       const approve = approvalFunction(code);
       const ready = proofs.find((p) => p.status === 'proven' && p.pending);
+      const skip = wait ? emergencySwitch(code) : undefined;
       const by = approve ? `${signedBy} to start, more may have to approve` : signedBy;
       return {
         ...base,
@@ -250,6 +259,9 @@ export function summarize(
           wait
             ? `The change then has to wait about ${wait}.`
             : 'The change is a separate step; no waiting time was found.',
+          skip
+            ? `The contract also has ${skip}(), which may skip that wait; the simulation does not show it.`
+            : '',
           approve ? `The contract also has ${approve}(), so more signatures may be needed.` : '',
           ready
             ? `An upgrade is already prepared: ${describeSigners(ready.signers)} can finish it now via ${ready.fn}().`

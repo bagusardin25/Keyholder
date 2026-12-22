@@ -79,3 +79,16 @@ export function findAddresses(
   }
   return out;
 }
+
+/** Every 32-byte value and every whole number inside a stored value. */
+export function leaves(v: xdr.ScVal): { hashes: string[]; numbers: number[] } {
+  if (v.type === 'scvBytes') {
+    const bytes = Buffer.from(v.bytes.value);
+    return { hashes: bytes.length === 32 ? [bytes.toString('hex')] : [], numbers: [] };
+  }
+  if (v.type === 'scvU64') return { hashes: [], numbers: [Number(v.u64)] };
+  const inner =
+    v.type === 'scvVec' ? (v.vec ?? []) : v.type === 'scvMap' ? (v.map ?? []).map((e) => e.val) : [];
+  const found = inner.map(leaves);
+  return { hashes: found.flatMap((f) => f.hashes), numbers: found.flatMap((f) => f.numbers) };
+}

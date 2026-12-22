@@ -5,7 +5,7 @@ import type { SpecUnion } from './contract-meta.ts';
 import { resolveAccountControl } from './control.ts';
 import { probePersistent, readInstance } from './ledger.ts';
 import { explorerUrl, type FallbackRpc, horizonAccountUrl } from './network.ts';
-import { findAddresses, renderScVal } from './scval.ts';
+import { findAddresses, leaves, renderScVal } from './scval.ts';
 import type { Control, Evidence, Executable, Power, PreparedUpgrade, Role } from './types.ts';
 
 /** Ledger close time on mainnet and testnet, used to turn ledger counts into time. */
@@ -25,7 +25,7 @@ const ROLE_PATTERNS: { re: RegExp; role: Role }[] = [
 
 /** `PendingAdmin`, `proposed_owner`: someone who was offered a role. It is not theirs until they accept it. */
 const OFFERED =
-  /(pending|proposed|nominated|next|future|new)_?(admin|owner|govern|guardian|manager|controller|authority|operator)/i;
+  /(pending|proposed|nominated|future)\w*(admin|owner|govern|guardian|manager|controller|authority|operator)|(next|new)_?(admin|owner|govern|guardian|manager|controller|authority|operator)/i;
 
 export function roleForKey(key: string): Role | undefined {
   if (OFFERED.test(key)) return undefined;
@@ -82,19 +82,6 @@ export function preparedUpgrade(
 }
 
 const YEAR = 365 * 24 * 60 * 60;
-
-/** Every 32-byte value and every whole number inside a stored value. */
-function leaves(v: xdr.ScVal): { hashes: string[]; numbers: number[] } {
-  if (v.type === 'scvBytes') {
-    const bytes = Buffer.from(v.bytes.value);
-    return { hashes: bytes.length === 32 ? [bytes.toString('hex')] : [], numbers: [] };
-  }
-  if (v.type === 'scvU64') return { hashes: [], numbers: [Number(v.u64)] };
-  const inner =
-    v.type === 'scvVec' ? (v.vec ?? []) : v.type === 'scvMap' ? (v.map ?? []).map((e) => e.val) : [];
-  const found = inner.map(leaves);
-  return { hashes: found.flatMap((f) => f.hashes), numbers: found.flatMap((f) => f.numbers) };
-}
 
 /**
  * Candidate persistent keys built from the contract's own spec: every payload-free case of
@@ -176,7 +163,10 @@ export async function classifyContract(
       c.reason += ' Its delay is stored as a u32, which is read as a number of ledgers.';
     }
     const bypass = names.find((n) => /bypass/.test(n));
-    if (bypass) c.reason += ` It also has ${bypass}(), which may skip the delay.`;
+    if (bypass) {
+      c.bypassFn = bypass;
+      c.reason += ` It also has ${bypass}(), which may skip the delay.`;
+    }
     return c;
   }
   // Both names must be about signers: a lending contract has thresholds and approvals too.

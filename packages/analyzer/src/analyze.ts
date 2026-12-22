@@ -34,7 +34,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.5.0';
+export const ANALYZER_VERSION = '0.6.0';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -145,7 +145,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
               callers: callersFrom(unique),
               prepared: prepared?.wasmHash,
               passphrase: config.passphrase,
-              simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
+              simulate: async (tx, newCode) =>
+                readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id, undefined, { newCode }),
             });
     } catch (e) {
       notes.push(

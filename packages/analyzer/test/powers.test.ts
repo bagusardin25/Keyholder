@@ -11,9 +11,12 @@ describe('roleForKey', () => {
   });
 
   it('does not give a role to someone who was only offered it', () => {
-    for (const key of ['PendingAdmin', 'pending_owner', 'ProposedAdmin', 'NewOwner', 'NextGovernor']) {
+    const offered = ['PendingAdmin', 'pending_owner', 'ProposedAdmin', 'NewOwner', 'NextGovernor'];
+    for (const key of [...offered, 'FutureEmergencyAdmin', 'pending_fee_admin']) {
       expect(roleForKey(key), key).toBeUndefined();
     }
+    expect(roleForKey('EmergencyAdmin')).toBe('guardian');
+    expect(roleForKey('RenewalAdmin')).toBe('admin');
   });
 });
 
