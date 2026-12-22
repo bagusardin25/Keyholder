@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
-  "asOfLedger": 66120538,
+  "asOfLedger": 66121325,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:31.712Z",
+  "fetchedAt": "2026-12-22T00:07:03.288Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -509,7 +509,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 68996833, about 166 day(s) from ledger 66120538, unless someone extends it.",
+      "detail": "Instance is live until ledger 68996833, about 166 day(s) from ledger 66121325, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -590,7 +590,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash. Matching it to an audited build is not implemented yet.",
+      "because": "No signed build ties the running code to a commit, so it cannot be compared with an audited version.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -605,8 +605,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
     },
     {
-      "label": "Ledger 66120538 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120538"
+      "label": "Ledger 66121325 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121325"
     },
     {
       "label": "Instance last modified at ledger 65942664",
@@ -2215,5 +2215,10 @@
     "preRelease": 0,
     "rustVersion": "1.96.0",
     "sdkVersion": "29.0.1"
+  },
+  "source": {
+    "status": "none",
+    "detail": "The code does not name a source repository.",
+    "evidence": []
   }
 }

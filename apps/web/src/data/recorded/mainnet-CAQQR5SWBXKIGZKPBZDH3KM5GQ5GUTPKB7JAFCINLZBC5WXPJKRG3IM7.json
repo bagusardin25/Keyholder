@@ -1,10 +1,10 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
-  "asOfLedger": 66120539,
+  "asOfLedger": 66121326,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:35.277Z",
+  "fetchedAt": "2026-12-22T00:07:09.336Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
@@ -82,7 +82,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 66603178, about 27 day(s) from ledger 66120539, unless someone extends it.",
+      "detail": "Instance is live until ledger 66603178, about 27 day(s) from ledger 66121326, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -163,7 +163,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:blend-capital/blend-contracts-v2). Matching it to an audited build is not implemented yet.",
+      "because": "The running code was built from blend-capital/blend-contracts-v2 at commit c19abee, which a signed build proves. Compare that commit with the one in the audit report; Keyholder does not read audits.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -178,8 +178,8 @@
       "url": "https://stellar.expert/explorer/public/contract/CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7"
     },
     {
-      "label": "Ledger 66120539 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120539"
+      "label": "Ledger 66121326 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121326"
     },
     {
       "label": "Instance last modified at ledger 56615429",
@@ -560,5 +560,23 @@
     "rustVersion": "1.81.0",
     "sdkVersion": "22.0.7",
     "sourceRepo": "github:blend-capital/blend-contracts-v2"
+  },
+  "source": {
+    "status": "verified",
+    "declared": "github:blend-capital/blend-contracts-v2",
+    "repo": "blend-capital/blend-contracts-v2",
+    "commit": "c19abee5b9be4f49e0cda9057e87d343e5dcc095",
+    "ref": "v2.0.0",
+    "detail": "GitHub signed that a workflow of blend-capital/blend-contracts-v2 built exactly this code from commit c19abee. Keyholder checked the signature. It proves where the code comes from, not that it is safe.",
+    "evidence": [
+      {
+        "label": "Source at commit c19abee",
+        "url": "https://github.com/blend-capital/blend-contracts-v2/tree/c19abee5b9be4f49e0cda9057e87d343e5dcc095"
+      },
+      {
+        "label": "The workflow run that built it",
+        "url": "https://github.com/blend-capital/blend-contracts-v2/actions/runs/14450325635/attempts/1"
+      }
+    ]
   }
 }

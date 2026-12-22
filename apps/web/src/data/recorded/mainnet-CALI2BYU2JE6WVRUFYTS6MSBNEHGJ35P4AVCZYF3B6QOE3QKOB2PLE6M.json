@@ -1,17 +1,17 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
-  "asOfLedger": 66120540,
+  "asOfLedger": 66121327,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:35.292Z",
+  "fetchedAt": "2026-12-22T00:07:12.635Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
     "wasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439"
   },
   "instance": {
-    "lastModifiedLedger": 66120527,
+    "lastModifiedLedger": 66121306,
     "storageKeys": [
       "\"admin\"",
       "\"assets\"",
@@ -524,7 +524,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 67233688, about 64 day(s) from ledger 66120540, unless someone extends it.",
+      "detail": "Instance is live until ledger 67233688, about 64 day(s) from ledger 66121327, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -605,7 +605,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:reflector-network/reflector-contract). Matching it to an audited build is not implemented yet.",
+      "because": "The running code was built from reflector-network/reflector-contract at commit 6fece3b, which a signed build proves. Compare that commit with the one in the audit report; Keyholder does not read audits.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -620,12 +620,12 @@
       "url": "https://stellar.expert/explorer/public/contract/CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M"
     },
     {
-      "label": "Ledger 66120540 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120540"
+      "label": "Ledger 66121327 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121327"
     },
     {
-      "label": "Instance last modified at ledger 66120527",
-      "url": "https://stellar.expert/explorer/public/ledger/66120527"
+      "label": "Instance last modified at ledger 66121306",
+      "url": "https://stellar.expert/explorer/public/ledger/66121306"
     }
   ],
   "notes": [],
@@ -1015,5 +1015,23 @@
     "rustVersion": "1.99.0",
     "sdkVersion": "28.0.0",
     "sourceRepo": "github:reflector-network/reflector-contract"
+  },
+  "source": {
+    "status": "verified",
+    "declared": "github:reflector-network/reflector-contract",
+    "repo": "reflector-network/reflector-contract",
+    "commit": "6fece3b6efab3c855e920c450e3a2822f14df405",
+    "ref": "v7.1.0",
+    "detail": "GitHub signed that a workflow of reflector-network/reflector-contract built exactly this code from commit 6fece3b. Keyholder checked the signature. It proves where the code comes from, not that it is safe.",
+    "evidence": [
+      {
+        "label": "Source at commit 6fece3b",
+        "url": "https://github.com/reflector-network/reflector-contract/tree/6fece3b6efab3c855e920c450e3a2822f14df405"
+      },
+      {
+        "label": "The workflow run that built it",
+        "url": "https://github.com/reflector-network/reflector-contract/actions/runs/38301587752/attempts/1"
+      }
+    ]
   }
 }

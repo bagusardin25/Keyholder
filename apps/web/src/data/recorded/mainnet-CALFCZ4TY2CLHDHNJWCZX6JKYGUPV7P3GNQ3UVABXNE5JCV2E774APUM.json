@@ -1,17 +1,17 @@
 {
-  "analyzerVersion": "0.4.1",
+  "analyzerVersion": "0.5.0",
   "network": "mainnet",
   "contractId": "CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM",
-  "asOfLedger": 66120538,
+  "asOfLedger": 66121325,
   "networkProtocol": 30,
-  "fetchedAt": "2026-12-21T23:01:31.692Z",
+  "fetchedAt": "2026-12-22T00:07:03.254Z",
   "rpcUrl": "https://mainnet.sorobanrpc.com",
   "executable": {
     "kind": "wasm",
     "wasmHash": "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12"
   },
   "instance": {
-    "lastModifiedLedger": 66120535,
+    "lastModifiedLedger": 66121324,
     "storageKeys": [
       "Admin",
       "AssetAddress",
@@ -183,7 +183,7 @@
       "id": "instance-ttl",
       "title": "Instance lifetime (TTL)",
       "status": "info",
-      "detail": "Instance is live until ledger 66790758, about 38 day(s) from ledger 66120538, unless someone extends it.",
+      "detail": "Instance is live until ledger 66790758, about 38 day(s) from ledger 66121325, unless someone extends it.",
       "evidence": []
     }
   ],
@@ -264,7 +264,7 @@
       "quote": "Audit-to-deployment parity",
       "sourceHeading": "Security audits that actually mean something",
       "status": "unknown",
-      "because": "Keyholder shows the deployed Wasm hash and its declared source (github:upshift-protocol/stellar-upshift-vault-contracts). Matching it to an audited build is not implemented yet.",
+      "because": "The running code was built from upshift-protocol/stellar-upshift-vault-contracts at commit 6b786b5, which a signed build proves. Compare that commit with the one in the audit report; Keyholder does not read audits.",
       "evidence": [
         {
           "label": "SDF: Stellar DeFi security standards",
@@ -279,12 +279,12 @@
       "url": "https://stellar.expert/explorer/public/contract/CALFCZ4TY2CLHDHNJWCZX6JKYGUPV7P3GNQ3UVABXNE5JCV2E774APUM"
     },
     {
-      "label": "Ledger 66120538 on StellarExpert",
-      "url": "https://stellar.expert/explorer/public/ledger/66120538"
+      "label": "Ledger 66121325 on StellarExpert",
+      "url": "https://stellar.expert/explorer/public/ledger/66121325"
     },
     {
-      "label": "Instance last modified at ledger 66120535",
-      "url": "https://stellar.expert/explorer/public/ledger/66120535"
+      "label": "Instance last modified at ledger 66121324",
+      "url": "https://stellar.expert/explorer/public/ledger/66121324"
     }
   ],
   "notes": [],
@@ -1343,5 +1343,23 @@
     "rustVersion": "1.95.0",
     "sdkVersion": "25.1.1",
     "sourceRepo": "github:upshift-protocol/stellar-upshift-vault-contracts"
+  },
+  "source": {
+    "status": "verified",
+    "declared": "github:upshift-protocol/stellar-upshift-vault-contracts",
+    "repo": "upshift-protocol/stellar-upshift-vault-contracts",
+    "commit": "6b786b5163f721e1657cf27895132bddc9af88b7",
+    "ref": "v0.1.0",
+    "detail": "GitHub signed that a workflow of upshift-protocol/stellar-upshift-vault-contracts built exactly this code from commit 6b786b5. Keyholder checked the signature. It proves where the code comes from, not that it is safe.",
+    "evidence": [
+      {
+        "label": "Source at commit 6b786b5",
+        "url": "https://github.com/upshift-protocol/stellar-upshift-vault-contracts/tree/6b786b5163f721e1657cf27895132bddc9af88b7"
+      },
+      {
+        "label": "The workflow run that built it",
+        "url": "https://github.com/upshift-protocol/stellar-upshift-vault-contracts/actions/runs/28521196178/attempts/1"
+      }
+    ]
   }
 }
