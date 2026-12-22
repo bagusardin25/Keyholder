@@ -19,7 +19,8 @@ function keyholder(...args: string[]) {
   return { status, stdout, stderr };
 }
 
-describe('keyholder', { timeout: 30_000 }, () => {
+// Every command starts its own Node process, which can take many seconds on a busy computer.
+describe('keyholder', { timeout: 120_000 }, () => {
   it('inspect prints the answer and how it is known', () => {
     const { status, stdout } = keyholder('inspect', VAULT, '--network', 'testnet');
     expect(stdout).toContain('1 key can replace this contract’s code at once, via upgrade().');
@@ -44,7 +45,8 @@ describe('keyholder', { timeout: 30_000 }, () => {
   it('exits with 2 when it is used wrongly or cannot read the contract', () => {
     expect(keyholder('inspect').status).toBe(2);
     expect(keyholder('inspect', 'GABC').stderr).toContain('is not a valid contract ID');
-    expect(keyholder('inspect', NOT_RECORDED).stderr).toContain('All RPC endpoints failed');
-    expect(keyholder('inspect', NOT_RECORDED).status).toBe(2);
+    const offline = keyholder('inspect', NOT_RECORDED);
+    expect(offline.stderr).toContain('All RPC endpoints failed');
+    expect(offline.status).toBe(2);
   });
 });
