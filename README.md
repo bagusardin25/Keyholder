@@ -133,6 +133,7 @@ fixtures/wasm       the built demo contracts, as deployed on testnet
 scripts             deploy, check and report commands behind the `pnpm` scripts
 data                the public list of mainnet contracts that the Report reads
 evidence            what the tools wrote: transactions, the mainnet report, saved proofs
+media               pictures of the app
 ```
 
 The website and the command line are thin: both call `inspectContract` from `packages/analyzer`. Start reading at [`analyze.ts`](packages/analyzer/src/analyze.ts), then [`proof.ts`](packages/analyzer/src/proof.ts).
