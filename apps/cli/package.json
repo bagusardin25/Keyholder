@@ -1,6 +1,6 @@
 {
   "name": "@keyholder/cli",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Who can change a Soroban contract, and what a new Wasm would add. Also runs as a Stellar CLI plugin: stellar keyholder.",
@@ -24,12 +24,13 @@
     "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --minify-syntax --legal-comments=eof --banner:js=\"#!/usr/bin/env node\" --outfile=dist/keyholder.cjs",
     "pack:plugin": "pnpm build && pnpm pack --out dist/keyholder.tgz",
     "typecheck": "tsc --noEmit -p .",
-    "test": "echo \"cli: covered by analyzer tests\""
+    "test": "vitest run"
   },
   "devDependencies": {
     "@keyholder/analyzer": "workspace:*",
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }
