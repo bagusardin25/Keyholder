@@ -84,7 +84,11 @@ export function startReading(
   return { result, steps };
 }
 
+/** The request itself cannot be used, for example because its body is not JSON. */
+export class BadRequest extends Error {}
+
 export function errorStatus(e: unknown): { status: number; code: string; message: string } {
+  if (e instanceof BadRequest) return { status: 400, code: 'bad_request', message: e.message };
   if (e instanceof KeyholderError) {
     const status = { invalid_id: 400, not_found: 404, rpc_unavailable: 503, not_wasm: 400, too_large: 413 }[
       e.code
