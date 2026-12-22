@@ -14,14 +14,14 @@ export function CopyButton({ value, label = 'Copy' }: { value: string; label?: s
           setTimeout(() => setDone(false), 1200);
         });
       }}
-      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-paper hover:text-ink"
+      className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-75 hover:opacity-100"
       aria-label={done ? 'Copied' : value.length > 80 ? label : `${label} ${value}`}
       title={done ? 'Copied' : label}
     >
       {done ? (
-        <Check aria-hidden="true" className="size-3.5 text-met" />
+        <Check aria-hidden="true" className="size-4" strokeWidth={3} />
       ) : (
-        <Copy aria-hidden="true" className="size-3.5" />
+        <Copy aria-hidden="true" className="size-4" />
       )}
     </button>
   );

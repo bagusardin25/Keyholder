@@ -1,6 +1,6 @@
 import 'server-only';
 import { type ContractReport, inspectContract, KeyholderError, type Network } from '@keyholder/analyzer';
-import { FIXTURE_LABELS } from '@/data/fixtures';
+import { FIXTURE_LABELS, FIXTURE_SOURCES } from '@/data/fixtures';
 import { recordedReport } from './recorded';
 import { KNOWN_SOURCES } from './report';
 
@@ -13,6 +13,8 @@ export interface SourcedReport {
   fallbackReason?: string;
 }
 
+/** Signed builds that were checked before. They never change, so they need no new lookup. */
+const KNOWN = new Map([...KNOWN_SOURCES, ...Object.entries(FIXTURE_SOURCES)]);
 const TTL_MS = 60_000;
 const cache = new Map<string, { at: number; value: ContractReport }>();
 
@@ -31,7 +33,7 @@ export async function getReport(network: Network, contractId: string): Promise<S
   try {
     const report = await inspectContract(contractId, {
       network,
-      source: { known: KNOWN_SOURCES },
+      source: { known: KNOWN },
       ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}),
     });
     cache.set(key, { at: Date.now(), value: report });

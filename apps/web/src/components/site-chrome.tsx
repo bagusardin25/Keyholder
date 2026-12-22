@@ -1,41 +1,20 @@
 import Link from 'next/link';
+import { KeyMark } from './key-glyph';
 import { LedgerPulse } from './ledger-pulse';
 import { NavLinks } from './nav-links';
 import { ThemeToggle } from './theme-toggle';
 
-export function KeyholderMark({ className = '' }: { className?: string }) {
-  // A key bow drawn as a ledger ring with a single bit: the product's only logo element.
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <circle cx="8" cy="12" r="4.25" />
-      <path d="M12.25 12H21M17.5 12v3.25M20.5 12v2.25" strokeLinecap="round" />
-      <circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
+/** Lies over the first band of the page and takes its text colour (see `.site-header` in globals.css). */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/70">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-ink">
-          <span className="grid size-7 place-items-center rounded-[8px] bg-accent-soft ring-1 ring-inset ring-accent/30">
-            <KeyholderMark className="size-[18px] text-accent" />
-          </span>
-          <span className="max-[429px]:sr-only">Keyholder</span>
-        </Link>
+    <header className="site-header pad pointer-events-none absolute inset-x-0 top-0 z-20 flex h-[76px] items-center justify-between gap-3 [&>*]:pointer-events-auto">
+      <Link href="/" className="display flex shrink-0 items-center gap-2.5 text-[17px] sm:text-[19px]">
+        <KeyMark className="size-6 sm:size-[26px]" />
+        <span className="max-[359px]:sr-only">Keyholder</span>
+      </Link>
+      <div className="flex items-center gap-[clamp(14px,2.4vw,36px)]">
         <NavLinks />
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <LedgerPulse />
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
     </header>
   );
@@ -43,15 +22,13 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-line">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 py-6 text-[13px] text-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          Read-only on mainnet. Facts come from Soroban RPC and Horizon, each with the ledger it was read at.
-          No safety score.
-        </p>
-        <p className="flex gap-4">
+    <footer className="pad border-t border-line bg-paper py-7 text-[16px] text-ink-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
+        <p>Read-only. No wallet, no safety score.</p>
+        <LedgerPulse />
+        <p className="flex flex-wrap gap-x-8 gap-y-2">
           <Link className="link" href="/report#method">
-            Method &amp; limits
+            Method and limits
           </Link>
           <span>Built for Stellar Hacks: Full Orbit</span>
         </p>

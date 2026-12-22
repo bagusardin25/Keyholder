@@ -1,12 +1,12 @@
 'use client';
 
 import type { Change, CodeFacts, DiffReport } from '@keyholder/analyzer';
-import { FileUp, LoaderCircle, Minus, Plus, RefreshCw } from 'lucide-react';
+import { LoaderCircle, Minus, Plus, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { bytes, CONTRACT_ID_RE, shortId } from '@/lib/format';
 import { ContractIdField } from './contract-id-field';
-import { Segmented } from './segmented';
-import { Code, Notice, SectionTitle } from './ui';
+import { CopyButton } from './copy-button';
+import { Code, Notice } from './ui';
 
 type Mode = 'live' | 'files';
 interface Result {
@@ -18,6 +18,11 @@ interface Result {
 }
 
 const MAX = 256 * 1024;
+const COMMAND = 'pnpm keyholder diff <contractId> new.wasm';
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'live', label: 'A live contract' },
+  { value: 'files', label: 'Another Wasm file' },
+];
 
 async function toBase64(file: Blob): Promise<string> {
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -35,7 +40,7 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const ids = { id: useId(), base: useId(), cand: useId() };
+  const ids = { base: useId(), cand: useId() };
 
   const post = useCallback(async (body: Record<string, string>, sample = false) => {
     setBusy(true);
@@ -86,58 +91,54 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   }
 
   return (
-    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-      <form onSubmit={submit} className="card flex flex-col gap-4 self-start p-5" noValidate>
-        <div>
-          <p className="text-[13px] font-medium">Compare against</p>
-          <Segmented
-            label="Compare against"
-            value={mode}
-            options={[
-              { value: 'live', label: 'Live contract' },
-              { value: 'files', label: 'Another Wasm file' },
-            ]}
-            onChange={setMode}
-            className="mt-1.5"
-          />
-        </div>
+    <div className="pad grid grid-cols-1 gap-x-14 gap-y-12 py-[clamp(30px,3.6vw,56px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <form onSubmit={submit} className="flex flex-col gap-8 self-start" noValidate>
+        <fieldset>
+          <legend className="font-bold">Compare against</legend>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {MODES.map((m) => (
+              <button
+                key={m.value}
+                type="button"
+                aria-pressed={mode === m.value}
+                onClick={() => setMode(m.value)}
+                className={`cursor-pointer rounded-full px-5 py-2.5 font-semibold ${mode === m.value ? 'bg-ink text-paper' : 'ring-2 ring-inset ring-line-strong hover:bg-raised'}`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
         {mode === 'live' ? (
-          <div>
-            <label htmlFor={ids.id} className="mb-1.5 block text-[13px] font-medium">
-              Contract ID
-            </label>
-            <ContractIdField
-              id={ids.id}
-              value={contractId}
-              onValue={setContractId}
-              network={network}
-              onNetwork={setNetwork}
-            />
-          </div>
+          <ContractIdField
+            value={contractId}
+            onValue={setContractId}
+            network={network}
+            onNetwork={setNetwork}
+          />
         ) : (
-          <FilePick id={ids.base} label="Base Wasm (current)" file={base} onPick={setBase} />
+          <FilePick id={ids.base} label="Current Wasm" file={base} onPick={setBase} />
         )}
-        <FilePick id={ids.cand} label="New Wasm (candidate)" file={candidate} onPick={setCandidate} />
+        <FilePick id={ids.cand} label="New Wasm" file={candidate} onPick={setCandidate} />
 
-        <button type="submit" disabled={busy} className="btn btn-primary">
-          {busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          {busy ? 'Comparing…' : 'Compare powers'}
-        </button>
-        <div className="border-t border-line pt-4">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+          <button type="submit" disabled={busy} className="btn">
+            {busy && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
+            {busy ? 'Comparing' : 'Compare'}
+          </button>
           <button
             type="button"
             onClick={() => void loadSample()}
             disabled={busy}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] text-accent hover:underline disabled:opacity-60"
+            className="link-strong cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw aria-hidden="true" className="size-3.5" /> Load the sample: vault v1 → v2
+            Try the sample
           </button>
-          <p className="mt-1 text-[12.5px] text-ink-2">
-            Two Wasm files built from <span className="font-mono">contracts/vault</span>; v2 adds an admin fee
-            setter.
-          </p>
         </div>
+        <p className="flex flex-wrap items-center gap-x-2 border-t border-line pt-6 text-ink-2">
+          In CI: <Code>{COMMAND}</Code> <CopyButton value={COMMAND} />
+        </p>
       </form>
 
       <div aria-live="polite" className="min-w-0">
@@ -146,19 +147,15 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
             {error}
           </Notice>
         )}
-        {!error && !result && !busy && (
-          <div className="card flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-            <FileUp aria-hidden="true" className="size-6 text-ink-3" />
-            <p className="text-[15px] font-medium">No comparison yet</p>
-            <p className="max-w-[44ch] text-[14px] text-ink-2">
-              Pick a live contract and a new .wasm, or load the sample to see what a power diff looks like.
-            </p>
-          </div>
-        )}
-        {busy && !result && (
-          <div className="card px-6 py-14 text-center text-[14px] text-ink-2">
-            <LoaderCircle aria-hidden="true" className="mx-auto mb-2 size-5 animate-spin" /> Parsing both Wasm
-            files and walking their call graphs…
+        {!error && !result && (
+          <div className="grid min-h-[340px] place-items-center rounded-[28px] bg-surface px-8 py-14 text-center">
+            {busy ? (
+              <p className="font-semibold">Reading both files…</p>
+            ) : (
+              <p className="max-w-[34ch] text-[21px] leading-snug text-ink-2">
+                Added and removed powers will show here. The sample adds an admin fee setter to a vault.
+              </p>
+            )}
           </div>
         )}
         {result && <DiffView result={result} />}
@@ -180,7 +177,7 @@ function FilePick({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="font-bold">
         {label}
       </label>
       <input
@@ -188,11 +185,11 @@ function FilePick({
         type="file"
         accept=".wasm,application/wasm"
         onChange={(e) => onPick(e.target.files?.[0] ?? null)}
-        className="mt-1.5 block w-full cursor-pointer rounded-[8px] border border-dashed border-line-strong bg-paper/60 px-3 py-2.5 text-[13px] text-ink-2 file:mr-3 file:cursor-pointer file:rounded-[6px] file:border-0 file:bg-surface file:px-2 file:py-1 file:text-[13px] file:font-medium file:text-ink file:ring-1 file:ring-line"
+        className="mt-2.5 block w-full cursor-pointer rounded-full p-1.5 pr-5 text-ink-2 ring-2 ring-inset ring-line-strong file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-raised file:px-5 file:py-2.5 file:font-semibold file:text-ink"
       />
       {file && (
-        <p className="mt-1 text-[12.5px] text-ink-2">
-          {file.name} · {bytes(file.size)}
+        <p className="mt-2 text-ink-2">
+          {file.name}, {bytes(file.size)}
         </p>
       )}
     </div>
@@ -214,112 +211,100 @@ const KIND_LABEL: Record<Change['kind'], string> = {
 
 function DiffView({ result }: { result: Result }) {
   const { diff, base, candidate } = result;
-  const none = !diff.added.length && !diff.removed.length && !diff.changed.length;
+  const rows: [Sign, Change][] = [
+    ...diff.added.map((c): [Sign, Change] => ['+', c]),
+    ...diff.removed.map((c): [Sign, Change] => ['-', c]),
+    ...diff.changed.map((c): [Sign, Change] => ['~', c]),
+  ];
+  const broken = diff.policyViolations.length;
   return (
-    <div className="flex animate-rise flex-col gap-4">
-      {result.sample && (
-        <Notice title="Sample: two local builds of the Keyholder vault fixture">
-          vault_v1.wasm → vault_v2.wasm, compiled from <Code>contracts/vault</Code> with soroban-sdk 30.0.0.
-          v1 is the code of the single-key vault on the Fixtures page; <Code>pnpm demo:upgrade</Code> makes
-          this very change on testnet.
-        </Notice>
-      )}
-      <section className="card overflow-hidden">
-        <div
-          className={`border-b px-5 py-4 ${diff.policyViolations.length ? 'border-fail/30 bg-fail-bg' : 'border-met/25 bg-met-bg'}`}
-        >
-          <p className={`text-[13px] font-medium ${diff.policyViolations.length ? 'text-fail' : 'text-met'}`}>
-            Policy:{' '}
-            {diff.policyViolations.length
-              ? `${diff.policyViolations.length} violation${diff.policyViolations.length === 1 ? '' : 's'} (CLI exits 1)`
-              : 'ok (CLI exits 0)'}
-          </p>
-          {diff.policyViolations.length > 0 && (
-            <ul className="mt-1 list-disc pl-4 font-display text-[16px] font-medium leading-snug text-ink">
-              {diff.policyViolations.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <dl className="grid grid-cols-1 gap-px bg-line text-[13px] sm:grid-cols-2">
-          <HashCell label={`Base · ${result.baseLabel}`} code={base} />
-          <HashCell label="Candidate" code={candidate} />
-        </dl>
-      </section>
-
-      <section className="card">
-        <SectionTitle title="Changes" />
-        {none ? (
-          <p className="px-5 py-4 text-[14px] text-ink-2">
-            No power-relevant changes between the two builds.
-          </p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {diff.added.map((c, i) => (
-              <ChangeRow key={`a${i}`} sign="+" change={c} />
-            ))}
-            {diff.removed.map((c, i) => (
-              <ChangeRow key={`r${i}`} sign="-" change={c} />
-            ))}
-            {diff.changed.map((c, i) => (
-              <ChangeRow key={`c${i}`} sign="~" change={c} />
+    <div>
+      <section className={`rounded-[28px] px-8 py-8 ${broken ? 'bg-hot text-night' : 'bg-ink text-paper'}`}>
+        <h2 className="display type-2">
+          {broken
+            ? `${broken} change${broken === 1 ? ' breaks' : 's break'} the policy.`
+            : 'No change breaks the policy.'}
+        </h2>
+        {broken > 0 && (
+          <ul className="mt-5 list-disc space-y-1 pl-5 text-[19px]">
+            {diff.policyViolations.map((v) => (
+              <li key={v}>{v}</li>
             ))}
           </ul>
         )}
+        <p className="mt-5">In CI, the command exits with code {broken ? 1 : 0}.</p>
       </section>
+
+      <h2 className="display type-3 mb-5 mt-12">Changes</h2>
+      {rows.length === 0 ? (
+        <p>The two builds have the same powers.</p>
+      ) : (
+        <ul className="border-b border-line">
+          {rows.map(([sign, change], i) => (
+            <ChangeRow key={i} sign={sign} change={change} />
+          ))}
+        </ul>
+      )}
+
+      <dl className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <CodeCell label={`Now: ${result.baseLabel}`} code={base} />
+        <CodeCell label="New" code={candidate} />
+      </dl>
+      {result.sample && (
+        <p className="mt-10 max-w-[80ch] border-t border-line pt-6 text-ink-2">
+          The sample is two builds of our own vault, <Code>contracts/vault</Code>, with soroban-sdk 30.0.0.
+          The first is the code of the single-key vault on the Fixtures page. <Code>pnpm demo:upgrade</Code>{' '}
+          makes this change on testnet.
+        </p>
+      )}
     </div>
   );
 }
 
-function HashCell({ label, code }: { label: string; code: CodeFacts }) {
-  const priv = code.functions.filter((f) => f.privileged).map((f) => f.name);
+function CodeCell({ label, code }: { label: string; code: CodeFacts }) {
+  const privileged = code.functions.filter((f) => f.privileged).map((f) => f.name);
   return (
-    <div className="bg-surface px-5 py-3">
-      <dt className="text-ink-2">{label}</dt>
-      <dd className="mt-1">
-        <span className="font-mono text-[12.5px]" title={code.wasmHash}>
-          {shortId(code.wasmHash, 10, 6)}
-        </span>
-        <span className="text-ink-2">
-          {' '}
-          · {bytes(code.sizeBytes)} · protocol {code.interfaceProtocol ?? '?'}
-        </span>
-        <p className="mt-1 text-ink-2">
-          Privileged: <span className="font-mono text-[12.5px] text-ink">{priv.join(', ') || 'none'}</span>
+    <div className="min-w-0">
+      <dt className="font-bold">{label}</dt>
+      <dd className="mt-1.5 text-ink-2">
+        <p title={code.wasmHash}>
+          <Code>{shortId(code.wasmHash, 10, 6)}</Code>
+        </p>
+        <p>
+          {bytes(code.sizeBytes)}, protocol {code.interfaceProtocol ?? 'unknown'}
+        </p>
+        <p className="mt-1.5">
+          Privileged: <Code>{privileged.join(', ') || 'none'}</Code>
         </p>
       </dd>
     </div>
   );
 }
 
-function ChangeRow({ sign, change }: { sign: '+' | '-' | '~'; change: Change }) {
-  const tone =
-    sign === '+'
-      ? 'text-met bg-met-bg'
-      : sign === '-'
-        ? 'text-fail bg-fail-bg'
-        : 'text-unknown bg-unknown-bg';
-  const Icon = sign === '+' ? Plus : sign === '-' ? Minus : RefreshCw;
+type Sign = '+' | '-' | '~';
+const SIGN: Record<Sign, { label: string; cls: string; Icon: typeof Plus }> = {
+  '+': { label: 'added', cls: 'bg-hot text-night', Icon: Plus },
+  '-': { label: 'removed', cls: 'ring-2 ring-inset ring-line-strong', Icon: Minus },
+  '~': { label: 'changed', cls: 'bg-raised', Icon: RefreshCw },
+};
+
+function ChangeRow({ sign, change }: { sign: Sign; change: Change }) {
+  const { label, cls, Icon } = SIGN[sign];
+  const privileged = change.kind === 'privileged_added' || change.kind === 'privileged_removed';
   return (
-    <li className="flex gap-3 px-5 py-3 text-[14px]">
+    <li className="flex gap-4 border-t border-line py-4">
       <span
-        className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] ${tone}`}
+        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full ${cls}`}
         role="img"
-        aria-label={sign === '+' ? 'added' : sign === '-' ? 'removed' : 'changed'}
+        aria-label={label}
       >
-        <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
+        <Icon aria-hidden="true" className="size-4" strokeWidth={3} />
       </span>
       <div className="min-w-0">
-        <p className="text-[12px] text-ink-2">{KIND_LABEL[change.kind]}</p>
-        <p className="break-words font-mono text-[13px]">
-          {change.kind === 'privileged_added' || change.kind === 'privileged_removed' ? (
-            <>
-              {change.subject}() <span className="font-sans text-ink-2">· {change.detail}</span>
-            </>
-          ) : (
-            change.detail
-          )}
+        <p className="text-ink-2">{KIND_LABEL[change.kind]}</p>
+        <p>
+          <Code>{privileged ? `${change.subject}()` : change.detail}</Code>
+          {privileged && `, ${change.detail}`}
         </p>
       </div>
     </li>

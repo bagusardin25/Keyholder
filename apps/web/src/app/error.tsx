@@ -2,25 +2,25 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { Page, PageHeader } from '@/components/ui';
+import { Lead, PageHead } from '@/components/ui';
 
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
   return (
-    <Page>
-      <PageHeader eyebrow="Error" title="This page could not be shown">
+    <PageHead title="This page could not be shown." full>
+      <Lead>
         Something failed while building it. Your contract is untouched: Keyholder only reads and simulates.
-      </PageHeader>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" onClick={() => retry()} className="btn btn-primary">
+      </Lead>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <button type="button" onClick={() => retry()} className="btn">
           Try again
         </button>
-        <Link href="/" className="btn btn-secondary">
-          Back to Inspect
+        <Link href="/" className="btn btn-plain">
+          Back to the start
         </Link>
       </div>
-    </Page>
+    </PageHead>
   );
 }

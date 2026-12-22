@@ -1,4 +1,4 @@
-import type { FixtureLabel } from '@keyholder/analyzer';
+import type { FixtureLabel, SourceProof } from '@keyholder/analyzer';
 import evidence from '../../../../evidence/fixtures.json';
 
 /**
@@ -62,6 +62,8 @@ type Deployed = Pick<Fixture, 'contractId' | 'related' | 'txs'>;
 const DEPLOYED = evidence.fixtures as Record<string, Deployed>;
 
 export const FIXTURES_DEPLOYED_AT: string = evidence.deployedAt;
+/** Signed builds of the demo contracts, by Wasm hash. */
+export const FIXTURE_SOURCES = evidence.sources as Record<string, SourceProof>;
 export const FIXTURES: Fixture[] = SPECS.map((s) => {
   const d = DEPLOYED[s.name];
   if (!d) throw new Error(`evidence/fixtures.json has no "${s.name}". Run pnpm fixtures:deploy.`);

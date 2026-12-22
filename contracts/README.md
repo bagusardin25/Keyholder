@@ -26,7 +26,11 @@ stellar contract build        # default builds, into target/wasm32v1-none/releas
 pnpm contracts:build          # all six files in fixtures/wasm, with source_repo metadata
 ```
 
-The upgrade and fleet tests load the committed files in `fixtures/wasm`, which are the ones deployed on testnet. They were built on a developer's machine: the metadata names this repository, but there is no signed CI build (SEP-55 attestation) for them yet.
+The upgrade and fleet tests load the committed files in `fixtures/wasm`, which are the ones deployed on testnet. The workflow [`contracts-release.yml`](../.github/workflows/contracts-release.yml) builds them on GitHub, and GitHub signs the result (SEP-55). [Its run on commit `459a780`](https://github.com/bagusardin25/Keyholder/actions/runs/51018755347) produced exactly the bytes that a developer's Windows machine had built and deployed before. So the code on testnet can be traced to this repository:
+
+```bash
+gh attestation verify fixtures/wasm/vault_v1.wasm --repo bagusardin25/Keyholder
+```
 
 ## Conventions, and where they come from
 

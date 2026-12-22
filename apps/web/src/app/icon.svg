@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Keyholder</title>
-  <rect width="32" height="32" rx="8" fill="#0b0c0f"/>
-  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#f2c14e" stroke-opacity="0.35" stroke-width="1.5"/>
-  <g transform="translate(3 3.5) scale(1.08)" fill="none" stroke="#f2c14e" stroke-width="2.1" stroke-linecap="round">
-    <circle cx="8" cy="12" r="4.25"/>
-    <path d="M12.25 12H21M17.5 12v3.25M20.5 12v2.25"/>
-    <circle cx="8" cy="12" r="1.2" fill="#f2c14e" stroke="none"/>
-  </g>
+  <rect width="32" height="32" rx="8" fill="#1c19d6"/>
+  <path fill="#fdda24" fill-rule="evenodd" d="M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm0 5.6a3.7 3.7 0 0 1 1.750 6.960L19.200 22.600h-6.400l1.450-6.040A3.700 3.700 0 0 1 16 9.600Z"/>
 </svg>

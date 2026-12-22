@@ -1,10 +1,9 @@
 import { explorerUrl } from '@keyholder/analyzer';
-import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyButton } from '@/components/copy-button';
-import { ArrowLink, Code, Page, PageHeader, SectionTitle, Tag } from '@/components/ui';
-import { FIXTURES, FIXTURES_DEPLOYED_AT, type Fixture } from '@/data/fixtures';
+import { Code, Lead, PageHead } from '@/components/ui';
+import { FIXTURE_SOURCES, FIXTURES, FIXTURES_DEPLOYED_AT, type Fixture } from '@/data/fixtures';
 import { shortId, utc } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Demo fixtures' };
@@ -15,104 +14,107 @@ const ANSWER: Record<Fixture['expect']['codeCanChange'], string> = {
   fleet: 'Code follows a fleet owner',
 };
 
+/** The commit that GitHub signed as the source of the demo contracts. */
+const BUILT_FROM = Object.values(FIXTURE_SOURCES)[0];
+
 export default function FixturesPage() {
   return (
-    <Page>
-      <PageHeader
-        eyebrow="Testnet demo fixtures"
-        title="Four contracts we control, one per kind of power"
-        meta={
-          <>
-            Live on testnet since {utc(FIXTURES_DEPLOYED_AT)}. <Code>pnpm fixtures:check</Code> reads all four
-            and compares the answers. <Code>pnpm demo:upgrade</Code> deploys a fresh vault and upgrades it.
-          </>
-        }
-      >
-        Mainnet contracts show what exists today. These fixtures show every case on purpose, so each Keyholder
-        finding can be checked against code you can read in <Code>contracts/</Code>. They are labelled “Demo
-        fixture” wherever they appear.
-      </PageHeader>
-
-      <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        {FIXTURES.map((f) => (
-          <li key={f.name} className="card flex flex-col">
-            <SectionTitle
-              eyebrow={f.name}
-              title={f.title}
-              aside={
-                <Tag tone="met" dot>
-                  On testnet
-                </Tag>
-              }
-            />
-            <div className="flex flex-1 flex-col px-5 py-4">
-              <p className="text-[14px] text-ink-2">{f.proves}</p>
-              <div className="mt-4 rounded-[8px] border border-line bg-paper/60 px-3 py-2.5">
-                <p className="text-[12px] text-ink-2">Keyholder should say</p>
-                <p className="mt-0.5 font-display text-[16px] font-medium leading-snug">
-                  {ANSWER[f.expect.codeCanChange]}. Changed by: {f.expect.changedBy}.
-                </p>
-              </div>
-              <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
-                <dt className="text-ink-2">Contract</dt>
-                <dd>
+    <>
+      <PageHead title="Four contracts we control, one per kind of power" wide>
+        <Lead>
+          Each one runs on testnet and shows one case on purpose, so you can check Keyholder’s answer against
+          code you can read.
+        </Lead>
+      </PageHead>
+      <div className="pad pb-16">
+        <ul className="grid grid-cols-1 gap-x-14 md:grid-cols-2">
+          {FIXTURES.map((f, i) => (
+            <li
+              key={f.name}
+              className={`flex flex-col border-line py-[clamp(30px,3.6vw,56px)] ${i > 0 ? 'border-t' : ''} ${i === 1 ? 'md:border-t-0' : ''}`}
+            >
+              <h2 className="display type-3">{f.title}</h2>
+              <p className="mt-3 max-w-[56ch]">{f.proves}</p>
+              <p className="mt-6 text-ink-2">Keyholder should say</p>
+              <p className="mt-0.5 max-w-[40ch] text-[21px] font-bold leading-snug">
+                {ANSWER[f.expect.codeCanChange]}. Changed by: {f.expect.changedBy}.
+              </p>
+              <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1">
+                <Row term="Contract">
                   <ShortId id={f.contractId} />
-                </dd>
+                </Row>
                 {f.related.map((r) => (
-                  <div key={r.contractId} className="contents">
-                    <dt className="text-ink-2">{r.label}</dt>
-                    <dd>
-                      <ShortId id={r.contractId} />
-                    </dd>
-                  </div>
+                  <Row key={r.contractId} term={r.label}>
+                    <ShortId id={r.contractId} />
+                  </Row>
                 ))}
-                <dt className="text-ink-2">Source</dt>
-                <dd className="font-mono text-[12.5px]">{f.source}</dd>
+                <Row term="Source">
+                  <Code>{f.source}</Code>
+                </Row>
                 {f.wasm && (
-                  <>
-                    <dt className="text-ink-2">Wasm</dt>
-                    <dd>
-                      <a className="link font-mono text-[12.5px]" href={f.wasm} download>
-                        {f.wasm.split('/').pop()}
-                      </a>
-                    </dd>
-                  </>
+                  <Row term="Wasm">
+                    <a className="link" href={f.wasm} download>
+                      <Code>{f.wasm.split('/').pop()}</Code>
+                    </a>
+                  </Row>
                 )}
+                <Row term={f.txs.length === 1 ? 'Transaction' : 'Transactions'}>
+                  <ul>
+                    {f.txs.map((t) => (
+                      <li key={t.hash}>
+                        <a
+                          className="link"
+                          href={explorerUrl('testnet', 'tx', t.hash)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </Row>
               </dl>
-              <details className="mt-3 rounded-[8px] border border-line bg-paper/60 text-[13px]">
-                <summary className="cursor-pointer px-3 py-2 text-ink-2 hover:text-ink">
-                  {f.txs.length} transaction{f.txs.length === 1 ? '' : 's'}
-                </summary>
-                <ul className="flex flex-col gap-1.5 border-t border-line px-3 py-2">
-                  {f.txs.map((t) => (
-                    <li key={t.hash}>
-                      <a
-                        className="link inline-flex items-center gap-1"
-                        href={explorerUrl('testnet', 'tx', t.hash)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {t.label} <ExternalLink aria-hidden="true" className="size-3" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-              <div className="mt-auto pt-4 text-[13.5px]">
-                <ArrowLink href={`/contract/testnet/${f.contractId}`}>Inspect on testnet</ArrowLink>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Page>
+              <p className="mt-auto pt-8">
+                <Link className="link-strong text-[19px]" href={`/contract/testnet/${f.contractId}`}>
+                  Inspect it
+                </Link>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 max-w-[90ch] border-t border-line pt-7 text-ink-2">
+          On testnet since {utc(FIXTURES_DEPLOYED_AT)}.{' '}
+          {BUILT_FROM?.commit && (
+            <>
+              GitHub built and signed their code from{' '}
+              <a className="link" href={BUILT_FROM.evidence[0]?.url} target="_blank" rel="noreferrer">
+                commit {BUILT_FROM.commit.slice(0, 7)}
+              </a>
+              .{' '}
+            </>
+          )}
+          <Code>pnpm fixtures:check</Code> reads all four and compares the answers.{' '}
+          <Code>pnpm demo:upgrade</Code> deploys a fresh vault and upgrades it.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function Row({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <div className="contents">
+      <dt className="text-ink-2">{term}</dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
   );
 }
 
 function ShortId({ id }: { id: string }) {
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-[12.5px]">
-      <Link className="link" href={`/contract/testnet/${id}`} title={id}>
+    <span className="inline-flex items-center gap-1.5 font-mono text-[16px]">
+      <Link className="link" prefetch={false} href={`/contract/testnet/${id}`} title={id}>
         {shortId(id, 6, 6)}
       </Link>
       <CopyButton value={id} />

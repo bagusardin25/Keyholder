@@ -2,6 +2,8 @@
 
 **Who can change this Soroban contract? Proven by simulating the upgrade, not guessed from names.**
 
+![Who can change this contract? The Aquarius router on Stellar mainnet: 2 of 3 keys, after 3 days](apps/web/src/app/opengraph-image.png)
+
 Paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
 
 Who it is for: wallets, aggregators and vault curators who are about to depend on someone else's contract, and depositors who want to check it themselves. Teams that upgrade their own contract can also use `keyholder diff` to see which powers a new Wasm adds.
@@ -100,7 +102,7 @@ It also sets the output `new-powers`, and `fail-on-new-powers: 'false'` only rep
 | `pnpm typecheck` · `pnpm lint` | TypeScript strict across all packages; Biome for lint and format |
 | `pnpm build` | production build of the web app |
 | `pnpm record` | re-reads the example mainnet contracts and saves their reports to `apps/web/src/data/recorded/` |
-| `pnpm fixtures:check` | reads the four testnet fixtures live and compares Keyholder's answers with what they must be |
+| `pnpm fixtures:check` | reads the four testnet fixtures live, compares Keyholder's answers with what they must be, and checks the signed build of their code |
 | `pnpm fixtures:deploy` | deploys a fresh set of fixtures (creates and funds a testnet key in `.env` if there is none; about 6 minutes) |
 | `pnpm contracts:test` | contract tests, the same as `cargo test --workspace --locked` (needs Rust) |
 | `pnpm contracts:build` | rebuilds the fixture Wasm in `fixtures/wasm` (needs Rust + Stellar CLI 30.0.1) |
@@ -122,7 +124,7 @@ The website and the command line are thin: both call `inspectContract` from `pac
 
 ## Contract IDs and transactions
 
-Demo contracts on **Stellar testnet**, written for this project (`contracts/`) and deployed with `pnpm fixtures:deploy`. All transactions are in [`evidence/fixtures.json`](evidence/fixtures.json); `pnpm fixtures:check` reads each contract live and compares the answer.
+Demo contracts on **Stellar testnet**, written for this project (`contracts/`) and deployed with `pnpm fixtures:deploy`. All transactions are in [`evidence/fixtures.json`](evidence/fixtures.json); `pnpm fixtures:check` reads each contract live and compares the answer. GitHub built and signed the same files from [commit `459a780`](https://github.com/bagusardin25/Keyholder/actions/runs/51018755347), so Keyholder shows these contracts as "Verified source" too.
 
 | Fixture | Contract ID | What Keyholder must answer | Transactions |
 |---|---|---|---|

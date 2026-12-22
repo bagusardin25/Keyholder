@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { DiffTool } from '@/components/diff-tool';
-import { Code, Page, PageHeader } from '@/components/ui';
+import { Lead, PageHead } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Power diff' };
 
@@ -11,14 +11,11 @@ export default async function DiffPage({
 }) {
   const sp = await searchParams;
   return (
-    <Page>
-      <PageHeader eyebrow="Before you upgrade" title="What powers does the new Wasm add?">
-        Compare a candidate Wasm with the code that is live on-chain, or with another Wasm file. Keyholder
-        lists privileged functions, upgrade paths and host capabilities that appear or disappear. In CI,{' '}
-        <Code wrap>pnpm keyholder diff &lt;contractId&gt; new.wasm</Code> does the same and exits with code 1
-        on a policy violation.
-      </PageHeader>
+    <>
+      <PageHead title="What powers does the new code add?" wide>
+        <Lead>Compare a new Wasm with the code that is live, before you sign the upgrade.</Lead>
+      </PageHead>
       <DiffTool autoSample={sp.sample === 'vault'} />
-    </Page>
+    </>
   );
 }

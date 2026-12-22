@@ -7,6 +7,7 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { analyzeWasm, proveSource, type SourceProof } from '@keyholder/analyzer';
 import { Address, Asset, Contract, Networks, xdr } from '@stellar/stellar-sdk';
 import {
   create,
@@ -39,6 +40,8 @@ export interface FixtureEvidence {
   deployedAt: string;
   deployer: string;
   wasm: Record<string, string>;
+  /** Files with a signed build on GitHub, by hash. Saved, so that the website need not look them up. */
+  sources: Record<string, SourceProof>;
   fixtures: Record<string, DeployedFixture>;
 }
 
@@ -67,6 +70,13 @@ const wasm = Object.fromEntries(
 for (const n of names) {
   const sent = await upload(kp, wasm[n]);
   console.log(`${`Wasm ${n}`.padEnd(46)} ${sent ? txUrl(sent.hash) : 'already on testnet'}`);
+}
+
+const sources: FixtureEvidence['sources'] = {};
+for (const n of names) {
+  const proof = await proveSource(analyzeWasm(wasm[n].bytes));
+  if (proof.status === 'verified') sources[wasm[n].hash] = proof;
+  else console.log(`${`Source of ${n}`.padEnd(46)} ${proof.detail}`);
 }
 
 const vaultArgs = (vaultAdmin: string) => [val.address(vaultAdmin), val.address(xlm)];
@@ -170,6 +180,7 @@ const save = async () => {
     deployedAt: new Date().toISOString(),
     deployer: admin,
     wasm: Object.fromEntries(names.map((n) => [n, wasm[n].hash])),
+    sources,
     fixtures,
   };
   await mkdir(join(ROOT, 'evidence'), { recursive: true });

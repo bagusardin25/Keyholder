@@ -13,11 +13,8 @@ export function Identicon({
   size?: number;
   className?: string;
 }) {
-  const { cells, hue } = pattern(value);
+  const cells = pattern(value);
   const isContract = value.startsWith('C');
-  // Saturation and lightness come from the theme; the hue is the address's own.
-  const fg = `hsl(${hue} var(--identicon-fg))`;
-  const bg = `hsl(${hue} var(--identicon-bg))`;
   const clipId = `idc-${value.slice(0, 12)}-${isContract ? 'c' : 'a'}`;
   return (
     <svg
@@ -34,7 +31,7 @@ export function Identicon({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        <rect width="7" height="7" style={{ fill: bg }} />
+        <rect width="7" height="7" className="fill-raised" />
         {cells.map((on, i) =>
           on ? (
             <rect
@@ -43,7 +40,7 @@ export function Identicon({
               y={1 + Math.floor(i / 5)}
               width="1"
               height="1"
-              style={{ fill: fg }}
+              className="fill-ink"
             />
           ) : null,
         )}
@@ -53,7 +50,7 @@ export function Identicon({
 }
 
 /** FNV-1a seed + xorshift32: stable across server and client, no crypto needed. */
-function pattern(value: string): { cells: boolean[]; hue: number } {
+function pattern(value: string): boolean[] {
   let h = 0x811c9dc5;
   for (let i = 0; i < value.length; i++) {
     h ^= value.charCodeAt(i);
@@ -66,7 +63,6 @@ function pattern(value: string): { cells: boolean[]; hue: number } {
     h >>>= 0;
     return h;
   };
-  const hue = next() % 360;
   const half: boolean[] = [];
   for (let i = 0; i < 15; i++) half.push((next() & 3) !== 0 ? (next() & 1) === 1 : false);
   // Guarantee a visible mark: at least 4 of the 15 independent cells are on.
@@ -78,5 +74,5 @@ function pattern(value: string): { cells: boolean[]; hue: number } {
       cells.push(half[row * 3 + src] ?? false);
     }
   }
-  return { cells, hue };
+  return cells;
 }

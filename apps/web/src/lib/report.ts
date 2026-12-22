@@ -1,5 +1,13 @@
-import type { ContractReport, Control, PreparedUpgrade, SourceProof } from '@keyholder/analyzer';
+import {
+  type ContractReport,
+  type Control,
+  formatDelay,
+  type PreparedUpgrade,
+  type SourceProof,
+} from '@keyholder/analyzer';
 import mainnet from '../../../../evidence/mainnet-report.json';
+import { shortId } from './format';
+import { type Answer, type AnswerKind, type MapData, type Verdict, verdictFrom, waitIn } from './verdict';
 
 /** One contract as `pnpm report:mainnet` wrote it (scripts/report-mainnet.ts). */
 export interface MainnetRow {
@@ -37,15 +45,7 @@ export const KNOWN_SOURCES: ReadonlyMap<string, SourceProof> = new Map(
 /** Contracts of one domain that get the same answer. */
 export interface Setup {
   answer: string;
-  kind:
-    | 'one_signature'
-    | 'one_signature_wait'
-    | 'several'
-    | 'contract'
-    | 'fixed'
-    | 'network'
-    | 'unproven'
-    | 'other';
+  kind: AnswerKind;
   proven: boolean;
   contracts: { contractId: string; name: string }[];
 }
@@ -86,7 +86,13 @@ export interface EcosystemReport {
   bySource: Bucket[];
 }
 
-function kindOf(r: MainnetRow): Setup['kind'] {
+/** The group a contract's answer belongs to. Live reports use it too, so both pages agree. */
+export function kindOf(
+  r: Pick<
+    MainnetRow,
+    'kind' | 'codeCanChange' | 'basis' | 'signer' | 'approvalFn' | 'preparedFn' | 'delaySeconds'
+  >,
+): AnswerKind {
   if (r.kind === 'stellar_asset') return 'network';
   if (r.codeCanChange === 'no') return 'fixed';
   if (r.basis !== 'simulation') return 'unproven';
@@ -105,7 +111,7 @@ const waits = (r: MainnetRow) =>
   r.behindDelaySeconds !== undefined ||
   r.signer.some((s) => s.contractKind === 'timelock');
 
-const ANSWER: Record<Setup['kind'], string> = {
+const ANSWER: Record<AnswerKind, string> = {
   one_signature: 'One signature, at once',
   one_signature_wait: 'One signature, after a wait',
   several: 'Several signatures',
@@ -122,14 +128,16 @@ const SOURCE: Record<SourceProof['status'], string> = {
   none: 'Not named',
 };
 /** Order of concern, used to sort protocols and setups. */
-const RANK = Object.keys(ANSWER) as Setup['kind'][];
+const RANK = Object.keys(ANSWER) as AnswerKind[];
+
+/** The list has both matrixdock.com and www.matrixdock.com; that is one project. */
+const projectOf = (r: MainnetRow) => r.domain.replace(/^www\./, '');
 
 function build(): EcosystemReport {
   const rows = mainnet.rows as MainnetRow[];
   const byDomain = new Map<string, MainnetRow[]>();
   for (const r of rows) {
-    // The list has both matrixdock.com and www.matrixdock.com; that is one project.
-    const domain = r.domain.replace(/^www\./, '');
+    const domain = projectOf(r);
     byDomain.set(domain, [...(byDomain.get(domain) ?? []), r]);
   }
 
@@ -191,9 +199,76 @@ function build(): EcosystemReport {
   };
 }
 
+const ROWS = new Map((mainnet.rows as MainnetRow[]).map((r) => [r.contractId, r]));
+
 /** The name StellarExpert's public directory gives a mainnet contract. */
 export function directoryName(contractId: string): string | undefined {
-  return mainnet.rows.find((r) => r.contractId === contractId)?.name;
+  return ROWS.get(contractId)?.name;
+}
+
+/** Contracts with the same answer share one entry, which keeps the map small enough to be part of the page. */
+function answerOf(r: MainnetRow): Answer {
+  const kind = kindOf(r);
+  const signer = r.signer[0];
+  const wait = waitOf(r, kind);
+  return {
+    by: r.changedBy,
+    kind,
+    ...(wait ? { wait } : {}),
+    ...(signer?.required && signer.total ? { required: signer.required, total: signer.total } : {}),
+  };
+}
+
+function waitOf(r: MainnetRow, kind: AnswerKind): string | undefined {
+  if (r.codeCanChange === 'no') return undefined;
+  const named = waitIn(r.changedBy);
+  if (named) return `About ${named}`;
+  if (r.behindDelaySeconds !== undefined) return `About ${formatDelay(r.behindDelaySeconds)} (timelock)`;
+  // "a timelock contract (5 min delay)" or "(delay of 12 ledgers, about 1 min)"
+  const timelock = /timelock contract \((?:delay of [^)]*about )?(\d+ \w+)/.exec(r.changedBy)?.[1];
+  if (timelock) return `About ${timelock} (timelock)`;
+  return kind === 'one_signature' || kind === 'several' ? 'None' : 'Not known';
+}
+
+/** The recorded answer for a contract in the mainnet report: shown at once, while the live read runs. */
+export function recordedVerdict(
+  contractId: string,
+  name: string,
+): { verdict: Verdict; asOfLedger: number } | undefined {
+  const r = ROWS.get(contractId);
+  if (!r) return undefined;
+  const signer = r.signer[0] && shortId(r.signer[0].address);
+  return { verdict: verdictFrom(answerOf(r), name, r.upgradeFn, signer), asOfLedger: r.asOfLedger };
+}
+
+/** Every contract of the report, for the map on the home page. */
+export function mapData(): MapData {
+  const list = (values: string[]) => [...new Set(values)];
+  const domains = buildEcosystemReport().protocols.map((p) => p.domain);
+  const rows = [...ROWS.values()].map((r) => ({
+    r,
+    answer: JSON.stringify(answerOf(r)),
+    signer: r.signer[0] ? shortId(r.signer[0].address) : '',
+    fn: r.upgradeFn ?? '',
+  }));
+  const answers = list(rows.map((x) => x.answer));
+  const signers = list(rows.map((x) => x.signer));
+  const fns = list(rows.map((x) => x.fn));
+  return {
+    domains,
+    answers: answers.map((a) => JSON.parse(a) as Answer),
+    signers,
+    fns,
+    rows: rows.map(({ r, answer, signer, fn }) => [
+      r.contractId,
+      r.name,
+      domains.indexOf(projectOf(r)),
+      answers.indexOf(answer),
+      signers.indexOf(signer),
+      fns.indexOf(fn),
+      r.asOfLedger,
+    ]),
+  };
 }
 
 let cached: EcosystemReport | undefined;

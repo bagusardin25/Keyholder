@@ -1,108 +1,158 @@
 import type { CheckStatus, StandardStatus } from '@keyholder/analyzer';
-import { AlertTriangle, ArrowRight, Check, CircleHelp, Info, type LucideIcon, Minus, X } from 'lucide-react';
-import Link from 'next/link';
+import { AlertTriangle, Check, CircleHelp, Info, type LucideIcon, Minus, X } from 'lucide-react';
 import { shortId } from '@/lib/format';
 import { CopyButton } from './copy-button';
 import { Identicon } from './identicon';
 
-/** Frame of every page except the home page's full-bleed background. */
-export function Page({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`page ${className}`}>{children}</div>;
-}
-
-/** The one page heading: eyebrow, title, lead, and an optional small line with facts such as dates. */
-export function PageHeader({
-  eyebrow,
+/** The blue band that opens every page that is not an answer. */
+export function PageHead({
   title,
   children,
-  meta,
+  wide = false,
+  full = false,
 }: {
-  eyebrow: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
-  meta?: React.ReactNode;
+  /** For long titles: smaller type on a wider measure. */
+  wide?: boolean;
+  /** For pages with nothing else on them. */
+  full?: boolean;
 }) {
   return (
-    <header>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="page-title mt-2">{title}</h1>
-      {children && <div className="lead mt-3">{children}</div>}
-      {meta && <p className="mt-2 text-[13px] text-ink-3">{meta}</p>}
+    <header
+      data-tone="blue"
+      className={`band band-head pad pb-[clamp(32px,4.4vw,64px)] ${full ? 'min-h-[88svh]' : ''}`}
+    >
+      <h1 className={`display ${wide ? 'type-2 max-w-[24ch]' : 'type-1 max-w-[17ch]'}`}>{title}</h1>
+      {children}
     </header>
   );
 }
 
-export type Tone = 'met' | 'fail' | 'warn' | 'unknown' | 'accent' | 'outline';
+export function Lead({ children }: { children: React.ReactNode }) {
+  return <p className="mt-6 max-w-[62ch] text-[19px]">{children}</p>;
+}
+
+/** An open row of a page: its title on the left, its content on the right. */
+export function Section({
+  id,
+  title,
+  aside,
+  children,
+}: {
+  id: string;
+  title: React.ReactNode;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="split gap-y-6 border-t border-line py-[clamp(28px,3.4vw,52px)]">
+      <div>
+        <h2 id={id} className="display type-3 scroll-mt-10">
+          {title}
+        </h2>
+        {aside && <div className="mt-2.5 max-w-[34ch] text-[16px] text-ink-2">{aside}</div>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+/** A closed row: title and short answer. The detail opens below. */
+export function Fold({
+  title,
+  answer,
+  children,
+}: {
+  title: string;
+  answer: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="fold border-t border-line">
+      <summary className="split">
+        <h2 className="display type-3">{title}</h2>
+        <span className="text-ink-2">{answer}</span>
+      </summary>
+      <div className="pb-10 pt-1">{children}</div>
+    </details>
+  );
+}
+
+export type Tone = 'solid' | 'hot' | 'outline' | 'quiet';
 const TONE: Record<Tone, string> = {
-  met: 'bg-met-bg text-met',
-  fail: 'bg-fail-bg text-fail',
-  warn: 'bg-warn-bg text-warn',
-  unknown: 'bg-unknown-bg text-unknown',
-  accent: 'bg-accent-soft text-accent',
-  outline: 'text-ink-2 ring-1 ring-inset ring-line',
+  solid: 'bg-ink text-paper',
+  hot: 'bg-hot text-night',
+  outline: 'ring-[1.5px] ring-inset ring-line-strong',
+  quiet: 'bg-raised',
 };
 
-/** The one small label for a state or a kind: status, source, proof, privilege. */
+/** The one small label for a state or a kind. Yellow marks what deserves a look. */
 export function Tag({
   tone,
   Icon,
-  dot = false,
   className = '',
   children,
 }: {
   tone: Tone;
   Icon?: LucideIcon;
-  dot?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-[6px] px-1.5 py-0.5 text-[12px] font-medium leading-5 ${TONE[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-[15px] font-semibold leading-6 ${TONE[tone]} ${className}`}
     >
-      {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
-      {Icon && <Icon aria-hidden="true" className="size-3.5" strokeWidth={2} />}
+      {Icon && <Icon aria-hidden="true" className="size-4" strokeWidth={2.5} />}
       {children}
     </span>
-  );
-}
-
-/** A link that leads to another view of the app. */
-export function ArrowLink({
-  href,
-  className = '',
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link href={href} className={`link inline-flex items-center gap-1 ${className}`}>
-      {children} <ArrowRight aria-hidden="true" className="size-3.5" />
-    </Link>
   );
 }
 
 type AnyStatus = CheckStatus | StandardStatus;
 
 const STATUS: Record<AnyStatus, { label: string; tone: Tone; Icon: LucideIcon }> = {
-  met: { label: 'Met', tone: 'met', Icon: Check },
-  pass: { label: 'Pass', tone: 'met', Icon: Check },
-  not_met: { label: 'Not met', tone: 'fail', Icon: X },
-  fail: { label: 'Fail', tone: 'fail', Icon: X },
-  warn: { label: 'Warning', tone: 'warn', Icon: AlertTriangle },
-  unknown: { label: 'Unknown', tone: 'unknown', Icon: CircleHelp },
-  info: { label: 'Info', tone: 'accent', Icon: Info },
-  'n/a': { label: 'N/A', tone: 'outline', Icon: Minus },
+  met: { label: 'Met', tone: 'outline', Icon: Check },
+  pass: { label: 'Pass', tone: 'outline', Icon: Check },
+  not_met: { label: 'Not met', tone: 'hot', Icon: X },
+  fail: { label: 'Fail', tone: 'hot', Icon: X },
+  warn: { label: 'Warning', tone: 'hot', Icon: AlertTriangle },
+  unknown: { label: 'Unknown', tone: 'quiet', Icon: CircleHelp },
+  info: { label: 'Info', tone: 'quiet', Icon: Info },
+  'n/a': { label: 'N/A', tone: 'quiet', Icon: Minus },
 };
 
-export function StatusTag({ status, className = '' }: { status: AnyStatus; className?: string }) {
+export function StatusTag({ status }: { status: AnyStatus }) {
   const s = STATUS[status];
   return (
-    <Tag tone={s.tone} Icon={s.Icon} className={`self-start ${className}`}>
+    <Tag tone={s.tone} Icon={s.Icon} className="self-start">
       {s.label}
     </Tag>
+  );
+}
+
+/** A list of checks as one row of marks: the short answer of a folded checklist. */
+export function StatusMarks({ statuses }: { statuses: AnyStatus[] }) {
+  const words = [...new Set(statuses)].map(
+    (s) => `${statuses.filter((x) => x === s).length} ${STATUS[s].label.toLowerCase()}`,
+  );
+  return (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span aria-hidden="true" className="flex gap-1">
+        {statuses.map((s, i) => {
+          const { tone, Icon } = STATUS[s];
+          return (
+            <span
+              key={i}
+              className={`grid size-6 place-items-center rounded-full ${tone === 'hot' ? TONE.hot : `text-ink ${TONE[tone]}`}`}
+            >
+              <Icon className="size-3.5" strokeWidth={3} />
+            </span>
+          );
+        })}
+      </span>
+      {words.join(', ')}
+    </span>
   );
 }
 
@@ -110,25 +160,23 @@ export function StatusTag({ status, className = '' }: { status: AnyStatus; class
 export function Mono({
   value,
   href,
-  full = false,
   avatar = false,
   className = '',
 }: {
   value: string;
   href?: string;
-  full?: boolean;
   avatar?: boolean;
   className?: string;
 }) {
   const text = (
     <>
-      <span className={full ? 'break-all' : 'hidden sm:inline'}>{value}</span>
-      {!full && <span className="sm:hidden">{shortId(value, 6, 6)}</span>}
+      <span className="hidden sm:inline">{value}</span>
+      <span className="sm:hidden">{shortId(value, 6, 6)}</span>
     </>
   );
   return (
-    <span className={`inline-flex min-w-0 items-center gap-1 font-mono text-[13px] ${className}`}>
-      {avatar && <Identicon value={value} size={18} className="mr-1" />}
+    <span className={`inline-flex min-w-0 items-center gap-1.5 font-mono text-[16px] ${className}`}>
+      {avatar && <Identicon value={value} size={20} className="mr-1" />}
       {href ? (
         <a href={href} target="_blank" rel="noreferrer" className="link min-w-0 break-all" title={value}>
           {text}
@@ -143,46 +191,18 @@ export function Mono({
   );
 }
 
-/** Inline code. Short pieces stay on one line; a long command may wrap on a narrow screen. */
-export function Code({ children, wrap = false }: { children: React.ReactNode; wrap?: boolean }) {
-  return (
-    <code
-      className={`${wrap ? 'box-decoration-clone [overflow-wrap:anywhere]' : 'whitespace-nowrap'} rounded-[5px] bg-paper px-1 py-0.5 font-mono text-[12.5px] text-ink ring-1 ring-inset ring-line`}
-    >
-      {children}
-    </code>
-  );
-}
-
-/** Header of every card. */
-export function SectionTitle({
-  id,
-  eyebrow,
-  title,
-  aside,
-}: {
-  id?: string;
-  eyebrow?: string;
-  title: string;
-  aside?: React.ReactNode;
-}) {
-  return (
-    <div
-      className={`flex flex-wrap justify-between gap-2 border-b border-line px-5 pb-3 pt-4 ${eyebrow ? 'items-end' : 'items-center'}`}
-    >
-      <div className="min-w-0">
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 id={id} className={`text-[16px] font-semibold tracking-tight ${eyebrow ? 'mt-0.5' : ''}`}>
-          {title}
-        </h2>
-      </div>
-      {aside}
-    </div>
-  );
+/** Inline code. */
+export function Code({ children }: { children: React.ReactNode }) {
+  return <code className="font-mono text-[0.94em] [overflow-wrap:anywhere]">{children}</code>;
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-shimmer rounded-md bg-line/70 ${className}`} />;
+  return (
+    <span
+      aria-hidden="true"
+      className={`block animate-shimmer rounded-lg bg-current opacity-15 ${className}`}
+    />
+  );
 }
 
 export function Notice({
@@ -195,21 +215,20 @@ export function Notice({
   children?: React.ReactNode;
 }) {
   const cls = {
-    info: 'border-line bg-raised',
-    warn: 'border-warn/25 bg-warn-bg',
-    fail: 'border-fail/25 bg-fail-bg',
+    info: 'bg-raised',
+    warn: 'bg-hot text-night',
+    fail: 'ring-2 ring-inset ring-fail',
   }[tone];
   const Icon = tone === 'info' ? Info : AlertTriangle;
-  const iconCls = { info: 'text-accent', warn: 'text-warn', fail: 'text-fail' }[tone];
   return (
     <div
       role={tone === 'fail' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded-[10px] border px-4 py-3 text-[14px] ${cls}`}
+      className={`flex gap-3.5 rounded-[20px] px-6 py-5 ${cls}`}
     >
-      <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${iconCls}`} />
-      <div>
-        <p className="font-medium text-ink">{title}</p>
-        {children && <div className="mt-0.5 text-ink-2">{children}</div>}
+      <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${tone === 'fail' ? 'text-fail' : ''}`} />
+      <div className="min-w-0">
+        <p className="font-bold">{title}</p>
+        {children && <div className="mt-1 max-w-[80ch]">{children}</div>}
       </div>
     </div>
   );

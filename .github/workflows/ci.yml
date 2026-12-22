@@ -65,6 +65,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm fixtures:check
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only for GitHub's higher request limit
 
   tools:
     # Uses the plugin and the action the way another project would. Reads Stellar testnet.
