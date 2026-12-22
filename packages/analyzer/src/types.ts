@@ -213,6 +213,13 @@ export interface Controller {
   txXdr?: string;
 }
 
+/** New code that the contract names in its storage and does not run yet, from an upgrade that is not finished. */
+export interface PreparedUpgrade {
+  wasmHash: string;
+  /** Time in seconds, stored next to the hash, that lies ahead. */
+  notBefore?: number;
+}
+
 /** How Keyholder knows who can change the code. */
 export type Basis =
   /** An upgrade call was simulated on the live contract. */
@@ -259,6 +266,8 @@ export interface ContractReport {
   };
   summary: Summary;
   powers: Power[];
+  /** Set when new code is prepared. */
+  prepared?: PreparedUpgrade;
   /** Empty when the code cannot change or the contract follows a CAP-85 owner. */
   proofs: UpgradeProof[];
   /** Filled when a contract has to sign: who runs that contract, and so on. */

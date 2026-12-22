@@ -217,6 +217,8 @@ export interface ProveArgs {
   callers: string[];
   passphrase: string;
   simulate: Simulate;
+  /** Hash of the new code, when an upgrade is prepared. */
+  prepared?: string | undefined;
   /** Set for a CAP-85 owner: the tag whose code the inspected contract runs. */
   tag?: string;
   /** Set when `contractId` is a contract that has to sign: the inspected contract whose code must change. */
@@ -253,16 +255,30 @@ export async function proveUpgrades(a: ProveArgs): Promise<RawProof[]> {
   const paths = (direct.length ? direct : a.code.upgradePaths)
     .filter((p) => !p.fn.startsWith('__'))
     .slice(0, MAX_PATHS);
-  const proofs = (await Promise.all(paths.map((p) => provePath(a, p)))).flat();
+  let proofs = (await Promise.all(paths.map((p) => provePath(a, p)))).flat();
   if (proofs.length === 0) return proofs;
+
+  // While an upgrade is prepared, a contract may accept that one new hash and refuse every other.
+  const hash = a.prepared;
+  if (hash && proofs.every((p) => p.status === 'not_proven')) {
+    const again = (await Promise.all(paths.map((p) => provePath({ ...a, wasmHash: hash }, p)))).flat();
+    if (again.some((p) => p.status !== 'not_proven')) {
+      for (const p of again.filter((x) => x.status !== 'not_proven')) {
+        p.pending = true;
+        p.detail += ` The call used the new code hash that is already prepared on the ledger, ${hash.slice(0, 8)}…, because the contract refuses every other one until then.`;
+      }
+      proofs = again;
+    }
+  }
 
   // The last step of a two-step upgrade takes no new code. It fails while nothing is pending, and
   // succeeds when an upgrade is already prepared. Either way the first step shows the general rule.
-  const propose = a.code.functions.find(
-    (f) => PROPOSE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'),
-  );
-  const takesCode = (name: string) =>
-    a.code.functions.some((f) => f.name === name && f.inputs.some((i) => i.type === 'bytes_n<32>'));
+  const taking = a.code.functions.filter((f) => f.inputs.some((i) => i.type === 'bytes_n<32>'));
+  const takesCode = (name: string) => taking.some((f) => f.name === name);
+  const propose =
+    taking.find((f) => PROPOSE.test(f.name)) ??
+    // Some contracts call the first step just `upgrade`: it stores the hash, and another call applies it.
+    taking.find((f) => /upgrade/.test(f.name) && !paths.some((p) => p.fn === f.name));
   if (!propose || proofs.some((p) => p.status !== 'not_proven' && takesCode(p.fn))) return proofs;
   const started = await proveFunction(a, propose, 'propose');
   for (const p of proofs) {

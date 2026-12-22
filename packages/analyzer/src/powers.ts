@@ -6,7 +6,7 @@ import { resolveAccountControl } from './control.ts';
 import { probePersistent, readInstance } from './ledger.ts';
 import { explorerUrl, type FallbackRpc, horizonAccountUrl } from './network.ts';
 import { findAddresses, renderScVal } from './scval.ts';
-import type { Control, Evidence, Executable, Power, Role } from './types.ts';
+import type { Control, Evidence, Executable, Power, PreparedUpgrade, Role } from './types.ts';
 
 /** Ledger close time on mainnet and testnet, used to turn ledger counts into time. */
 export const SECONDS_PER_LEDGER = 5;
@@ -55,6 +55,45 @@ export function addressesFromStorage(
     }
   }
   return { powers, references };
+}
+
+/**
+ * Keys under which a contract keeps its own next code: `PendingUpgrade`, `FutureWASM`, `new_wasm_hash`.
+ * Anchored on purpose: `TokenFutureWASM` is the next code of another contract.
+ */
+const PREPARED =
+  /^(pending|proposed|scheduled|queued|next|new|future)_?(contract_?)?(upgrade|wasm|code|hash|executable)|^upgrade_?(pending|proposal|hash)/i;
+
+/** New code that waits in instance storage to be applied, with the time it has to wait for, if one is stored. */
+export function preparedUpgrade(
+  entries: { key: xdr.ScVal; val: xdr.ScVal }[],
+  liveHash: string,
+  now = Date.now() / 1000,
+): PreparedUpgrade | undefined {
+  for (const { key, val } of entries) {
+    if (!PREPARED.test(renderScVal(key))) continue;
+    const { hashes, numbers } = leaves(val);
+    const wasmHash = hashes.find((h) => h !== liveHash);
+    if (!wasmHash) continue;
+    const notBefore = numbers.filter((n) => n > now && n < now + YEAR).sort((a, b) => a - b)[0];
+    return { wasmHash, ...(notBefore !== undefined ? { notBefore } : {}) };
+  }
+  return undefined;
+}
+
+const YEAR = 365 * 24 * 60 * 60;
+
+/** Every 32-byte value and every whole number inside a stored value. */
+function leaves(v: xdr.ScVal): { hashes: string[]; numbers: number[] } {
+  if (v.type === 'scvBytes') {
+    const bytes = Buffer.from(v.bytes.value);
+    return { hashes: bytes.length === 32 ? [bytes.toString('hex')] : [], numbers: [] };
+  }
+  if (v.type === 'scvU64') return { hashes: [], numbers: [Number(v.u64)] };
+  const inner =
+    v.type === 'scvVec' ? (v.vec ?? []) : v.type === 'scvMap' ? (v.map ?? []).map((e) => e.val) : [];
+  const found = inner.map(leaves);
+  return { hashes: found.flatMap((f) => f.hashes), numbers: found.flatMap((f) => f.numbers) };
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   addressesFromStorage,
   findPersistentPowers,
   powerEvidence,
+  preparedUpgrade,
   resolveControl,
 } from './powers.ts';
 import { proveFleet, proveUpgrades, type RawProof, readOutcome } from './proof.ts';
@@ -115,6 +116,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   };
   const resolvingFound = resolveAll(unique.map((p) => p.address));
 
+  const prepared = code?.upgradePaths.length ? preparedUpgrade(inst.storage, code.wasmHash) : undefined;
+
   // Who really authorizes an upgrade: simulate it, on the contract itself or on the CAP-85 owner it follows.
   let raw: RawProof[] = [];
   const fleetOwner = executable.kind === 'external_ref' ? executable.owner : undefined;
@@ -128,6 +131,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
               wasmHash: code.wasmHash,
               code,
               callers: callersFrom(unique),
+              prepared: prepared?.wasmHash,
               passphrase: config.passphrase,
               simulate: async (tx) => readOutcome(await rpc.call((s) => s.simulateTransaction(tx)), id),
             });
@@ -244,6 +248,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   };
   if (inst.liveUntilLedger !== undefined) report.instance.liveUntilLedger = inst.liveUntilLedger;
   if (code) report.code = code;
+  if (prepared) report.prepared = prepared;
   if (executable.kind === 'stellar_asset') {
     const asset = await simulateRead(rpc, id, 'name').catch(() => undefined);
     report.builtin = { name: 'Stellar Asset Contract', functions: SAC_FUNCTIONS, docs: SAC_DOCS };
