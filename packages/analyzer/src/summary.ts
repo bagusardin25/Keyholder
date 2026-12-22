@@ -117,12 +117,28 @@ export function knownSteps(controllers: Controller[]): Controller[] {
   return end === -1 ? controllers : controllers.slice(0, end);
 }
 
+/**
+ * The contracts between the change and whoever runs the last one, nearest to that end first:
+ * "a multisig contract and a timelock contract (5 min delay, can be skipped)".
+ */
+function passage(signedBy: string, known: Controller[]): string {
+  const contracts = [signedBy, ...known.slice(0, -1).map((c) => c.by)].map((what, i) => {
+    if (known[i]!.skipsDelay) return what.replace(/\)$/, ', can be skipped)');
+    return known[i]!.basis === 'getters' && what === 'another contract' ? 'a multisig contract' : what;
+  });
+  const parts = [...new Set(contracts.reverse())];
+  return parts.length > 2 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts.join(' and ');
+}
+
 /** Waiting time enforced by a contract behind the one that signs. Steps that are only a guess do not count. */
 export function chainDelay(controllers: Controller[]): number | undefined {
-  const delays = knownSteps(controllers)
-    .flatMap((c) => [
+  const steps = knownSteps(controllers);
+  const delays = steps
+    .flatMap((c, i) => [
       c.delaySeconds,
-      ...c.signers.map((s) => (s.control.type === 'contract' ? s.control.delaySeconds : undefined)),
+      ...(steps[i + 1]?.skipsDelay
+        ? []
+        : c.signers.map((s) => (s.control.type === 'contract' ? s.control.delaySeconds : undefined))),
     ])
     .filter((d) => d !== undefined);
   return delays.length ? Math.max(...delays) : undefined;
@@ -280,10 +296,12 @@ export function summarize(
     }
     // A contract in between may enforce its own delay, so "at once" is only said about accounts.
     if (controls.some((c) => c.type === 'contract')) {
-      const known = knownSteps(controllers).at(-1);
+      const steps = knownSteps(controllers);
+      const known = steps.at(-1);
+      const skip = steps.find((c) => c.skipsDelay);
       const guess = controllers.find((c) => c.basis === 'storage');
       // "1 key, through a timelock contract (5 min delay)"
-      const by = known ? `${known.by}, through ${signedBy}` : signedBy;
+      const by = known ? `${known.by}, through ${passage(signedBy, steps)}` : signedBy;
       const delayKnown = controls.every((c) => c.type === 'contract' && c.delaySeconds !== undefined);
       return {
         ...base,
@@ -291,7 +309,10 @@ export function summarize(
         headline: [
           `${by.charAt(0).toUpperCase()}${by.slice(1)}${known ? ',' : ''} can replace this contract’s code ${atOnceThrough(proofs, controllers) ? 'at once, ' : ''}via ${fns}.`,
           known?.basis === 'getters'
-            ? `That contract’s own functions report the ${known.by}; this is not checked by simulation.`
+            ? `That it takes ${known.by} is what the contract itself says; the simulation cannot show a count.`
+            : '',
+          skip
+            ? `The timelock’s delay does not hold it back: in the simulation, ${skip.fn}() replaced the code at once.`
             : '',
           known?.delaySeconds !== undefined
             ? `The change then waits about ${formatDelay(known.delaySeconds)}.`

@@ -57,6 +57,7 @@ export function standardsChecklist(args: {
   const steps = knownSteps(controllers);
   const behind = steps.flatMap((c) => c.signers.map((s) => s.control));
   const selfReported = steps.find((c) => c.basis === 'getters');
+  const skipped = steps.find((c) => c.skipsDelay)?.fn;
   const isTimelock = (c: Control) => c.type === 'contract' && c.contractKind === 'timelock';
   const bypass = [...controls, ...upgraders, ...behind].map(bypassOf).find((fn) => fn !== undefined);
   // Everyone with a role, once: one address can hold several.
@@ -105,16 +106,21 @@ export function standardsChecklist(args: {
                   'unknown',
                   `Starting an upgrade was proven, but the contract also has ${approve}(). Keyholder does not read how many approvals it needs.`,
                 ]
-              : (strongest(upgraders, proven.length > 0) ??
-                (behind.some(isTimelock) && !bypass
-                  ? ['met', 'Proven by simulation: changes go through a timelock contract.']
-                  : strongest(behind, true)) ??
-                (selfReported
-                  ? [
-                      'unknown',
-                      `The contract that has to sign reports ${selfReported.by} itself. Keyholder did not check that.`,
-                    ]
-                  : ['unknown', 'The code can change, but who authorizes it was not found.'])),
+              : skipped && selfReported
+                ? [
+                    'unknown',
+                    `${provenBypass(skipped)} The contract that can call it reports ${selfReported.by} itself.`,
+                  ]
+                : (strongest(upgraders, proven.length > 0) ??
+                  (behind.some(isTimelock) && !bypass
+                    ? ['met', 'Proven by simulation: changes go through a timelock contract.']
+                    : strongest(behind, true)) ??
+                  (selfReported
+                    ? [
+                        'unknown',
+                        `The contract that has to sign reports ${selfReported.by} itself. Keyholder did not check that.`,
+                      ]
+                    : ['unknown', 'The code can change, but who authorizes it was not found.'])),
     ),
   );
 
@@ -173,39 +179,41 @@ export function standardsChecklist(args: {
       'Non-urgent privileged changes go through a timelock.',
       'Timelocks on non-urgent privileged changes',
       'Governance and upgrade controls',
-      bypass
-        ? ['unknown', mayBypass(bypass)]
-        : hasTimelock
-          ? ['met', 'A role is held by a timelock contract.']
-          : behind.some(isTimelock)
-            ? ['met', 'Proven by simulation: a timelock contract runs the contract that has to sign.']
-            : delay !== undefined
-              ? [
-                  'met',
-                  `Proven by simulation: starting an upgrade does not change the code and stores a time about ${formatDelay(delay)} ahead. ${skip ? `${skip}() may skip that wait` : 'The contract may have ways to change or skip that wait'}, and other privileged changes are not checked.`,
-                ]
-              : immediate
+      skipped
+        ? ['not_met', provenBypass(skipped)]
+        : bypass
+          ? ['unknown', mayBypass(bypass)]
+          : hasTimelock
+            ? ['met', 'A role is held by a timelock contract.']
+            : behind.some(isTimelock)
+              ? ['met', 'Proven by simulation: a timelock contract runs the contract that has to sign.']
+              : delay !== undefined
                 ? [
-                    'not_met',
-                    'Proven by simulation: the code was replaced in the same call, with no waiting time.',
+                    'met',
+                    `Proven by simulation: starting an upgrade does not change the code and stores a time about ${formatDelay(delay)} ahead. ${skip ? `${skip}() may skip that wait` : 'The contract may have ways to change or skip that wait'}, and other privileged changes are not checked.`,
                   ]
-                : allLocked
-                  ? ['n/a', 'The role holder is locked, so no privileged change can be made.']
-                  : direct && (upgradable || ownQueue)
-                    ? [
-                        'unknown',
-                        upgradable
-                          ? 'A role holder is an account, but the simulation did not show whether an upgrade has to wait.'
-                          : 'The contract has its own queue or propose functions. Keyholder does not read how long they wait.',
-                      ]
-                    : direct && privileged.length
+                : immediate
+                  ? [
+                      'not_met',
+                      'Proven by simulation: the code was replaced in the same call, with no waiting time.',
+                    ]
+                  : allLocked
+                    ? ['n/a', 'The role holder is locked, so no privileged change can be made.']
+                    : direct && (upgradable || ownQueue)
                       ? [
-                          'not_met',
-                          'A role holder is an account that can act directly, with no timelock contract in between.',
+                          'unknown',
+                          upgradable
+                            ? 'A role holder is an account, but the simulation did not show whether an upgrade has to wait.'
+                            : 'The contract has its own queue or propose functions. Keyholder does not read how long they wait.',
                         ]
-                      : !upgradable && privileged.length === 0
-                        ? ['n/a', 'No privileged changes to delay.']
-                        : ['unknown', 'No timelock found; the role holder could not be classified.'],
+                      : direct && privileged.length
+                        ? [
+                            'not_met',
+                            'A role holder is an account that can act directly, with no timelock contract in between.',
+                          ]
+                        : !upgradable && privileged.length === 0
+                          ? ['n/a', 'No privileged changes to delay.']
+                          : ['unknown', 'No timelock found; the role holder could not be classified.'],
     ),
   );
 
@@ -263,7 +271,9 @@ function line(
 
 const bypassOf = (c: Control) => (c.type === 'contract' ? c.bypassFn : undefined);
 const mayBypass = (fn: string) =>
-  `Changes go through a timelock contract, but it also has ${fn}(), which may skip the delay. Keyholder does not read who can call it.`;
+  `Changes go through a timelock contract, but it also has ${fn}(), which may skip the delay. Keyholder could not prove who can call it.`;
+const provenBypass = (fn: string) =>
+  `Proven by simulation: ${fn}() on the timelock contract replaced the code at once, without the delay.`;
 
 /** Upgrade-path verdict. Without proof, a single key among the role holders may not be the one that upgrades. */
 function strongest(controls: Control[], proven: boolean): [StandardLine['status'], string] | undefined {

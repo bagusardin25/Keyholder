@@ -49,6 +49,10 @@ export interface RpcOptions {
   timeoutMs?: number;
 }
 
+/** What a public endpoint says when it gets too many requests at once. */
+const BUSY = /\b(429|too many requests|rate limit)/i;
+const BUSY_WAIT_MS = 1_000;
+
 /** Runs each request against the configured RPCs in order until one answers. */
 export class FallbackRpc {
   readonly urls: string[];
@@ -67,7 +71,7 @@ export class FallbackRpc {
     this.lastUrl = this.urls[0] ?? '';
   }
 
-  async call<T>(fn: (server: rpc.Server) => Promise<T>): Promise<T> {
+  async call<T>(fn: (server: rpc.Server) => Promise<T>, again = true): Promise<T> {
     const errors: string[] = [];
     for (let i = 0; i < this.servers.length; i++) {
       try {
@@ -77,6 +81,10 @@ export class FallbackRpc {
       } catch (e) {
         errors.push(`${this.urls[i]}: ${e instanceof Error ? e.message : String(e)}`);
       }
+    }
+    if (again && errors.some((e) => BUSY.test(e))) {
+      await new Promise((ok) => setTimeout(ok, BUSY_WAIT_MS));
+      return this.call(fn, false);
     }
     throw new KeyholderError('rpc_unavailable', `All RPC endpoints failed. ${errors.join(' | ')}`);
   }

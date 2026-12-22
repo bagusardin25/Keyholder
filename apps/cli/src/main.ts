@@ -95,7 +95,7 @@ const BASIS: Record<ContractReport['summary']['basis'], string> = {
 
 const CONTROLLER_BASIS: Record<ContractReport['controllers'][number]['basis'], string> = {
   simulation: 'proven by simulation',
-  getters: 'reported by the contract itself',
+  getters: 'count reported by the contract itself',
   storage: 'role names in storage, NOT proven',
   none: 'not readable',
 };

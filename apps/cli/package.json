@@ -1,6 +1,6 @@
 {
   "name": "@keyholder/cli",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Who can change a Soroban contract, and what a new Wasm would add. Also runs as a Stellar CLI plugin: stellar keyholder.",

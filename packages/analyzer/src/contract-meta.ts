@@ -17,6 +17,13 @@ export interface SpecUnion {
   name: string;
   /** Cases without payload, e.g. `DataKey::Admin`. */
   voidCases: string[];
+  /** Cases with a payload, e.g. `Operation::Upgrade(BytesN<32>)`. */
+  tupleCases: { name: string; types: string[] }[];
+}
+
+export interface SpecStruct {
+  name: string;
+  fields: { name: string; type: string }[];
 }
 
 export interface ContractMeta {
@@ -25,12 +32,13 @@ export interface ContractMeta {
   meta: Record<string, string>;
   functions: SpecFunction[];
   unions: SpecUnion[];
+  structs: SpecStruct[];
   /** Section names that failed to decode, so the report can say what it could not read. */
   undecodable: string[];
 }
 
 export function readContractMeta(mod: WasmModule): ContractMeta {
-  const out: ContractMeta = { meta: {}, functions: [], unions: [], undecodable: [] };
+  const out: ContractMeta = { meta: {}, functions: [], unions: [], structs: [], undecodable: [] };
 
   for (const chunk of mod.custom.get('contractenvmetav0') ?? []) {
     try {
@@ -66,12 +74,31 @@ export function readContractMeta(mod: WasmModule): ContractMeta {
             inputs: f.inputs.map((i) => ({ name: i.name.toString(), type: formatSpecType(i.type.toJSON()) })),
             outputs: f.outputs.map((o) => formatSpecType(o.toJSON())),
           });
+        } else if (e.type === 'scSpecEntryUdtStructV0') {
+          const s = e.udtStructV0;
+          out.structs.push({
+            name: s.name.toString(),
+            fields: s.fields.map((x) => ({
+              name: x.name.toString(),
+              type: formatSpecType(x.type.toJSON()),
+            })),
+          });
         } else if (e.type === 'scSpecEntryUdtUnionV0') {
           const u = e.udtUnionV0;
           out.unions.push({
             name: u.name.toString(),
             voidCases: u.cases.flatMap((c) =>
               c.type === 'scSpecUdtUnionCaseVoidV0' ? [c.voidCase.name.toString()] : [],
+            ),
+            tupleCases: u.cases.flatMap((c) =>
+              c.type === 'scSpecUdtUnionCaseTupleV0'
+                ? [
+                    {
+                      name: c.tupleCase.name.toString(),
+                      types: c.tupleCase.type.map((t) => formatSpecType(t.toJSON())),
+                    },
+                  ]
+                : [],
             ),
           });
         }

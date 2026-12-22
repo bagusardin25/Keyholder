@@ -128,13 +128,18 @@ export async function readNetworkProtocol(
   return { sequence: l.sequence, protocolVersion: Number(l.protocolVersion) };
 }
 
-/** Simulates a no-argument read call (e.g. a Stellar Asset Contract's `name`). No signature, no fee paid. */
-export async function simulateRead(rpc: FallbackRpc, contractId: string, method: string): Promise<unknown> {
+/** Simulates a read call (e.g. a Stellar Asset Contract's `name`). No signature, no fee paid. */
+export async function simulateRead(
+  rpc: FallbackRpc,
+  contractId: string,
+  method: string,
+  ...args: xdr.ScVal[]
+): Promise<unknown> {
   const tx = new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), {
     fee: '100',
     networkPassphrase: rpc.config.passphrase,
   })
-    .addOperation(new Contract(contractId).call(method))
+    .addOperation(new Contract(contractId).call(method, ...args))
     .setTimeout(30)
     .build();
   const sim = await rpc.call((s) => s.simulateTransaction(tx));

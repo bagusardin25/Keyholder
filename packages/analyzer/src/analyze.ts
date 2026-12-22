@@ -34,7 +34,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.6.0';
+export const ANALYZER_VERSION = '0.7.0';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -178,26 +178,28 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
 
   // A contract has to sign: find out who runs that contract.
   let controllers: Controller[] = [];
-  const contractSigner = provenPaths(proofs)
-    .flatMap((p) => p.signers)
-    .find((s) => s.control.type === 'contract' && s.address !== id);
+  const [contractSigner] = provenPaths(proofs).flatMap((p) =>
+    p.signers
+      .filter((s) => s.control.type === 'contract' && s.address !== id)
+      .map((s) => ({ address: s.address, txXdr: p.txXdr })),
+  );
   if (contractSigner && code) {
-    try {
-      controllers = await followControllers({
-        rpc,
-        target: id,
-        wasmHash: code.wasmHash,
-        signer: contractSigner.address,
-        resolve: async (addresses) => {
-          await resolveAll(addresses);
-          return controls;
-        },
-      });
-    } catch (e) {
-      notes.push(
-        `Who runs the contract that has to sign could not be read. ${e instanceof Error ? e.message : String(e)}`,
-      );
-    }
+    controllers = await followControllers({
+      rpc,
+      target: id,
+      wasmHash: code.wasmHash,
+      storage: inst.storage,
+      signer: contractSigner.address,
+      txXdr: contractSigner.txXdr,
+      resolve: async (addresses) => {
+        await resolveAll(addresses);
+        return controls;
+      },
+      onGap: (e) =>
+        notes.push(
+          `Who runs the contract that has to sign could not be read. ${e instanceof Error ? e.message : String(e)}`,
+        ),
+    });
   }
   opts.onStep?.('signers');
   const powers: Power[] = unique.map((p) => ({

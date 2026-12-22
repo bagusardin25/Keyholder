@@ -54,9 +54,17 @@ const MAX_CALLERS = 20;
 /**
  * What one simulated call did. `delaySeconds`: the call stored a time this far in the future.
  * `storedCode`: the call stored the new code hash that it was given.
+ * `newEntry`: the call created an entry in the contract's own storage.
  */
 export type SimOutcome =
-  | { ok: true; signers: string[]; replacedCode: boolean; delaySeconds?: number; storedCode?: true }
+  | {
+      ok: true;
+      signers: string[];
+      replacedCode: boolean;
+      delaySeconds?: number;
+      storedCode?: true;
+      newEntry?: true;
+    }
   | { ok: false; error: string };
 
 /** Runs one unsigned call. `newCode` is the code hash among its arguments. */
@@ -80,13 +88,18 @@ export interface RawProof {
  * Reads the signers, the `executable_update` event and any scheduled time out of a simulation response.
  * With `tag`, `contractId` is a CAP-85 owner and writing its entry for that tag counts as replacing the code.
  * With `target`, the call is on `contractId` but the code that has to change is the target's.
- * `newCode` is the hash that the call was given.
+ * `newCode` is the hash that the call was given. With `entries`, new storage entries are looked for too.
  */
 export function readOutcome(
   sim: rpcApi.Api.SimulateTransactionResponse,
   contractId: string,
   nowSeconds = Date.now() / 1000,
-  { tag, target = contractId, newCode }: { tag?: string; target?: string; newCode?: string } = {},
+  {
+    tag,
+    target = contractId,
+    newCode,
+    entries,
+  }: { tag?: string; target?: string; newCode?: string; entries?: true } = {},
 ): SimOutcome {
   if (rpcApi.Api.isSimulationError(sim)) return { ok: false, error: shortError(sim.error) };
   const signers = (sim.result?.auth ?? []).map((e) => credentialAddress(e.credentials));
@@ -98,6 +111,8 @@ export function readOutcome(
   const delay = scheduledDelay(sim.stateChanges ?? [], contractId, nowSeconds);
   if (delay !== undefined) out.delaySeconds = delay;
   if (newCode !== undefined && storesCode(sim.stateChanges ?? [], contractId, newCode)) out.storedCode = true;
+  if (entries && sim.stateChanges?.some((c) => !c.before && storedValues(c.after, contractId).length))
+    out.newEntry = true;
   return out;
 }
 
@@ -201,12 +216,12 @@ export function buildArgs(
   fn: Fn,
   wasmHash: string,
   caller: string,
-  { tag, target }: { tag?: string; target?: string } = {},
+  { tag, target, known }: { tag?: string; target?: string; known?: ReadonlyMap<string, string> } = {},
 ): { args: xdr.ScVal[] } | { unsupported: string } {
   const args: xdr.ScVal[] = [];
   for (const i of fn.inputs) {
     if (i.type === 'address' && target !== undefined && !isCallerInput(fn, i.name)) {
-      args.push(new Address(target).toScVal());
+      args.push(new Address(known?.get(i.name) ?? target).toScVal());
       continue;
     }
     if (i.type === 'bytes_n<32>') args.push(xdr.ScVal.scvBytes(Buffer.from(wasmHash, 'hex')));
@@ -226,6 +241,28 @@ function isCallerInput(fn: Fn, name: string): boolean {
   return fn.inputs.filter((i) => i.type === 'address').length > 1 && CALLER_NAME.test(name);
 }
 
+/** One unsigned contract call. It never expires, so the envelope can be simulated again later. */
+export function buildCall(
+  contractId: string,
+  fn: string,
+  args: xdr.ScVal[],
+  networkPassphrase: string,
+): Transaction {
+  return new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), { fee: '100', networkPassphrase })
+    .addOperation(new Contract(contractId).call(fn, ...args))
+    .setTimeout(0)
+    .build();
+}
+
+/** The call that `buildCall` wrapped into this envelope. */
+export function readCall(txXdr: string, networkPassphrase: string) {
+  const [op] = TransactionBuilder.fromXDR(txXdr, networkPassphrase).operations;
+  if (op?.type !== 'invokeHostFunction' || op.func.type !== 'hostFunctionTypeInvokeContract')
+    throw new Error('the envelope holds no contract call');
+  const { contractAddress, functionName, args } = op.func.invokeContract;
+  return { contractId: Address.fromScAddress(contractAddress).toString(), fn: functionName.toString(), args };
+}
+
 export interface ProveArgs {
   /** The contract whose function is called: the inspected one, or its CAP-85 owner. */
   contractId: string;
@@ -242,16 +279,30 @@ export interface ProveArgs {
   tag?: string;
   /** Set when `contractId` is a contract that has to sign: the inspected contract whose code must change. */
   target?: string;
+  /** With `target`: other addresses that belong to the call, by argument name. A pool may name a token by its asset. */
+  known?: ReadonlyMap<string, string>;
+  /** With `target`: the function that has to be called in the end. One that sounds like it is tried first. */
+  leadsTo?: string;
 }
 
 /** Functions that could pass new code on to another contract. */
-const PASSES_CODE = /upgrade|wasm|code|propose|schedule|queue/;
+const PASSES_CODE = /upgrade|wasm|code|propose|schedule|queue|implementation/;
+
+/** How many words two function names share, apart from words that say nothing about the subject. */
+function sharedWords(a: string, b: string): number {
+  const words = (s: string) => s.split('_').filter((w) => !/^(set|get|update|new)$/.test(w));
+  return words(a).filter((w) => words(b).includes(w)).length;
+}
 
 /** Who can make the contract `a.contractId` change the code of `a.target`. Only real proofs are returned. */
 export async function proveThrough(a: ProveArgs & { target: string }): Promise<RawProof[]> {
   const fns = a.code.functions
-    .filter((f) => PASSES_CODE.test(f.name) && f.inputs.some((i) => i.type === 'bytes_n<32>'))
-    .slice(0, MAX_PATHS + 1);
+    .filter((f) => f.inputs.some((i) => i.type === 'bytes_n<32>'))
+    .map((f) => ({ f, like: sharedWords(f.name, a.leadsTo ?? '') }))
+    .filter(({ f, like }) => like > 0 || PASSES_CODE.test(f.name))
+    .sort((x, y) => y.like - x.like)
+    .slice(0, MAX_PATHS + 1)
+    .map(({ f }) => f);
   const proofs = (await Promise.all(fns.map((f) => proveFunction(a, f, 'replace')))).flat();
   return proofs.filter((p) => p.status !== 'not_proven');
 }
@@ -339,15 +390,10 @@ async function proveFunction(a: ProveArgs, fn: Fn, step: RawProof['step']): Prom
     const built = buildArgs(fn, a.wasmHash, caller, {
       ...(a.tag !== undefined ? { tag: a.tag } : {}),
       ...(a.target !== undefined ? { target: a.target } : {}),
+      ...(a.known ? { known: a.known } : {}),
     });
     if ('unsupported' in built) return built;
-    const tx = new TransactionBuilder(new Account(contract.NULL_ACCOUNT, '0'), {
-      fee: '100',
-      networkPassphrase: a.passphrase,
-    })
-      .addOperation(new Contract(a.contractId).call(fn.name, ...built.args))
-      .setTimeout(0) // no expiry, so the envelope can be simulated again later
-      .build();
+    const tx = buildCall(a.contractId, fn.name, built.args, a.passphrase);
     return { caller, outcome: await a.simulate(tx, a.wasmHash), txXdr: tx.toXDR() };
   };
 

@@ -62,11 +62,42 @@ describe('inspectContract: contracts behind contracts', () => {
     expect(standard(r, 'timelock').status).toBe('met');
   });
 
-  it('marks the step that it can only read from storage as likely (mainnet, recorded)', async () => {
+  it('proves who can queue an operation that is named after the upgrade (mainnet, recorded)', async () => {
     const r = await inspect('xoxno-position-nft');
-    expect(r.controllers.map((c) => c.basis)).toEqual(['simulation', 'storage']);
-    expect(r.summary.changedBy).toMatch(/through another contract, likely run by 1 key$/);
-    expect(r.summary.headline).toContain('which is not proven');
+    expect(r.controllers.map((c) => [c.basis, c.fn])).toEqual([
+      ['simulation', 'upgrade_position_nft'],
+      ['simulation', 'propose'],
+    ]);
+    expect(r.summary.changedBy).toBe(
+      '1 key, through a timelock contract (delay of 12 ledgers, about 1 min) and another contract',
+    );
+  });
+
+  it('follows three contracts to a multisig and tries each of its signers (mainnet, recorded)', async () => {
+    const r = await inspect('k2-token');
+    expect(r.controllers.map((c) => [c.basis, c.fn])).toEqual([
+      ['simulation', 'update_atoken_implementation'],
+      ['simulation', 'update_atoken'],
+      ['getters', 'invoke'],
+    ]);
+    const multisig = r.controllers.at(-1)!;
+    expect(multisig.signers).toHaveLength(5);
+    expect(multisig.detail).toContain('took it from 5 of its 5 signers');
+    // That three have to agree is what the contract says. Nothing here may call it proven.
+    expect(multisig.detail).toContain('cannot show that count');
+    expect(r.summary.changedBy).toBe('3 of 5 keys, through a multisig contract and another contract');
+    expect(r.summary.headline).toContain('is what the contract itself says');
+  });
+
+  it('proves that a role of the timelock can skip its delay (mainnet, recorded)', async () => {
+    const r = await inspect('chainlink-oracle');
+    expect(r.controllers[0]).toMatchObject({ fn: 'bypasser_execute_batch', skipsDelay: true });
+    expect(r.controllers[0]!.detail).toContain('schedule_batch(), the other way, stored a time about 5 min');
+    expect(r.summary.changedBy).toBe(
+      'at least 5 of 15 signers, through a multisig contract and a timelock contract (5 min delay, can be skipped)',
+    );
+    expect(standard(r, 'timelock')).toMatchObject({ status: 'not_met' });
+    expect(standard(r, 'timelock').because).toContain('bypasser_execute_batch()');
   });
 
   it('proves who can change a CAP-85 fleet (testnet, recorded)', async () => {
@@ -90,6 +121,19 @@ describe('inspectContract: when something cannot be read', () => {
     expect(r.summary.basis).toBe('storage');
     expect(r.summary.headline).toContain('the simulation did not prove it');
     expect(r.notes.join()).toContain('The upgrade could not be simulated');
+  });
+
+  it('keeps the steps it could read, and says that one is missing', async () => {
+    const r = await inspect('k2-token', (read) => {
+      // The multisig is the last of the three contracts, and invoke() is what it was asked. Forget that.
+      for (const question of Object.keys(read.answers)) {
+        const envelope = /"transaction":"([^"]+)"/.exec(question)?.[1];
+        if (envelope && Buffer.from(envelope, 'base64').includes('invoke')) delete read.answers[question];
+      }
+    });
+    expect(r.controllers.map((c) => c.basis)).toEqual(['simulation', 'simulation']);
+    expect(r.notes.join()).toContain('Who runs the contract that has to sign could not be read');
+    expect(r.summary.changedBy).not.toContain('3 of 5');
   });
 
   it('does not guess when an account cannot be read', async () => {

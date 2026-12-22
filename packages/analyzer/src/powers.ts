@@ -6,6 +6,7 @@ import { resolveAccountControl } from './control.ts';
 import { probePersistent, readInstance } from './ledger.ts';
 import { explorerUrl, type FallbackRpc, horizonAccountUrl } from './network.ts';
 import { findAddresses, leaves, renderScVal } from './scval.ts';
+import { storedSignerSet } from './signer-set.ts';
 import type { Control, Evidence, Executable, Power, PreparedUpgrade, Role } from './types.ts';
 
 /** Ledger close time on mainnet and testnet, used to turn ledger counts into time. */
@@ -179,6 +180,15 @@ export async function classifyContract(
       contractKind: 'multisig',
       executable,
       reason: 'Looks like a multisig (threshold and signer functions). Heuristic from the spec.',
+    };
+  }
+  const set = storedSignerSet(inst.storage);
+  if (set) {
+    return {
+      type: 'contract',
+      contractKind: 'multisig',
+      executable,
+      reason: `Stores a list of ${set.total} signers and a threshold of ${set.required} (${set.from}).`,
     };
   }
   if (code.capabilities.create_executable_tag) {

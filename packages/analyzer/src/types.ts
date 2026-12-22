@@ -202,7 +202,7 @@ export interface Controller {
   contractId: string;
   /**
    * `simulation`: a call on this contract replaced, or scheduled, the inspected contract's code.
-   * `getters`: the contract's own read functions report its signers and threshold.
+   * `getters`: the contract itself says how many of its signers are needed, in its settings or read functions.
    * `storage`: role names in its storage. Not proven.
    */
   basis: 'simulation' | 'getters' | 'storage' | 'none';
@@ -211,6 +211,8 @@ export interface Controller {
   signers: ProofSigner[];
   fn?: string;
   delaySeconds?: number;
+  /** A simulated call made this contract replace the code at once, although it is a timelock. */
+  skipsDelay?: true;
   detail: string;
   txXdr?: string;
 }

@@ -601,7 +601,7 @@ describe('summary and standards with proofs', () => {
     const by = (cs: Controller[]) => summarize(wasm, code, powers, proofs, cs).changedBy;
     expect(by([step({ fn: 'upgrade_vault' })])).toBe('1 key, through another contract');
     expect(by([step({ basis: 'getters', by: '5 of 9 signers' })])).toBe(
-      '5 of 9 signers, through another contract',
+      '5 of 9 signers, through a multisig contract',
     );
     expect(by([step({ basis: 'storage' })])).toBe('another contract, likely run by 1 key');
     expect(by([step({ basis: 'none', by: 'unknown' })])).toBe('another contract');
@@ -617,7 +617,7 @@ describe('summary and standards with proofs', () => {
     expect(chainDelay(afterGuess)).toBeUndefined();
     expect(
       summarize(wasm, code, powers, proofs, [step({ basis: 'getters', by: '5 of 9 signers' })]).headline,
-    ).toContain('own functions report the 5 of 9 signers; this is not checked');
+    ).toContain('5 of 9 signers is what the contract itself says');
     expect(summarize(wasm, code, powers, proofs, [step({ fn: 'propose', delaySeconds: 300 })]).headline).toBe(
       '1 key, through another contract, can replace this contract’s code via upgrade(). The change then waits about 5 min.',
     );

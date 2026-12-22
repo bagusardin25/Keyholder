@@ -1,4 +1,7 @@
-/** Records the reads that inspect.test.ts replays. Reads mainnet and testnet, signs nothing. */
+/**
+ * Records the reads that inspect.test.ts replays. Reads mainnet and testnet, signs nothing.
+ * `pnpm record:reads k2-token` records only that one.
+ */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { xdr } from '@stellar/stellar-sdk';
@@ -13,6 +16,16 @@ const READS: Record<string, Pick<Read, 'network' | 'contractId'>> = {
   'xoxno-position-nft': {
     network: 'mainnet',
     contractId: 'CAWCSG77AY2W24QZ6ZXLHZU4UXEFHZBM6EI4A4IF7JB5CTY4XND3TI6C',
+  },
+  // A K2 token: its pool, a configurator and a multisig stand between it and the keys.
+  'k2-token': {
+    network: 'mainnet',
+    contractId: 'CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K',
+  },
+  // Its timelock has a role that can skip the delay.
+  'chainlink-oracle': {
+    network: 'mainnet',
+    contractId: 'CDQBHEUGLDHMSUHG4IH33RJBUTMNCZOT4JIAQR4WZFRDZW6DR6S32ZLZ',
   },
   'vault-single-key': {
     network: 'testnet',
@@ -45,7 +58,9 @@ export function withoutTransactions(metadataXdr: string): string {
 }
 
 const online = globalThis.fetch;
+const only = process.argv.slice(2);
 for (const [name, { network, contractId }] of Object.entries(READS)) {
+  if (only.length && !only.includes(name)) continue;
   // One fixed moment, because a read builds transactions and waiting times from the clock.
   const recordedAt = Math.floor(performance.timeOrigin + performance.now());
   Date.now = () => recordedAt;
