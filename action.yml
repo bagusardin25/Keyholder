@@ -1,0 +1,58 @@
+name: Keyholder diff
+description: Shows which powers a new Soroban contract build adds before you upgrade, and fails when it adds one.
+author: bagusardin25
+branding:
+  icon: key
+  color: yellow
+
+inputs:
+  contract:
+    description: The live contract that will be upgraded (C…).
+    required: true
+  wasm:
+    description: Path to the new Wasm file.
+    required: true
+  network:
+    description: mainnet or testnet.
+    default: mainnet
+  fail-on-new-powers:
+    description: Set to false to only report.
+    default: "true"
+
+outputs:
+  new-powers:
+    description: true when the new code adds a power, for example a function that only an admin can call.
+    value: ${{ steps.diff.outputs.new-powers }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Install Keyholder
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        corepack enable
+        pnpm install --frozen-lockfile --filter "@keyholder/cli..."
+        pnpm --filter @keyholder/cli build
+    - name: Compare powers
+      id: diff
+      shell: bash
+      env:
+        # Passed as variables, so that nothing in them can run as a command.
+        CONTRACT: ${{ inputs.contract }}
+        WASM: ${{ inputs.wasm }}
+        NETWORK: ${{ inputs.network }}
+        FAIL: ${{ inputs.fail-on-new-powers }}
+        CLI: ${{ github.action_path }}/apps/cli/dist/keyholder.cjs
+      run: |
+        code=0
+        node "$CLI" diff "$CONTRACT" "$WASM" --network "$NETWORK" | tee keyholder-diff.txt || code=${PIPESTATUS[0]}
+        { echo '### Keyholder: what this upgrade adds'; echo '```'; cat keyholder-diff.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        rm keyholder-diff.txt
+        # 0: nothing new. 1: a new power. 2: the contract or the file could not be read.
+        if [ "$code" -gt 1 ]; then exit "$code"; fi
+        if [ "$code" -eq 1 ]; then echo 'new-powers=true' >> "$GITHUB_OUTPUT"; else echo 'new-powers=false' >> "$GITHUB_OUTPUT"; fi
+        if [ "$code" -eq 1 ] && [ "$FAIL" = 'true' ]; then exit 1; fi
