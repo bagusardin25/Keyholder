@@ -18,6 +18,7 @@ import { proveFleet, proveUpgrades, type RawProof, readOutcome } from './proof.t
 import { readinessChecks } from './readiness.ts';
 import { SAC_DOCS, SAC_FUNCTIONS } from './sac.ts';
 import { renderScVal } from './scval.ts';
+import { proveSource, type SourceOptions } from './source.ts';
 import { standardsChecklist } from './standards.ts';
 import { provenPaths, summarize } from './summary.ts';
 import {
@@ -33,7 +34,7 @@ import {
   type UpgradeProof,
 } from './types.ts';
 
-export const ANALYZER_VERSION = '0.4.1';
+export const ANALYZER_VERSION = '0.5.0';
 
 const UNRESOLVED: Control = { type: 'unknown', reason: 'not resolved' };
 /** Callers to try first when an upgrade function takes the caller as an argument. */
@@ -51,6 +52,7 @@ export interface InspectOptions extends RpcOptions {
   fixtures?: FixtureLabel[];
   /** Pass the same map to many calls in one run, so an account that controls many contracts is read once. */
   controls?: Map<string, Promise<Control>>;
+  source?: SourceOptions;
 }
 
 export async function inspectContract(contractId: string, opts: InspectOptions): Promise<ContractReport> {
@@ -88,6 +90,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     if (!facts.callGraphComplete)
       notes.push('The code section could not be fully decoded; upgrade paths are based on imports only.');
   }
+
+  const sourceLookup = code && proveSource(code, opts.source);
 
   // Where power lives: instance storage, role-like persistent keys from the spec, and the CAP-85 owner.
   const fromInstance = addressesFromStorage(inst.storage, 'instance');
@@ -203,6 +207,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     });
   }
 
+  const source = await sourceLookup;
   const functions = code?.functions ?? (executable.kind === 'stellar_asset' ? SAC_FUNCTIONS : []);
   const evidence: Evidence[] = [
     { label: 'Contract on StellarExpert', url: explorerUrl(opts.network, 'contract', id) },
@@ -238,6 +243,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     standards: standardsChecklist({
       executable,
       ...(code ? { code } : {}),
+      ...(source ? { source } : {}),
       functions,
       powers,
       proofs,
@@ -248,6 +254,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
   };
   if (inst.liveUntilLedger !== undefined) report.instance.liveUntilLedger = inst.liveUntilLedger;
   if (code) report.code = code;
+  if (source) report.source = source;
   if (prepared) report.prepared = prepared;
   if (executable.kind === 'stellar_asset') {
     const asset = await simulateRead(rpc, id, 'name').catch(() => undefined);

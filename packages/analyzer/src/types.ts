@@ -213,6 +213,25 @@ export interface Controller {
   txXdr?: string;
 }
 
+/**
+ * Where the running code comes from (see `source.ts`).
+ * `verified`: GitHub signed that a workflow of `repo` built this exact code, and the signature is valid.
+ * `declared`: the code names a repository, and nothing proves it.
+ * `unchecked`: the lookup failed, so nothing is known either way.
+ */
+export interface SourceProof {
+  status: 'verified' | 'declared' | 'none' | 'unchecked';
+  /** What the metadata of the Wasm says, as it is written there. */
+  declared?: string;
+  /** `owner/name` on GitHub. */
+  repo?: string;
+  commit?: string;
+  /** Branch or tag that was built. */
+  ref?: string;
+  detail: string;
+  evidence: Evidence[];
+}
+
 /** New code that the contract names in its storage and does not run yet, from an upgrade that is not finished. */
 export interface PreparedUpgrade {
   wasmHash: string;
@@ -257,6 +276,8 @@ export interface ContractReport {
     references: { address: string; foundAt: string; storage: Power['storage'] }[];
   };
   code?: CodeFacts;
+  /** Set together with `code`. */
+  source?: SourceProof;
   /** Built-in contracts have no spec; their documented interface is listed here instead. */
   builtin?: {
     name: 'Stellar Asset Contract';

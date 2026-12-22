@@ -19,6 +19,7 @@ import type {
   Executable,
   Fn,
   Power,
+  SourceProof,
   StandardLine,
   UpgradeProof,
 } from './types.ts';
@@ -37,8 +38,9 @@ export function standardsChecklist(args: {
   powers: Power[];
   proofs?: UpgradeProof[];
   controllers?: Controller[];
+  source?: SourceProof | undefined;
 }): StandardLine[] {
-  const { executable, code, functions, powers, proofs = [], controllers = [] } = args;
+  const { executable, code, functions, powers, proofs = [], controllers = [], source } = args;
   const upgradable =
     executable.kind === 'external_ref' ||
     Boolean(code && (code.capabilities.replace_code || code.capabilities.switch_to_external_ref));
@@ -234,7 +236,9 @@ export function standardsChecklist(args: {
         ? ['n/a', 'Built-in contract.']
         : [
             'unknown',
-            `Keyholder shows the deployed Wasm hash${code?.sourceRepo ? ` and its declared source (${code.sourceRepo})` : ''}. Matching it to an audited build is not implemented yet.`,
+            source?.status === 'verified'
+              ? `The running code was built from ${source.repo} at commit ${source.commit?.slice(0, 7)}, which a signed build proves. Compare that commit with the one in the audit report; Keyholder does not read audits.`
+              : 'No signed build ties the running code to a commit, so it cannot be compared with an audited version.',
           ],
     ),
   );
