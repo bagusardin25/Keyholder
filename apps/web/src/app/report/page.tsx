@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { oneKeyCount, ProjectFolds } from '@/components/project-rows';
 import { Code, Lead, PageHead, Section } from '@/components/ui';
+import { Words } from '@/components/words';
 import { ledger, utc } from '@/lib/format';
 import { type Bucket, buildEcosystemReport } from '@/lib/report';
 import { UPGRADE_CHECK } from '@/lib/upgrade-check';
@@ -20,10 +21,10 @@ export default function ReportPage() {
     <>
       <PageHead title={r.title} wide>
         <Lead>
-          Who can replace the code of {r.contracts} named mainnet contracts from {r.protocols.length}{' '}
-          projects. Each upgrade was simulated on the live contract.
+          We simulated an upgrade on {r.contracts} named contracts from {r.protocols.length} projects, to see
+          whose signature the network asks for. Nothing was signed or sent.
         </Lead>
-        <dl className="mt-[clamp(32px,4.4vw,64px)] grid grid-cols-2 gap-x-8 gap-y-8 border-t-2 border-current pt-6 lg:grid-cols-4">
+        <dl className="in-left mt-[clamp(32px,4.4vw,64px)] grid [--d:300ms] [--far:12vw] grid-cols-2 gap-x-8 gap-y-8 border-t-2 border-current pt-6 lg:grid-cols-4">
           <Stat value={r.protocolsOneSignature} of={r.protocolsReplaceable}>
             projects where one key is enough
           </Stat>
@@ -42,7 +43,7 @@ export default function ReportPage() {
       <div className="pad">
         <Section
           id="answers-title"
-          title="What it takes"
+          title="What it takes to rewrite the code"
           aside="Counted per contract, so large projects weigh more here."
         >
           <Bars
@@ -54,11 +55,12 @@ export default function ReportPage() {
 
         <section aria-labelledby="projects-title" className="pb-[clamp(28px,3.4vw,52px)]">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 border-t border-line pb-8 pt-[clamp(28px,3.4vw,52px)]">
-            <h2 id="projects-title" className="display type-2">
-              Every project
+            <h2 id="projects-title" data-anim="" className="display type-2">
+              <Words text="Every project" />
             </h2>
             <p className="max-w-[44ch] text-ink-2">
-              A project is a web domain in the source list. Open one to see its contracts.
+              One dot is one contract. Yellow needs one key, grey needs more keys or a wait, a ring can’t
+              change. Open a project to see its contracts.
             </p>
           </div>
           <ProjectFolds projects={projects} />
@@ -75,8 +77,8 @@ export default function ReportPage() {
         </Section>
         <Section
           id="interface-title"
-          title="Built for protocol"
-          aside="Contracts with their own Wasm. The network runs protocol 30."
+          title="How recent the code is"
+          aside="The protocol version each contract was built for. The network runs protocol 30."
         >
           <Bars buckets={r.interfaceProtocol} total={sum(r.interfaceProtocol)} />
         </Section>
@@ -222,7 +224,7 @@ function Bars({
   const max = Math.max(...shown.map((b) => b.count));
   return (
     <ul className="flex flex-col gap-5">
-      {shown.map((b) => (
+      {shown.map((b, i) => (
         <li key={b.key}>
           <p className="flex items-baseline justify-between gap-4">
             <span className="font-semibold">{b.label}</span>
@@ -232,8 +234,8 @@ function Bars({
           </p>
           <div
             aria-hidden="true"
-            className={`mt-1.5 h-5 min-w-5 rounded-full ${fill(b.key)}`}
-            style={{ width: `${(b.count / max) * 100}%` }}
+            className={`in-wipe mt-1.5 h-5 min-w-5 rounded-full ${fill(b.key)}`}
+            style={{ width: `${(b.count / max) * 100}%`, '--i': i } as React.CSSProperties}
           />
         </li>
       ))}

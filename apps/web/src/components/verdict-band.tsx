@@ -1,5 +1,6 @@
 import type { Verdict } from '@/lib/verdict';
 import { KeyRow } from './key-glyph';
+import { Words } from './words';
 
 /**
  * The answer, one screen wide: a sentence, the keys it takes, and the facts behind it.
@@ -12,6 +13,7 @@ export function VerdictBand({
   above,
   asOf,
   action,
+  still = false,
   className = '',
 }: {
   verdict: Verdict;
@@ -22,6 +24,8 @@ export function VerdictBand({
   /** When this was read, for example "Ledger 66,121,099, recorded". */
   asOf: React.ReactNode;
   action?: React.ReactNode;
+  /** Without the entrance: for a live answer that replaces the recorded one on the same page. */
+  still?: boolean;
   className?: string;
 }) {
   const { sentence } = verdict;
@@ -34,17 +38,24 @@ export function VerdictBand({
     >
       <div>
         {above}
-        <Title className={`display ${size} [overflow-wrap:anywhere]`}>{sentence}</Title>
+        <Title key={sentence} data-anim="" className={`display ${size} [overflow-wrap:anywhere]`}>
+          <Words text={sentence} still={still} />
+        </Title>
       </div>
-      <KeyRow signs={verdict.signs} />
-      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 border-t-2 border-current pt-5">
-        <dl className="grid grid-cols-2 gap-x-[clamp(24px,4.4vw,72px)] gap-y-4 sm:flex sm:flex-wrap">
-          {verdict.fn && <Fact term="Function" value={`${verdict.fn}()`} mono />}
-          {verdict.signer && <Fact term="Has to sign" value={verdict.signer} mono />}
-          {verdict.wait && <Fact term="Waiting time" value={verdict.wait} />}
-          <Fact term="Read at" value={asOf} />
-        </dl>
-        {action}
+      <KeyRow key={`keys ${sentence}`} signs={verdict.signs} still={still} />
+      <div key={`facts ${sentence}`} data-anim="">
+        <div aria-hidden="true" className={`h-0.5 bg-current ${still ? '' : 'in-wipe'}`} />
+        <div
+          className={`flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-5 [--d:350ms] [--far:12vw] ${still ? '' : 'in-right'}`}
+        >
+          <dl className="grid grid-cols-2 gap-x-[clamp(24px,4.4vw,72px)] gap-y-4 sm:flex sm:flex-wrap">
+            {verdict.fn && <Fact term="Function" value={`${verdict.fn}()`} mono />}
+            {verdict.signer && <Fact term="Has to sign" value={verdict.signer} mono />}
+            {verdict.wait && <Fact term="Waiting time" value={verdict.wait} />}
+            <Fact term="Read at" value={asOf} />
+          </dl>
+          {action}
+        </div>
       </div>
     </section>
   );

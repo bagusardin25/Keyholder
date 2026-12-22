@@ -36,6 +36,7 @@ export function ReportView({
   name,
   fallbackReason,
   checking = false,
+  still = false,
 }: {
   report: ContractReport;
   source: ReportSource;
@@ -44,6 +45,8 @@ export function ReportView({
   fallbackReason?: string | undefined;
   /** True while the live read is still running and this recording stands in for it. */
   checking?: boolean;
+  /** True when a recorded answer was on this page just before, so nothing comes in twice. */
+  still?: boolean;
 }) {
   const title =
     name ?? report.builtin?.asset?.split(':')[0] ?? report.fixture?.name.split(/[:,]/)[0] ?? 'this contract';
@@ -55,6 +58,7 @@ export function ReportView({
         as="h1"
         head
         className="min-h-svh"
+        still={still}
         verdict={verdictOf(report, title)}
         asOf={`Ledger ${ledger(report.asOfLedger)}, ${source}`}
         above={
@@ -77,7 +81,7 @@ export function ReportView({
           <p className="max-w-[58ch] text-[21px] leading-snug">{report.summary.headline}</p>
           <p className="mt-3 text-ink-2">{BASIS[report.summary.basis]}</p>
         </Section>
-        <div className="flex flex-col gap-8 pb-[clamp(28px,3.4vw,52px)]">
+        <div data-anim="" className="flex flex-col gap-8 pb-[clamp(28px,3.4vw,52px)]">
           {custodyPaths(report).map((p) => (
             <CustodyLine key={p.label} label={p.label} nodes={p.nodes} />
           ))}

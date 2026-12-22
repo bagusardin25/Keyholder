@@ -8,13 +8,17 @@ import { ThemeToggle } from './theme-toggle';
 export function SiteHeader() {
   return (
     <header className="site-header pad pointer-events-none absolute inset-x-0 top-0 z-20 flex h-[76px] items-center justify-between gap-3 [&>*]:pointer-events-auto">
-      <Link href="/" className="display flex shrink-0 items-center gap-2.5 text-[17px] sm:text-[19px]">
+      <Link
+        href="/"
+        className="display in-left flex shrink-0 items-center gap-2.5 text-[17px] [--far:60px] sm:text-[19px]"
+      >
         <KeyMark className="size-6 sm:size-[26px]" />
-        <span className="max-[359px]:sr-only">Keyholder</span>
+        <span className="max-[374px]:sr-only">Keyholder</span>
       </Link>
-      <div className="flex items-center gap-[clamp(14px,2.4vw,36px)]">
+      <div className="in-right flex items-center gap-[clamp(14px,2.4vw,36px)] [--far:60px]">
         <NavLinks />
-        <ThemeToggle />
+        {/* On a phone the menu needs the room; the switch is in the footer there. */}
+        <ThemeToggle className="max-sm:hidden" />
       </div>
     </header>
   );
@@ -32,6 +36,7 @@ export function SiteFooter() {
           </Link>
           <span>Built for Stellar Hacks: Full Orbit</span>
         </p>
+        <ThemeToggle className="-ml-2 sm:hidden" />
       </div>
     </footer>
   );

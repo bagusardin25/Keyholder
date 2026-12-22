@@ -3,6 +3,7 @@ import { AlertTriangle, Check, CircleHelp, Info, type LucideIcon, Minus, X } fro
 import { shortId } from '@/lib/format';
 import { CopyButton } from './copy-button';
 import { Identicon } from './identicon';
+import { Words } from './words';
 
 /** The blue band that opens every page that is not an answer. */
 export function PageHead({
@@ -11,7 +12,7 @@ export function PageHead({
   wide = false,
   full = false,
 }: {
-  title: React.ReactNode;
+  title: string;
   children?: React.ReactNode;
   /** For long titles: smaller type on a wider measure. */
   wide?: boolean;
@@ -23,14 +24,16 @@ export function PageHead({
       data-tone="blue"
       className={`band band-head pad pb-[clamp(32px,4.4vw,64px)] ${full ? 'min-h-[88svh]' : ''}`}
     >
-      <h1 className={`display ${wide ? 'type-2 max-w-[24ch]' : 'type-1 max-w-[17ch]'}`}>{title}</h1>
+      <h1 className={`display ${wide ? 'type-2 max-w-[24ch]' : 'type-1 max-w-[17ch]'}`}>
+        <Words text={title} />
+      </h1>
       {children}
     </header>
   );
 }
 
 export function Lead({ children }: { children: React.ReactNode }) {
-  return <p className="mt-6 max-w-[62ch] text-[19px]">{children}</p>;
+  return <p className="in-right mt-6 max-w-[62ch] text-[19px] [--d:220ms] [--far:12vw]">{children}</p>;
 }
 
 /** An open row of a page: its title on the left, its content on the right. */
@@ -47,13 +50,19 @@ export function Section({
 }) {
   return (
     <section aria-labelledby={id} className="split gap-y-6 border-t border-line py-[clamp(28px,3.4vw,52px)]">
-      <div>
-        <h2 id={id} className="display type-3 scroll-mt-10">
+      <div data-anim="">
+        <h2 id={id} className="display type-3 in-left scroll-mt-10 [--far:10vw]">
           {title}
         </h2>
-        {aside && <div className="mt-2.5 max-w-[34ch] text-[16px] text-ink-2">{aside}</div>}
+        {aside && (
+          <div className="in-left mt-2.5 max-w-[34ch] text-[16px] text-ink-2 [--d:90ms] [--far:10vw]">
+            {aside}
+          </div>
+        )}
       </div>
-      <div className="min-w-0">{children}</div>
+      <div data-anim="" className="min-w-0">
+        <div className="in-right [--far:10vw]">{children}</div>
+      </div>
     </section>
   );
 }
@@ -69,10 +78,14 @@ export function Fold({
   children: React.ReactNode;
 }) {
   return (
-    <details className="fold border-t border-line">
+    <details data-anim="" className="fold border-t border-line">
       <summary className="split">
-        <h2 className="display type-3">{title}</h2>
-        <span className="text-ink-2">{answer}</span>
+        <h2 className="display type-3">
+          <span className="in-left inline-block [--far:10vw]">{title}</span>
+        </h2>
+        <span className="text-ink-2">
+          <span className="in-right inline-block [--far:10vw]">{answer}</span>
+        </span>
       </summary>
       <div className="pb-10 pt-1">{children}</div>
     </details>

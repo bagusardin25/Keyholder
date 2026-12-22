@@ -6,7 +6,9 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { bytes, CONTRACT_ID_RE, shortId } from '@/lib/format';
 import { ContractIdField } from './contract-id-field';
 import { CopyButton } from './copy-button';
+import { Switch } from './switch';
 import { Code, Notice } from './ui';
+import { Words } from './words';
 
 type Mode = 'live' | 'files';
 interface Result {
@@ -20,8 +22,8 @@ interface Result {
 const MAX = 256 * 1024;
 const COMMAND = 'pnpm keyholder diff <contractId> new.wasm';
 const MODES: { value: Mode; label: string }[] = [
-  { value: 'live', label: 'A live contract' },
-  { value: 'files', label: 'Another Wasm file' },
+  { value: 'live', label: 'Live contract' },
+  { value: 'files', label: 'Wasm file' },
 ];
 
 async function toBase64(file: Blob): Promise<string> {
@@ -92,23 +94,15 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
 
   return (
     <div className="pad grid grid-cols-1 gap-x-14 gap-y-12 py-[clamp(30px,3.6vw,56px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <form onSubmit={submit} className="flex flex-col gap-8 self-start" noValidate>
-        <fieldset>
-          <legend className="font-bold">Compare against</legend>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {MODES.map((m) => (
-              <button
-                key={m.value}
-                type="button"
-                aria-pressed={mode === m.value}
-                onClick={() => setMode(m.value)}
-                className={`cursor-pointer rounded-full px-5 py-2.5 font-semibold ${mode === m.value ? 'bg-ink text-paper' : 'ring-2 ring-inset ring-line-strong hover:bg-raised'}`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+      <form
+        onSubmit={submit}
+        className="in-left [--d:300ms] [--far:12vw] flex flex-col gap-8 self-start"
+        noValidate
+      >
+        <div className="self-start">
+          <p className="mb-2.5 font-bold">Compare against</p>
+          <Switch label="Compare against" value={mode} options={MODES} onChange={setMode} />
+        </div>
 
         {mode === 'live' ? (
           <ContractIdField
@@ -141,7 +135,7 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
         </p>
       </form>
 
-      <div aria-live="polite" className="min-w-0">
+      <div aria-live="polite" className="in-right min-w-0 [--d:300ms] [--far:12vw]">
         {error && (
           <Notice tone="fail" title="Could not compare">
             {error}
@@ -221,9 +215,13 @@ function DiffView({ result }: { result: Result }) {
     <div>
       <section className={`rounded-[28px] px-8 py-8 ${broken ? 'bg-hot text-night' : 'bg-ink text-paper'}`}>
         <h2 className="display type-2">
-          {broken
-            ? `${broken} change${broken === 1 ? ' breaks' : 's break'} the policy.`
-            : 'No change breaks the policy.'}
+          <Words
+            text={
+              broken
+                ? `${broken} change${broken === 1 ? ' breaks' : 's break'} the policy.`
+                : 'No change breaks the policy.'
+            }
+          />
         </h2>
         {broken > 0 && (
           <ul className="mt-5 list-disc space-y-1 pl-5 text-[19px]">
@@ -253,7 +251,7 @@ function DiffView({ result }: { result: Result }) {
       {result.sample && (
         <p className="mt-10 max-w-[80ch] border-t border-line pt-6 text-ink-2">
           The sample is two builds of our own vault, <Code>contracts/vault</Code>, with soroban-sdk 30.0.0.
-          The first is the code of the single-key vault on the Fixtures page. <Code>pnpm demo:upgrade</Code>{' '}
+          The first is the code of the single-key vault on the Demos page. <Code>pnpm demo:upgrade</Code>{' '}
           makes this change on testnet.
         </p>
       )}

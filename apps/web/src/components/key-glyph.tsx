@@ -24,13 +24,23 @@ export type Signs =
 const MAX = 20;
 
 /** The answer as a picture: a filled keyhole per signature that is needed, a ring per spare key. */
-export function KeyRow({ signs, className = '' }: { signs: Signs; className?: string }) {
+export function KeyRow({
+  signs,
+  small = false,
+  still = false,
+}: {
+  signs: Signs;
+  small?: boolean;
+  /** Without the entrance: for an answer that replaces the same answer. */
+  still?: boolean;
+}) {
   const total = signs.kind === 'keys' ? Math.min(signs.total, MAX) : 1;
   // Share of the window width per key: [narrow screens, wide screens].
   const [narrow, wide] = total <= 1 ? [55, 25] : total <= 3 ? [27, 19] : total <= 5 ? [16, 14] : [12, 9];
   return (
     <div
-      className={`flex flex-wrap gap-[clamp(8px,1vw,16px)] ${className}`}
+      data-anim=""
+      className="flex flex-wrap gap-[clamp(8px,1vw,16px)]"
       style={{ '--narrow': `${narrow}vw`, '--wide': `${wide}vw` } as React.CSSProperties}
     >
       {Array.from({ length: total }, (_, i) => (
@@ -38,7 +48,8 @@ export function KeyRow({ signs, className = '' }: { signs: Signs; className?: st
           key={i}
           viewBox="0 0 24 24"
           aria-hidden="true"
-          className="block h-auto w-[clamp(38px,var(--narrow),260px)] md:w-[clamp(54px,var(--wide),340px)]"
+          className={`block h-auto ${still ? '' : 'in-turn'} ${small ? 'w-[clamp(72px,8vw,120px)]' : 'w-[clamp(38px,var(--narrow),260px)] md:w-[clamp(54px,var(--wide),340px)]'}`}
+          style={{ '--i': i, '--d': '250ms' } as React.CSSProperties}
         >
           {signs.kind === 'contract' ? (
             <path fill="currentColor" fillRule="evenodd" d={SQUARE_KEYHOLE} />

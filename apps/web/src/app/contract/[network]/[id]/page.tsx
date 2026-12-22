@@ -63,6 +63,7 @@ async function Live({ network, id }: { network: Network; id: string }) {
       source={result.source}
       name={nameOf(network, id)}
       fallbackReason={result.fallbackReason}
+      still={Boolean(recordedReport(network, id) ?? (network === 'mainnet' && directoryName(id)))}
     />
   );
 }

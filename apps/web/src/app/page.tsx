@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CopyButton } from '@/components/copy-button';
 import { HomeInspect } from '@/components/home-inspect';
 import { oneKeyCount, ProjectLinks } from '@/components/project-rows';
+import { Words } from '@/components/words';
 import { buildEcosystemReport, mapData } from '@/lib/report';
 
 /** One contract per kind of answer. Each also has a full recording, so its report opens at once. */
@@ -25,8 +26,14 @@ export default function InspectPage() {
         aria-labelledby="projects-title"
         className="pad bg-paper pb-[clamp(48px,6vw,90px)] pt-[clamp(56px,7vw,110px)]"
       >
-        <h2 id="projects-title" className="display type-2 mb-[clamp(28px,4vw,60px)] max-w-[19ch]">
-          In {eco.protocolsOneSignature} of {eco.protocolsReplaceable} projects, one key is enough.
+        <h2
+          id="projects-title"
+          data-anim=""
+          className="display type-2 mb-[clamp(28px,4vw,60px)] max-w-[19ch]"
+        >
+          <Words
+            text={`In ${eco.protocolsOneSignature} of ${eco.protocolsReplaceable} projects, one key is enough.`}
+          />
         </h2>
         <ProjectLinks projects={oneKey.slice(0, LISTED)} />
         <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-5 border-t border-line pt-6">

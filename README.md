@@ -2,7 +2,7 @@
 
 **Who can change this Soroban contract? Proven by simulating the upgrade, not guessed from names.**
 
-![Who can change this contract? The Aquarius router on Stellar mainnet: 2 of 3 keys, after 3 days](apps/web/src/app/opengraph-image.png)
+![Who holds the key? A map of 464 Stellar contracts, one dot each. In 49 of them, one key can rewrite the code at once](apps/web/src/app/opengraph-image.png)
 
 Paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
 
@@ -110,7 +110,7 @@ It also sets the output `new-powers`, and `fail-on-new-powers: 'false'` only rep
 ## Repository layout
 
 ```
-apps/web            the website (Next.js): Inspect, Report, Fixtures, Diff
+apps/web            the website (Next.js): the map, contract pages, Report, Compare (/diff), Demos (/fixtures)
 apps/cli            the `keyholder` command
 packages/analyzer   the core: reads the ledger, simulates upgrades, writes the answer; no UI
 contracts           demo contracts in Rust, with their own README
@@ -165,7 +165,8 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 | Part | Status |
 |---|---|
 | Mainnet contract data | read-only, live, stamped with the ledger number |
-| Home-page example and Report page | real analyzer output saved earlier, with its ledger; the Report covers 464 contracts from a public list we did not choose |
+| Home-page map and Report page | real analyzer output saved earlier, with its ledger; both cover the same 464 contracts from a public list we did not choose |
+| Contract page | a live read; a contract we have read before first shows that recorded answer, marked "recorded", until the live read is done |
 | Diff sample | two local builds of `contracts/vault` (v1 → v2), labelled as such |
 | Testnet fixtures | contracts we wrote for the demo, labelled "Demo fixture" and read exactly like any other contract |
 | Role discovery for unusual storage layouts | key-name heuristic; shown as "not found" rather than guessed |

@@ -27,6 +27,7 @@
   --font-display: var(--font-unbounded), var(--font-archivo), sans-serif;
 
   --animate-shimmer: shimmer 1.2s ease-in-out infinite;
+  --ease-in-place: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="light"] {
@@ -52,8 +53,74 @@
   }
 }
 
+/*
+ * Motion. One idea everywhere: things come in from the sides and meet, like a key and its lock.
+ * `--i` is the place in a row of things, `--d` an extra delay, `--far` how far away it starts.
+ * components/motion.tsx holds the ones below the window until the reader gets there.
+ */
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--far, 22vw) * -1));
+  }
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(var(--far, 22vw));
+  }
+}
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.3);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(-12px 100% -12px -12px round 40px);
+  }
+  to {
+    clip-path: inset(-12px -12px -12px -12px round 40px);
+  }
+}
+@keyframes unlock {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50% 0 50% round 40px);
+  }
+  to {
+    clip-path: inset(-12px -12px -12px -12px round 40px);
+  }
+}
+@utility in-left {
+  animation: from-left 900ms var(--ease-in-place) calc(var(--i, 0) * 80ms + var(--d, 0ms)) both;
+}
+@utility in-right {
+  animation: from-right 900ms var(--ease-in-place) calc(var(--i, 0) * 80ms + var(--d, 0ms)) both;
+}
+@utility in-turn {
+  animation: turn-in 1000ms var(--ease-in-place) calc(var(--i, 0) * 130ms + var(--d, 0ms)) both;
+}
+@utility in-pop {
+  animation: pop-in 500ms var(--ease-in-place) calc(var(--i, 0) * 22ms + var(--d, 0ms)) both;
+}
+@utility in-wipe {
+  animation: wipe-in 1100ms var(--ease-in-place) calc(var(--i, 0) * 90ms + var(--d, 0ms)) both;
+}
+@utility in-unlock {
+  animation: unlock 1000ms var(--ease-in-place) var(--d, 0ms) both;
+}
+
 @layer base {
   html {
+    interpolate-size: allow-keywords;
     color-scheme: dark;
     &[data-theme="light"] {
       color-scheme: light;
@@ -70,6 +137,11 @@
     line-height: 1.45;
     /* Hashes, IDs and host function names have no spaces; break them only when they would leave the screen. */
     overflow-wrap: break-word;
+  }
+  /* What comes in from the side must not make the page wider. */
+  main,
+  .site-header {
+    overflow-x: clip;
   }
   :focus-visible {
     outline: 3px solid currentColor;
@@ -224,7 +296,7 @@
     outline: 3px solid var(--color-hot);
     outline-offset: 3px;
   }
-  .ask input {
+  .ask > input {
     min-width: 0;
     flex: 1;
     background: transparent;
@@ -233,7 +305,7 @@
     font-size: 18px;
     outline: none;
   }
-  .ask input::placeholder {
+  .ask > input::placeholder {
     color: #5f5e82;
   }
   @media (max-width: 560px) {
@@ -241,7 +313,7 @@
       flex-wrap: wrap;
       border-radius: 30px;
     }
-    .ask input {
+    .ask > input {
       flex: 1 0 100%;
       padding: 12px 18px 10px;
       font-size: 16px;
@@ -249,6 +321,63 @@
     .ask .btn {
       flex: 1;
     }
+  }
+
+  .switch {
+    position: relative;
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    border-radius: 999px;
+    background: var(--color-raised);
+    padding: 4px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .switch-thumb {
+    position: absolute;
+    inset-block: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--n));
+    border-radius: 999px;
+    background: var(--color-ink);
+    transform: translateX(calc(100% * var(--at)));
+    transition: transform 420ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .switch label {
+    position: relative;
+    cursor: pointer;
+    padding: 10px 18px;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 24px;
+    color: var(--color-ink-2);
+    transition: color 250ms;
+  }
+  .switch label:hover {
+    color: var(--color-ink);
+  }
+  .switch label:has(:checked) {
+    color: var(--color-paper);
+  }
+  .switch:has(:focus-visible) {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  /* Inside the white pill the colours do not follow the theme. */
+  .ask .switch {
+    margin-right: 6px;
+    background: #e8e8f0;
+  }
+  .ask .switch-thumb {
+    background: var(--color-night);
+  }
+  .ask .switch label {
+    padding-inline: 14px;
+    color: #45446a;
+  }
+  .ask .switch label:has(:checked) {
+    color: #fff;
   }
 
   /* Rows that open: a title, the short answer, and the detail behind it. */
@@ -277,9 +406,27 @@
     font-family: var(--font-display);
     font-size: 26px;
     line-height: 1;
+    transition: transform 400ms var(--ease-in-place);
   }
   .fold[open] > summary::after {
-    content: "–";
+    transform: rotate(135deg);
+  }
+  .fold > summary .display {
+    transition: transform 400ms var(--ease-in-place);
+  }
+  .fold > summary:hover .display {
+    transform: translateX(10px);
+  }
+  /* Browsers that know ::details-content slide the detail open; the others just show it. */
+  .fold::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 450ms var(--ease-in-place),
+      content-visibility 450ms allow-discrete;
+  }
+  .fold[open]::details-content {
+    block-size: auto;
   }
   .fold > summary:hover .display {
     color: var(--color-accent);

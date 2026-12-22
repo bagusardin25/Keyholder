@@ -22,7 +22,11 @@ export function CustodyLine({ label, nodes }: { label: string; nodes: CustodyNod
       <figcaption className="mb-3 text-ink-2">{label}</figcaption>
       <ol className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-stretch">
         {nodes.map((n, i) => (
-          <li key={i} className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center">
+          <li
+            key={i}
+            className="in-left flex min-w-0 flex-col gap-3 [--far:60px] md:flex-row md:items-center"
+            style={{ '--i': i * 2.5 } as React.CSSProperties}
+          >
             {i > 0 && (
               <ArrowRight aria-hidden="true" className="ml-5 size-5 shrink-0 max-md:rotate-90 md:ml-0" />
             )}

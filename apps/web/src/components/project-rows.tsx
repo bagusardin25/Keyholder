@@ -12,7 +12,11 @@ function Dots({ project }: { project: Protocol }) {
   return (
     <span aria-hidden="true" className={`flex flex-wrap ${small ? 'gap-[3px]' : 'gap-[5px]'}`}>
       {dots.map((tone, i) => (
-        <span key={i} className={`rounded-full ${small ? 'size-2' : 'size-3.5'} ${DOT[tone]}`} />
+        <span
+          key={i}
+          className={`in-pop rounded-full ${small ? 'size-2' : 'size-3.5'} ${DOT[tone]}`}
+          style={{ '--i': small ? i / 6 : i, '--d': '200ms' } as React.CSSProperties}
+        />
       ))}
     </span>
   );
@@ -33,20 +37,22 @@ export function ProjectLinks({ projects }: { projects: Protocol[] }) {
   return (
     <ul>
       {projects.map((p) => (
-        <li key={p.domain} className="border-t border-line">
+        <li key={p.domain} data-anim="" className="border-t border-line">
           {/* A plain link: the browser then opens the folded row that the hash points into. */}
           <a
             href={`/report#${p.domain}`}
             className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2.5 py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_5rem]"
           >
-            <span className="display type-3 [overflow-wrap:anywhere] group-hover:text-accent">
-              {p.domain}
+            <span className="display type-3 transition-transform duration-300 [overflow-wrap:anywhere] group-hover:translate-x-2.5 group-hover:text-accent">
+              <span className="in-left inline-block">{p.domain}</span>
             </span>
             <span className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto">
               <Dots project={p} />
             </span>
             <span className="col-start-2 row-start-1 whitespace-nowrap text-right tabular-nums md:col-start-auto md:row-start-auto">
-              {oneKeyCount(p)} of {p.contracts}
+              <span className="in-right inline-block [--far:10vw]">
+                {oneKeyCount(p)} of {p.contracts}
+              </span>
             </span>
           </a>
         </li>
@@ -63,10 +69,12 @@ export function ProjectFolds({ projects }: { projects: Protocol[] }) {
   return (
     <ul className="border-b border-line">
       {projects.map((p) => (
-        <li key={p.domain} className="border-t border-line">
+        <li key={p.domain} data-anim="" className="border-t border-line">
           <details className="fold">
             <summary className="split">
-              <h3 className="display type-3 [overflow-wrap:anywhere]">{p.domain}</h3>
+              <h3 className="display type-3 [overflow-wrap:anywhere]">
+                <span className="in-left inline-block [--far:10vw]">{p.domain}</span>
+              </h3>
               <span>
                 <Dots project={p} />
                 <span className="sr-only">

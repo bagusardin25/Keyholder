@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, DM_Mono, Unbounded } from 'next/font/google';
 import { InlineScript } from '@/components/inline-script';
+import { HoldUntilSeen } from '@/components/motion';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <HoldUntilSeen />
       </body>
     </html>
   );

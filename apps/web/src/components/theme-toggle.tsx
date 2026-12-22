@@ -3,12 +3,12 @@
 import { Moon, Sun } from 'lucide-react';
 import { toggleTheme } from '@/lib/theme';
 
-export function ThemeToggle() {
+export function ThemeToggle({ className = '' }: { className?: string }) {
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="-mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center"
+      className={`inline-flex size-9 shrink-0 cursor-pointer items-center justify-center ${className}`}
       title="Switch theme"
     >
       <Sun aria-hidden="true" className="theme-to-light size-5" />

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DiffTool } from '@/components/diff-tool';
 import { Lead, PageHead } from '@/components/ui';
 
-export const metadata: Metadata = { title: 'Power diff' };
+export const metadata: Metadata = { title: 'Compare before you upgrade' };
 
 export default async function DiffPage({
   searchParams,
@@ -13,7 +13,10 @@ export default async function DiffPage({
   return (
     <>
       <PageHead title="What powers does the new code add?" wide>
-        <Lead>Compare a new Wasm with the code that is live, before you sign the upgrade.</Lead>
+        <Lead>
+          Upgrading a contract? Give Keyholder the new code. It lists every power the new version gains or
+          loses, before you sign.
+        </Lead>
       </PageHead>
       <DiffTool autoSample={sp.sample === 'vault'} />
     </>

@@ -1,8 +1,8 @@
 import type { Tone } from './verdict';
 
 /**
- * Draws the map on the home page: one dot per contract, one cluster per project. Plain 2D canvas,
- * drawn only when something changes, so it costs nothing while the visitor reads.
+ * Draws the map on the home page: one dot per contract, one cluster per project. Plain 2D canvas.
+ * The page asks for frames only while the map is on screen.
  */
 export interface Dot {
   tone: Tone;
@@ -26,9 +26,8 @@ export interface MapLayout {
   /** Distance unit; a dot is a bit smaller. */
   unit: number;
   clusters: Cluster[];
-  /** Centre the map opens from. */
+  /** The middle: clusters left of it come in from the left. */
   cx: number;
-  cy: number;
 }
 
 const COLOR = { hot: '#fdda24', on: '#0d0c22', rest: '#ffffff' };
@@ -118,33 +117,61 @@ export function layout(dots: Dot[], width: number, height: number, top: number, 
       d.y = c.y + Math.sin(angle) * distance;
     });
   }
-  return { width, height, unit, clusters, cx: width / 2, cy: (box.y0 + box.y1) / 2 };
+  return { width, height, unit, clusters, cx: width / 2 };
 }
 
-export function draw(
-  ctx: CanvasRenderingContext2D,
-  map: MapLayout,
-  state: { progress: number; only: Tone | null; marked: (Dot | null)[]; font: string },
-) {
-  const { unit, cx, cy, width } = map;
-  // The map opens from a slightly tighter shape while it fades in; the names come last.
-  const eased = 1 - (1 - state.progress) ** 4;
-  const e = 0.72 + 0.28 * eased;
-  const shown = Math.min(1, state.progress * 2);
+/** How long the clusters take to arrive, all of them together. */
+export const ARRIVAL_MS = 1900;
+const TRAVEL_MS = 1300;
+/** One yellow dot sends out a ring for `PING_MS`, then rests until its turn comes again. */
+const PING_MS = 1800;
+const PING_EVERY_MS = 11_000;
+
+const settle = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 4;
+
+export interface MapState {
+  /** Milliseconds since the map appeared. Infinity draws the finished map without any motion. */
+  time: number;
+  only: Tone | null;
+  /** The dot under the pointer and the picked one. */
+  marked: (Dot | null)[];
+  font: string;
+}
+
+export function draw(ctx: CanvasRenderingContext2D, map: MapLayout, state: MapState) {
+  const { unit, cx, width } = map;
+  const moving = Number.isFinite(state.time);
   ctx.clearRect(0, 0, width, map.height);
   const circle = (x: number, y: number, r: number) => {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
   };
 
-  for (const c of map.clusters) {
-    for (const d of c.dots) {
-      const x = cx + (d.x - cx) * e;
-      const y = cy + (d.y - cy) * e;
-      const r = unit * (d.tone === 'hot' ? 0.86 : 0.66);
-      const alpha = shown * (state.only && state.only !== d.tone ? 0.12 : 1);
-      ctx.globalAlpha = alpha;
+  let hot = 0;
+  map.clusters.forEach((c, n) => {
+    // Clusters fly in from the side they belong to, the large ones first, and then float in place.
+    const start = (n / map.clusters.length) * (ARRIVAL_MS - TRAVEL_MS);
+    const side = c.x < cx ? -1 : 1;
+    const dx = moving ? Math.sin(state.time / 2600 + n * 1.7) * 3.5 : 0;
+    const dy = moving ? Math.cos(state.time / 3100 + n * 2.3) * 5 : 0;
+    c.dots.forEach((d, i) => {
+      const came = moving ? settle((state.time - start - (i % 24) * 14) / TRAVEL_MS) : 1;
+      const x = d.x + dx + side * (1 - came) * width * 0.55;
+      const y = d.y + dy;
+      const near = state.marked.includes(d);
+      const r = unit * (d.tone === 'hot' ? 0.86 : 0.66) * (near ? 1.35 : 1);
+      const alpha = came * (state.only && state.only !== d.tone ? 0.12 : 1);
       if (d.tone === 'hot') {
+        const beat = (state.time + hot++ * 1931) % PING_EVERY_MS;
+        if (moving && came === 1 && beat < PING_MS) {
+          const p = beat / PING_MS;
+          ctx.globalAlpha = alpha * (1 - p) * 0.9;
+          ctx.strokeStyle = COLOR.hot;
+          ctx.lineWidth = 2;
+          circle(x, y, r * (1 + settle(p) * 2.4));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = alpha;
         ctx.fillStyle = COLOR.hot;
         circle(x, y, r);
         ctx.fill();
@@ -161,22 +188,22 @@ export function draw(
         circle(x, y, r);
         ctx.stroke();
       }
-      if (state.marked.includes(d)) {
+      if (near) {
         ctx.globalAlpha = 1;
         ctx.strokeStyle = COLOR.rest;
         ctx.lineWidth = 2.5;
         circle(x, y, r + 5);
         ctx.stroke();
       }
-    }
+    });
     if (labelled(c.dots.length, width)) {
-      ctx.globalAlpha = Math.max(0, state.progress * 2 - 1);
+      ctx.globalAlpha = moving ? settle((state.time - ARRIVAL_MS * 0.75) / 700) : 1;
       ctx.fillStyle = COLOR.rest;
       ctx.textAlign = 'center';
       ctx.font = `600 ${width < 760 ? 13 : 15}px ${state.font}`;
-      ctx.fillText(c.domain, cx + (c.x - cx) * e, cy + (c.y - cy) * e + c.r * e - 6);
+      ctx.fillText(c.domain, c.x + dx, c.y + dy + c.r - 6);
     }
-  }
+  });
   ctx.globalAlpha = 1;
 }
 

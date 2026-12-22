@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Dot, dotAt, draw, layout, type MapLayout } from '@/lib/contract-map';
+import { ARRIVAL_MS, type Dot, dotAt, draw, layout, type MapLayout } from '@/lib/contract-map';
 import { ledger } from '@/lib/format';
 import { type MapData, type Tone, type Verdict, verdictFrom } from '@/lib/verdict';
 import { ContractForm } from './contract-form';
 import { VerdictBand } from './verdict-band';
+import { Words } from './words';
 
 interface ContractDot extends Dot {
   id: string;
@@ -21,6 +22,9 @@ const LEGEND: { tone: Tone; label: string; dot: string }[] = [
   { tone: 'mid', label: 'need more keys, or a wait', dot: 'bg-white/62' },
   { tone: 'off', label: 'can’t change', dot: 'border-2 border-white/60' },
 ];
+
+/** The map floats slowly, so it needs fewer frames once every cluster has arrived. */
+const IDLE_FRAME_MS = 33;
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -62,7 +66,7 @@ export function HomeInspect({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLayout | null>(null);
-  const progress = useRef(0);
+  const time = useRef(0);
   const paint = useRef(() => {});
 
   // Re-made on every render, so it always sees the current pointer, choice and filter.
@@ -71,7 +75,7 @@ export function HomeInspect({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || !mapRef.current) return;
     draw(ctx, mapRef.current, {
-      progress: progress.current,
+      time: time.current,
       only,
       marked: [over, picked],
       font: getComputedStyle(canvas).fontFamily,
@@ -87,6 +91,8 @@ export function HomeInspect({
     const title = titleRef.current;
     if (!canvas || !hero || !title) return;
     let frame = 0;
+    let shownAt = 0;
+    let last = 0;
 
     const measure = () => {
       const box = hero.getBoundingClientRect();
@@ -103,19 +109,24 @@ export function HomeInspect({
     ro.observe(hero);
     if (title.parentElement) ro.observe(title.parentElement);
 
-    if (calm()) progress.current = 1;
-    else {
-      let start = 0;
-      const step = (now: number) => {
-        start ||= now;
-        progress.current = Math.min(1, (now - start) / 800);
-        paint.current();
-        if (progress.current < 1) frame = requestAnimationFrame(step);
-      };
+    if (calm()) time.current = Number.POSITIVE_INFINITY;
+    const step = (now: number) => {
       frame = requestAnimationFrame(step);
-    }
+      shownAt ||= now;
+      if (now - shownAt > ARRIVAL_MS && now - last < IDLE_FRAME_MS) return;
+      last = now;
+      time.current = now - shownAt;
+      paint.current();
+    };
+    // No frames while the reader is further down the page. Browsers pause hidden tabs themselves.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry?.isIntersecting && !calm()) frame = requestAnimationFrame(step);
+    });
+    io.observe(hero);
     return () => {
       ro.disconnect();
+      io.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [dots]);
@@ -152,12 +163,16 @@ export function HomeInspect({
         />
         <div className="pad pointer-events-none relative pb-[26px]">
           <h1 ref={titleRef} className="display type-hero">
-            Who holds the key?
+            <Words text="Who holds the key?" />
           </h1>
-          <div className="pointer-events-auto mt-[clamp(18px,2.6vh,30px)]">
+          <p className="in-right mt-3 max-w-[78ch] text-[clamp(16px,1.35vw,20px)] font-medium leading-snug [--d:350ms] [--far:12vw]">
+            A contract’s code can change after you trust it. Each dot is a contract on Stellar. Yellow means
+            one key is enough to rewrite it.
+          </p>
+          <div className="in-unlock pointer-events-auto mt-[clamp(14px,2.2vh,24px)] [--d:500ms]">
             <ContractForm />
           </div>
-          <div className="pointer-events-auto mt-4 flex flex-wrap items-center gap-x-7 gap-y-1">
+          <div className="in-left pointer-events-auto mt-4 flex flex-wrap items-center gap-x-7 gap-y-1 [--d:700ms] [--far:12vw]">
             {LEGEND.map((l) => (
               <button
                 key={l.tone}

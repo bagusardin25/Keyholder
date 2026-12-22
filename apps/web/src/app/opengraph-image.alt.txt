@@ -1,1 +1,1 @@
-Keyholder: who can change this contract? The Aquarius router on Stellar mainnet: 2 of 3 keys, after 3 days.
+Keyholder: who holds the key? A map of 464 Stellar contracts, one dot each. In 49 of them, one key can rewrite the code at once.

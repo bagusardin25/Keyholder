@@ -1,6 +1,12 @@
 'use client';
 
 import type { Network } from '@keyholder/analyzer';
+import { Switch } from './switch';
+
+const NETWORKS: { value: Network; label: string }[] = [
+  { value: 'mainnet', label: 'Mainnet' },
+  { value: 'testnet', label: 'Testnet' },
+];
 
 /** The contract ID input with its network, the same on every page. `children` is the button, if there is one. */
 export function ContractIdField({
@@ -33,15 +39,7 @@ export function ContractIdField({
         aria-invalid={invalid}
         aria-describedby={describedBy}
       />
-      <select
-        aria-label="Network"
-        value={network}
-        onChange={(e) => onNetwork(e.target.value as Network)}
-        className="mx-1 h-12 cursor-pointer rounded-full bg-transparent px-3 text-[16px] font-semibold"
-      >
-        <option value="mainnet">Mainnet</option>
-        <option value="testnet">Testnet</option>
-      </select>
+      <Switch label="Network" value={network} options={NETWORKS} onChange={onNetwork} />
       {children}
     </div>
   );
