@@ -2,35 +2,15 @@ import { explorerUrl } from '@keyholder/analyzer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyButton } from '@/components/copy-button';
-import { KeyRow, type Signs } from '@/components/key-glyph';
+import { KeyRow } from '@/components/key-glyph';
 import { Code, Lead, PageHead } from '@/components/ui';
+import { FIXTURE_ANSWERS } from '@/data/fixture-answers';
 import { FIXTURE_SOURCES, FIXTURES, FIXTURES_DEPLOYED_AT, type Fixture } from '@/data/fixtures';
 import { shortId, utc } from '@/lib/format';
-import type { Tone } from '@/lib/verdict';
 
 export const metadata: Metadata = {
   title: 'Demo contracts',
   description: 'Four contracts on Stellar testnet, one per kind of answer, to check Keyholder against.',
-};
-
-/** The same answer as `expect` in data/fixtures.ts, which `pnpm fixtures:check` compares with a live read. */
-const ANSWER: Record<string, { tone: Tone; sentence: string; signs: Signs }> = {
-  'vault-single-key': {
-    tone: 'hot',
-    sentence: 'One key can rewrite it, at once.',
-    signs: { kind: 'keys', required: 1, total: 1 },
-  },
-  'vault-timelock': {
-    tone: 'mid',
-    sentence: 'One key can rewrite it, but it has to wait 5 minutes.',
-    signs: { kind: 'contract' },
-  },
-  'fleet-owner': {
-    tone: 'hot',
-    sentence: 'One key rewrites three vaults in one call.',
-    signs: { kind: 'keys', required: 1, total: 1 },
-  },
-  'immutable-vault': { tone: 'off', sentence: 'Nobody can rewrite it.', signs: { kind: 'none' } },
 };
 
 /** The commit that GitHub signed as the source of the demo contracts. */
@@ -69,7 +49,7 @@ export default function FixturesPage() {
 }
 
 function Demo({ fixture: f, fromLeft }: { fixture: Fixture; fromLeft: boolean }) {
-  const answer = ANSWER[f.name];
+  const answer = FIXTURE_ANSWERS[f.name];
   if (!answer) throw new Error(`No answer is written for the demo contract "${f.name}"`);
   return (
     <li

@@ -1,4 +1,10 @@
-export { ANALYZER_VERSION, type FixtureLabel, type InspectOptions, inspectContract } from './analyze.ts';
+export {
+  ANALYZER_VERSION,
+  type FixtureLabel,
+  type InspectOptions,
+  inspectContract,
+  type ReadStep,
+} from './analyze.ts';
 export { analyzeWasm, CAPABILITY_IMPORTS, HOST_FUNCTION_NAMES } from './code.ts';
 export { classifyAccount, SOROBAN_ACCOUNT_AUTH_SOURCE } from './control.ts';
 export { DEFAULT_POLICY, type DiffPolicy, diffCode } from './diff.ts';

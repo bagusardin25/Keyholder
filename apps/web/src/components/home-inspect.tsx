@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ARRIVAL_MS, type Dot, dotAt, draw, layout, type MapLayout } from '@/lib/contract-map';
 import { ledger } from '@/lib/format';
+import { matches } from '@/lib/search';
 import { type MapData, type Tone, type Verdict, verdictFrom } from '@/lib/verdict';
 import { ContractForm } from './contract-form';
 import { VerdictBand } from './verdict-band';
@@ -59,6 +60,13 @@ export function HomeInspect({
   const [picked, setPicked] = useState<ContractDot | null>(null);
   const [over, setOver] = useState<ContractDot | null>(null);
   const [only, setOnly] = useState<Tone | null>(null);
+  const [query, setQuery] = useState('');
+  // What the form is asked for wins over the legend. A text that matches nothing changes nothing.
+  const lit = useMemo(() => {
+    const found = query.trim().length < 2 ? [] : dots.filter((d) => matches(query, d.name, d.domain));
+    if (found.length) return new Set(found);
+    return only ? new Set(dots.filter((d) => d.tone === only)) : null;
+  }, [dots, only, query]);
   const shown = picked ?? find(examples[0]!.id) ?? dots[0]!;
 
   const heroRef = useRef<HTMLElement>(null);
@@ -76,14 +84,14 @@ export function HomeInspect({
     if (!canvas || !ctx || !mapRef.current) return;
     draw(ctx, mapRef.current, {
       time: time.current,
-      only,
+      lit,
       marked: [over, picked],
       font: getComputedStyle(canvas).fontFamily,
     });
   };
 
   // Repaint when what the map shows has changed.
-  useEffect(() => paint.current(), [over, picked, only]);
+  useEffect(() => paint.current(), [over, picked, lit]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -170,8 +178,8 @@ export function HomeInspect({
             A contract’s code can change after you trust it. Each dot is a contract on Stellar. Yellow means
             one key is enough to rewrite it.
           </p>
-          <div className="in-unlock pointer-events-auto mt-[clamp(14px,2.2vh,24px)] [--d:500ms]">
-            <ContractForm />
+          <div className="in-unlock pointer-events-auto relative z-10 mt-[clamp(14px,2.2vh,24px)] [--d:500ms]">
+            <ContractForm onQuery={setQuery} />
           </div>
           <div className="in-left pointer-events-auto mt-4 flex flex-wrap items-center gap-x-7 gap-y-1 [--d:700ms] [--far:12vw]">
             {LEGEND.map((l) => (

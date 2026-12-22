@@ -1,5 +1,11 @@
 import 'server-only';
-import { type ContractReport, inspectContract, KeyholderError, type Network } from '@keyholder/analyzer';
+import {
+  type ContractReport,
+  inspectContract,
+  KeyholderError,
+  type Network,
+  type ReadStep,
+} from '@keyholder/analyzer';
 import { FIXTURE_LABELS, FIXTURE_SOURCES } from '@/data/fixtures';
 import { recordedReport } from './recorded';
 import { KNOWN_SOURCES } from './report';
@@ -26,7 +32,11 @@ export function isNetwork(v: string): v is Network {
  * Live read with a 60 s in-memory cache. If every RPC fails and Keyholder has a
  * recording of this contract, the recording is returned and labelled as such.
  */
-export async function getReport(network: Network, contractId: string): Promise<SourcedReport> {
+export async function getReport(
+  network: Network,
+  contractId: string,
+  onStep?: (step: ReadStep) => void,
+): Promise<SourcedReport> {
   const key = `${network}:${contractId}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return { report: hit.value, source: 'live' };
@@ -34,6 +44,7 @@ export async function getReport(network: Network, contractId: string): Promise<S
     const report = await inspectContract(contractId, {
       network,
       source: { known: KNOWN },
+      ...(onStep ? { onStep } : {}),
       ...(network === 'testnet' ? { fixtures: FIXTURE_LABELS } : {}),
     });
     cache.set(key, { at: Date.now(), value: report });
@@ -49,6 +60,28 @@ export async function getReport(network: Network, contractId: string): Promise<S
     }
     throw e;
   }
+}
+
+export type Steps = Record<ReadStep, Promise<void>>;
+
+/** Starts a live read and tells how far it is: each step is a promise that settles when it is done. */
+export function startReading(
+  network: Network,
+  contractId: string,
+): { result: Promise<SourcedReport>; steps: Steps } {
+  const finish = new Map<ReadStep, () => void>();
+  const step = (name: ReadStep) => new Promise<void>((resolve) => finish.set(name, resolve));
+  const steps: Steps = {
+    contract: step('contract'),
+    code: step('code'),
+    upgrade: step('upgrade'),
+    signers: step('signers'),
+  };
+  const result = getReport(network, contractId, (name) => finish.get(name)?.()).finally(() => {
+    // A cached or a failed read skips steps; nobody should wait for those.
+    for (const done of finish.values()) done();
+  });
+  return { result, steps };
 }
 
 export function errorStatus(e: unknown): { status: number; code: string; message: string } {

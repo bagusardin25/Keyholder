@@ -12,7 +12,7 @@ export interface RecordedEntry {
   codeCanChange: ContractReport['summary']['codeCanChange'];
 }
 
-const RECORDED_ENTRIES = index.entries as RecordedEntry[];
+export const RECORDED_ENTRIES = index.entries as RecordedEntry[];
 
 export function recordedReport(network: Network, contractId: string): ContractReport | undefined {
   return RECORDED_REPORTS.find((r) => r.network === network && r.contractId === contractId);

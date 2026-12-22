@@ -46,6 +46,9 @@ export interface FixtureLabel {
   description: string;
 }
 
+/** The parts of a read, in the order in which they finish. */
+export type ReadStep = 'contract' | 'code' | 'upgrade' | 'signers';
+
 export interface InspectOptions extends RpcOptions {
   network: Network;
   /** Keyholder's own demo contracts. This only adds a label to the report; they are read like any other contract. */
@@ -53,6 +56,8 @@ export interface InspectOptions extends RpcOptions {
   /** Pass the same map to many calls in one run, so an account that controls many contracts is read once. */
   controls?: Map<string, Promise<Control>>;
   source?: SourceOptions;
+  /** Called when a part of the read is done. A read that fails stops calling it. */
+  onStep?: (step: ReadStep) => void;
 }
 
 export async function inspectContract(contractId: string, opts: InspectOptions): Promise<ContractReport> {
@@ -69,6 +74,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
 
   const [inst, net] = await Promise.all([readInstance(rpc, id), readNetworkProtocol(rpc)]);
   const executable = inst.executable;
+  opts.onStep?.('contract');
 
   let codeHash: string | undefined;
   if (executable.kind === 'wasm') codeHash = executable.wasmHash;
@@ -90,6 +96,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     if (!facts.callGraphComplete)
       notes.push('The code section could not be fully decoded; upgrade paths are based on imports only.');
   }
+
+  opts.onStep?.('code');
 
   const sourceLookup = code && proveSource(code, opts.source);
 
@@ -157,6 +165,8 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
     }
   }
 
+  opts.onStep?.('upgrade');
+
   await resolvingFound;
   await resolveAll(unique.map((p) => p.address)); // signers that only the simulation showed
   const proofs: UpgradeProof[] = raw.map((p) => ({
@@ -188,6 +198,7 @@ export async function inspectContract(contractId: string, opts: InspectOptions):
       );
     }
   }
+  opts.onStep?.('signers');
   const powers: Power[] = unique.map((p) => ({
     ...p,
     control: controls.get(p.address) ?? UNRESOLVED,

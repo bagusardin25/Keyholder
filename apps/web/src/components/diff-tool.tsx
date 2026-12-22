@@ -5,6 +5,7 @@ import { LoaderCircle, Minus, Plus, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { bytes, CONTRACT_ID_RE, shortId } from '@/lib/format';
 import { ContractIdField } from './contract-id-field';
+import { useContractSearch } from './contract-search';
 import { CopyButton } from './copy-button';
 import { Switch } from './switch';
 import { Code, Notice } from './ui';
@@ -42,6 +43,7 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const search = useContractSearch(contractId);
   const ids = { base: useId(), cand: useId() };
 
   const post = useCallback(async (body: Record<string, string>, sample = false) => {
@@ -84,7 +86,7 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
     if (mode === 'live') {
       const id = contractId.trim().toUpperCase();
       if (!CONTRACT_ID_RE.test(id))
-        return setError('Enter the live contract ID (56 characters, starts with C).');
+        return setError('Choose a contract by name, or paste its ID (56 characters, starts with C).');
       await post({ network, contractId: id, wasmBase64: await toBase64(candidate) });
     } else {
       if (!base) return setError('Choose the base .wasm file.');
@@ -110,6 +112,11 @@ export function DiffTool({ autoSample = false }: { autoSample?: boolean }) {
             onValue={setContractId}
             network={network}
             onNetwork={setNetwork}
+            search={search}
+            onPick={(entry) => {
+              setContractId(entry.id);
+              setNetwork(entry.network);
+            }}
           />
         ) : (
           <FilePick id={ids.base} label="Current Wasm" file={base} onPick={setBase} />

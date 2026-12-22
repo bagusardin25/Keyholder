@@ -132,7 +132,8 @@ const settle = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 4;
 export interface MapState {
   /** Milliseconds since the map appeared. Infinity draws the finished map without any motion. */
   time: number;
-  only: Tone | null;
+  /** The dots to show in full; the others step back. Null shows all of them. */
+  lit: ReadonlySet<Dot> | null;
   /** The dot under the pointer and the picked one. */
   marked: (Dot | null)[];
   font: string;
@@ -160,7 +161,7 @@ export function draw(ctx: CanvasRenderingContext2D, map: MapLayout, state: MapSt
       const y = d.y + dy;
       const near = state.marked.includes(d);
       const r = unit * (d.tone === 'hot' ? 0.86 : 0.66) * (near ? 1.35 : 1);
-      const alpha = came * (state.only && state.only !== d.tone ? 0.12 : 1);
+      const alpha = came * (state.lit && !state.lit.has(d) ? 0.12 : 1);
       if (d.tone === 'hot') {
         const beat = (state.time + hot++ * 1931) % PING_EVERY_MS;
         if (moving && came === 1 && beat < PING_MS) {

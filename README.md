@@ -4,7 +4,7 @@
 
 ![Who holds the key? A map of 464 Stellar contracts, one dot each. In 49 of them, one key can rewrite the code at once](apps/web/src/app/opengraph-image.png)
 
-Paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
+Search a project by name, or paste a contract ID. Keyholder calls the contract's own upgrade function in a simulation on the live ledger, without signing or sending anything, and shows whose signature the network asks for, how many keys that takes, and how long the change has to wait.
 
 Who it is for: wallets, aggregators and vault curators who are about to depend on someone else's contract, and depositors who want to check it themselves. Teams that upgrade their own contract can also use `keyholder diff` to see which powers a new Wasm adds.
 

@@ -8,52 +8,66 @@ import { ReportSkeleton } from '@/components/report-skeleton';
 import { ReportId, ReportView } from '@/components/report-view';
 import { Lead, PageHead } from '@/components/ui';
 import { CONTRACT_ID_RE, ledger, shortId } from '@/lib/format';
-import { errorStatus, getReport, isNetwork } from '@/lib/inspect';
-import { labelFor, recordedReport } from '@/lib/recorded';
-import { directoryName, recordedVerdict } from '@/lib/report';
+import { errorStatus, isNetwork, type SourcedReport, type Steps, startReading } from '@/lib/inspect';
+import { knownVerdict, nameOf } from '@/lib/names';
+import { recordedReport } from '@/lib/recorded';
 
 type Params = { network: string; id: string };
 
-const nameOf = (network: Network, id: string) =>
-  labelFor(network, id)?.label ?? (network === 'mainnet' ? directoryName(id) : undefined);
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { network, id } = await params;
-  const label = isNetwork(network) ? nameOf(network, id) : undefined;
-  return { title: label ?? `Contract ${shortId(id)}` };
+  if (!isNetwork(network)) return {};
+  const known = knownVerdict(network, id);
+  return {
+    title: nameOf(network, id) ?? `Contract ${shortId(id)}`,
+    description: known
+      ? `${known.verdict.sentence} Read on Stellar ${network} at ledger ${ledger(known.asOfLedger)}.`
+      : 'Who can rewrite this contract, how many keys that takes, and how long the change has to wait.',
+  };
 }
 
 export default async function ContractPage({ params }: { params: Promise<Params> }) {
   const { network, id } = await params;
   if (!isNetwork(network)) notFound();
+  const { result, steps } = startReading(network, id);
   return (
-    <Suspense fallback={<Recorded network={network} id={id} />}>
-      <Live network={network} id={id} />
+    <Suspense fallback={<Recorded network={network} id={id} steps={steps} />}>
+      <Live network={network} id={id} reading={result} />
     </Suspense>
   );
 }
 
 /**
  * A live read makes a chain of calls to public endpoints and can take ten seconds. Until it is done,
- * the page shows what was recorded before, and says so: the full report, or the answer alone.
+ * the page shows what was recorded before, and says so: the full report, or the answer alone. For a
+ * contract it has never read, it shows how far the read is.
  */
-function Recorded({ network, id }: { network: Network; id: string }) {
+function Recorded({ network, id, steps }: { network: Network; id: string; steps: Steps }) {
   const name = nameOf(network, id);
   const report = recordedReport(network, id);
   if (report) return <ReportView report={report} source="recorded" name={name} checking />;
-  const known = network === 'mainnet' ? recordedVerdict(id, name ?? 'this contract') : undefined;
+  const known = knownVerdict(network, id);
   return (
     <ReportSkeleton
+      steps={steps}
       above={CONTRACT_ID_RE.test(id) && <ReportId network={network} contractId={id} />}
       recorded={known && { verdict: known.verdict, asOf: `Ledger ${ledger(known.asOfLedger)}, recorded` }}
     />
   );
 }
 
-async function Live({ network, id }: { network: Network; id: string }) {
-  let result: Awaited<ReturnType<typeof getReport>>;
+async function Live({
+  network,
+  id,
+  reading,
+}: {
+  network: Network;
+  id: string;
+  reading: Promise<SourcedReport>;
+}) {
+  let result: SourcedReport;
   try {
-    result = await getReport(network, id);
+    result = await reading;
   } catch (e) {
     return <ReadError network={network} id={id} error={errorStatus(e)} />;
   }
@@ -63,7 +77,7 @@ async function Live({ network, id }: { network: Network; id: string }) {
       source={result.source}
       name={nameOf(network, id)}
       fallbackReason={result.fallbackReason}
-      still={Boolean(recordedReport(network, id) ?? (network === 'mainnet' && directoryName(id)))}
+      still={knownVerdict(network, id) !== undefined}
     />
   );
 }

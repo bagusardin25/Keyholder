@@ -43,6 +43,11 @@
   --color-fail: #b3261e;
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes shimmer {
   0%,
   100% {
@@ -115,7 +120,8 @@
   animation: wipe-in 1100ms var(--ease-in-place) calc(var(--i, 0) * 90ms + var(--d, 0ms)) both;
 }
 @utility in-unlock {
-  animation: unlock 1000ms var(--ease-in-place) var(--d, 0ms) both;
+  /* Not `both`: once open, nothing may cut off the list of results that hangs from the form. */
+  animation: unlock 1000ms var(--ease-in-place) var(--d, 0ms) backwards;
 }
 
 @layer base {
@@ -385,6 +391,44 @@
     color: #fff;
   }
 
+  /* The parts of a live read: done, being read, still to come. */
+  .steps {
+    display: grid;
+    gap: clamp(10px, 1.4vw, 22px);
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    opacity: 0.45;
+    transition: opacity 400ms;
+  }
+  .step-mark {
+    width: 0.86em;
+    height: 0.86em;
+    flex: none;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+  }
+  .step[data-done] {
+    opacity: 1;
+  }
+  .step[data-done] .step-mark {
+    border: 0;
+    color: var(--color-hot);
+  }
+  /* The first part that is not done is the one being read now. */
+  .steps li:first-child .step:not([data-done]),
+  .steps li:has([data-done]) + li .step:not([data-done]) {
+    opacity: 1;
+  }
+  .steps li:first-child .step:not([data-done]) .step-mark,
+  .steps li:has([data-done]) + li .step:not([data-done]) .step-mark {
+    border-top-color: transparent;
+    color: var(--color-hot);
+    animation: spin 900ms linear infinite;
+  }
+
   /* Rows that open: a title, the short answer, and the detail behind it. */
   .fold > summary {
     position: relative;
@@ -435,6 +479,45 @@
   }
   .fold > summary:hover .display {
     color: var(--color-accent);
+  }
+}
+
+/* The name across the footer: quiet letters that fade out, and one bright keyhole. */
+@layer components {
+  .wordmark {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    padding-top: 0.12em;
+    font-size: 16.35vw;
+    line-height: 1.12;
+    user-select: none;
+  }
+  .wordmark-letter {
+    display: inline-block;
+    /* The mask cuts at the box, so the box is wider than the letter and the letters overlap. */
+    margin-inline: -0.0825em;
+    padding-inline: 0.06em;
+    letter-spacing: 0;
+    color: var(--color-surface);
+    /* The stroke lies under the fill, so only the outer edge of each letter shows. */
+    -webkit-text-stroke: max(2px, 0.014em)
+      color-mix(in srgb, var(--color-line-strong) 45%, var(--color-paper));
+    paint-order: stroke fill;
+    mask-image: linear-gradient(#000 45%, transparent 96%);
+  }
+  .wordmark-key {
+    display: inline-block;
+    margin-inline: 0.03em;
+    color: var(--color-hot);
+  }
+  .wordmark-key svg {
+    display: block;
+    width: 0.6em;
+    transition: transform 700ms var(--ease-in-place);
+  }
+  .wordmark:hover .wordmark-key svg {
+    transform: rotate(90deg);
   }
 }
 
