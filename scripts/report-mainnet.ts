@@ -22,6 +22,7 @@ import {
   provenPaths,
   type SourceProof,
 } from '@keyholder/analyzer';
+import { unanswered } from './unanswered.ts';
 
 const root = join(import.meta.dirname, '..');
 /** Gentle on the free public endpoints. */
@@ -62,6 +63,8 @@ export interface ReportRow {
   controllers?: { contractId: string; basis: string; by: string }[];
   /** A timelock behind the contract that signs makes every upgrade wait this long. */
   behindDelaySeconds?: number;
+  /** A simulated call replaced the code at once, although a timelock contract has to sign. */
+  skipsDelay?: true;
   interfaceProtocol?: number;
   /** Where the code comes from. The proof itself is in `sources`, by Wasm hash. */
   source?: SourceProof['status'];
@@ -117,16 +120,11 @@ async function read(c: Listed & { domain: string }): Promise<void> {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
       const r = await inspectContract(c.contractId, { network: 'mainnet', controls, source: { known } });
-      // A lookup that failed is not an answer. Read it again instead of reporting "unknown".
-      const flaky =
-        r.notes.some((n) => n.startsWith('The upgrade could not be simulated')) ||
-        r.powers.some(
-          (p) => p.control.type === 'unknown' && /failed|Could not read/.test(p.control.reason),
-        ) ||
-        Boolean(r.source?.detail.includes('could not be looked up'));
-      if (flaky && attempt < ATTEMPTS) {
-        for (const p of r.powers) if (p.control.type === 'unknown') controls.delete(p.address);
-        throw new Error(r.notes[0] ?? 'a signer account could not be read');
+      const gap = unanswered(r);
+      const unsure = gap !== undefined || Boolean(r.source?.detail.includes('could not be looked up'));
+      if (unsure && attempt < ATTEMPTS) {
+        for (const address of gap?.addresses ?? []) controls.delete(address);
+        throw new Error(gap?.reason ?? 'the source could not be looked up');
       }
       rows.push(toRow(c, r));
       return;
@@ -181,6 +179,7 @@ function toRow(c: Listed & { domain: string }, r: ContractReport): ReportRow {
     row.controllers = r.controllers.map(({ contractId, basis, by }) => ({ contractId, basis, by }));
   const behind = chainDelay(r.controllers);
   if (behind !== undefined) row.behindDelaySeconds = behind;
+  if (r.controllers.some((c) => c.skipsDelay)) row.skipsDelay = true;
   const prepared = r.proofs.find((p) => p.status === 'proven' && p.pending);
   if (prepared) row.preparedFn = prepared.fn;
   return row;

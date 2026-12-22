@@ -32,6 +32,10 @@ describe('numbers in the README', () => {
     expect(c.byAccount + c.byItself + c.byContract).toBe(c.same);
     expect(readme).toContain(`all ${c.upgrades} upgrades`);
     expect(readme).toContain(`${c.contracts} contracts`);
+    expect(c.runByDifferent).toBe(0);
+    // The README says that these upgrades all went through one multisig.
+    expect(c.runContracts).toBe(1);
+    expect(readme).toContain(`**${c.runBySame} of these ${c.byContract}**`);
     for (const n of [c.byAccount, c.byItself, c.byContract, c.notProven])
       expect(readme).toContain(`- **${n}**`);
   });

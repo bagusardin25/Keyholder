@@ -7,6 +7,8 @@ interface CheckedUpgrade {
   through: 'signature' | 'calls';
   authorizedBy: string[];
   result: 'same' | 'different' | 'not_proven' | 'now_fixed';
+  /** Made by contracts: whether a key that Keyholder names behind the last one started the transaction. */
+  runBy?: 'same' | 'different' | 'not_named';
 }
 
 const rows = check.rows as CheckedUpgrade[];
@@ -27,6 +29,10 @@ export const UPGRADE_CHECK = {
   byAccount: count((r) => r.result === 'same' && r.through === 'signature' && !signedItself(r)),
   byItself: count((r) => r.result === 'same' && r.through === 'signature' && signedItself(r)),
   byContract: count((r) => r.result === 'same' && r.through === 'calls'),
+  runBySame: count((r) => r.runBy === 'same'),
+  /** How many different contracts those keys run. */
+  runContracts: new Set(rows.filter((r) => r.runBy === 'same').map((r) => r.authorizedBy.at(-1))).size,
+  runByDifferent: count((r) => r.runBy === 'different'),
 };
 
 /** A smart wallet that authorized the change of its own code. */

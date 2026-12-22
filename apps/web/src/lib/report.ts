@@ -29,6 +29,8 @@ export interface MainnetRow {
   upgradeFn?: string;
   delaySeconds?: number;
   behindDelaySeconds?: number;
+  /** The simulation got past the timelock without its delay. */
+  skipsDelay?: boolean;
   approvalFn?: string;
   preparedFn?: string;
   interfaceProtocol?: number;
@@ -107,9 +109,10 @@ export function kindOf(
 }
 
 const waits = (r: MainnetRow) =>
-  r.delaySeconds !== undefined ||
-  r.behindDelaySeconds !== undefined ||
-  r.signer.some((s) => s.contractKind === 'timelock');
+  !r.skipsDelay &&
+  (r.delaySeconds !== undefined ||
+    r.behindDelaySeconds !== undefined ||
+    r.signer.some((s) => s.contractKind === 'timelock'));
 
 const ANSWER: Record<AnswerKind, string> = {
   one_signature: 'One signature, at once',
@@ -219,8 +222,12 @@ function answerOf(r: MainnetRow): Answer {
   };
 }
 
+/** The waiting time of a timelock that a role can pass by. The report page says the same. */
+export const SKIPPED = 'None (the timelock can be skipped)';
+
 function waitOf(r: MainnetRow, kind: AnswerKind): string | undefined {
   if (r.codeCanChange === 'no') return undefined;
+  if (r.skipsDelay) return SKIPPED;
   const named = waitIn(r.changedBy);
   if (named) return `About ${named}`;
   if (r.behindDelaySeconds !== undefined) return `About ${formatDelay(r.behindDelaySeconds)} (timelock)`;

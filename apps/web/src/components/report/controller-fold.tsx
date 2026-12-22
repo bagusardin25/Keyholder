@@ -4,7 +4,7 @@ import { Entry, RunAgain } from './parts';
 
 const CONTROLLER_BASIS: Record<Controller['basis'], { label: string; tone: Tone }> = {
   simulation: { label: 'Proven', tone: 'solid' },
-  getters: { label: 'Self-reported', tone: 'outline' },
+  getters: { label: 'Count self-reported', tone: 'outline' },
   storage: { label: 'Not proven', tone: 'quiet' },
   none: { label: 'Not readable', tone: 'quiet' },
 };
@@ -26,8 +26,9 @@ export function ControllerFold({
     <Fold title="Who runs the contract that signs" answer={runBy(controllers.at(-1)!)}>
       <p className="mb-6 max-w-[84ch] text-ink-2">
         A contract signs only when someone calls it. Keyholder simulates such calls to see whose signature
-        makes it change the inspected contract’s code. Where that shows nothing, it reads what the contract
-        stores or reports, and says so.
+        makes it change the inspected contract’s code. A multisig or a timelock gets the exact call that has
+        to be signed for, from each of its signers and from an address with no role. Where that shows nothing,
+        Keyholder reads what the contract stores or reports, and says so.
       </p>
       <ol>
         {controllers.map((c) => (

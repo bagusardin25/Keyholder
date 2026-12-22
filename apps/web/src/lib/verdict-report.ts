@@ -10,13 +10,14 @@ import {
   provenPaths,
   short,
 } from '@keyholder/analyzer';
-import { kindOf } from './report';
+import { kindOf, SKIPPED } from './report';
 import { sentenceFor, signsOf, toneOf, type Verdict } from './verdict';
 
 /** How long an upgrade has to wait, in words. */
 function waitingTime(report: ContractReport): string {
   const delay = proposalDelay(report.proofs);
   if (delay !== undefined) return `About ${formatDelay(delay)}`;
+  if (report.controllers.some((c) => c.skipsDelay)) return SKIPPED;
   const proven = provenPaths(report.proofs);
   const timelock = proven
     .flatMap((p) => p.signers)

@@ -138,8 +138,9 @@ export default function ReportPage() {
               </li>
               <li>
                 When another contract has to sign, Keyholder follows it up to three steps. A step counts as
-                proven only if a simulated call on that contract changes the inspected contract’s code;
-                otherwise it says “likely” or “could not read”.
+                proven only if a simulated call on that contract changes the inspected contract’s code, or
+                stores that change to run later. How many signers a multisig needs is what the multisig itself
+                says. Otherwise it says “likely” or “could not read”.
               </li>
               <li>
                 No safety score. A fact here is not an accusation; each project can explain its choices.
@@ -194,8 +195,10 @@ function UpgradeCheck() {
           that changed their own code.
         </li>
         <li>
-          {c.byContract} were made by contracts. There Keyholder names the contract that was on the way to the
-          upgrade call, which does not say who runs that contract.
+          {c.byContract} were made by contracts, and the contract that Keyholder names was on the way to the
+          upgrade call. For {c.runBySame === c.byContract ? 'all' : c.runBySame} of them it also names the
+          keys behind that contract, and one of those keys started the transaction.
+          {c.runContracts === 1 && ' All of these went through the same multisig.'}
         </li>
         <li>
           {c.different === 0 ? 'In none' : `In ${c.different}`} did Keyholder name another address. For{' '}

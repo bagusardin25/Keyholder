@@ -87,7 +87,7 @@ export function waitIn(changedBy: string): string | undefined {
   return /, after (?:waiting about )?(.+)$/.exec(changedBy)?.[1];
 }
 
-const KEYS = /^(?:any \d+ of \d+ keys|\d+ of \d+ keys|\d+ keys?)/;
+const KEYS = /^(?:(?:any |at least )?\d+ of \d+ (?:keys|signers)|\d+ keys?)/;
 
 /** "2 of 3 keys, after 3 days" and a name → "2 of 3 keys can rewrite Aquarius Router, after 3 days." */
 export function sentenceFor(changedBy: string, name: string, atOnce: boolean): string {

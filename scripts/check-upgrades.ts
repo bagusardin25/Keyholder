@@ -6,24 +6,27 @@
  *
  *   pnpm upgrades:check              the last 6 days (public RPC nodes keep about 7)
  *   pnpm upgrades:check --days 1
+ *   pnpm upgrades:check --again      the upgrades that are already in the file, with today's answers
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   ANALYZER_VERSION,
   type ContractReport,
   FallbackRpc,
   inspectContract,
+  knownSteps,
   NETWORKS,
   provenPaths,
 } from '@keyholder/analyzer';
 import { rpc, StrKey, xdr } from '@stellar/stellar-sdk';
+import { unanswered } from './unanswered.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const LEDGERS_PER_DAY = 17_280;
 /** Gentle on the free public endpoints. */
-const PARALLEL = 5;
-const ATTEMPTS = 4;
+const PARALLEL = 3;
+const ATTEMPTS = 6;
 
 /** What the network recorded about one upgrade. */
 interface Upgrade {
@@ -35,6 +38,8 @@ interface Upgrade {
   through: 'signature' | 'calls';
   /** Who signed, or the contracts on the way to the upgrade call, nearest first. */
   authorizedBy: string[];
+  /** Who signed the call that started the transaction, such as the last vote in a multisig. */
+  startedBy: string[];
 }
 
 export interface UpgradeCheckRow extends Upgrade {
@@ -50,6 +55,11 @@ export interface UpgradeCheckRow extends Upgrade {
    * `now_fixed`: the upgrade put in code that can no longer be changed.
    */
   result: 'same' | 'different' | 'not_proven' | 'now_fixed';
+  /**
+   * When contracts made the upgrade: does Keyholder name who runs the last one, and is whoever started the
+   * transaction among them? `not_named`: Keyholder could not read who runs it, or only guesses.
+   */
+  runBy?: 'same' | 'different' | 'not_named';
 }
 
 const node = new FallbackRpc(NETWORKS.mainnet);
@@ -65,15 +75,20 @@ async function retry<T>(read: () => Promise<T>): Promise<T> {
   }
 }
 
+/** The parts of an upgrade event that this script uses. */
+type UpgradeEvent = Pick<rpc.Api.EventResponse, 'ledger' | 'ledgerClosedAt' | 'txHash'> & {
+  contractId: string;
+};
+
 /** Every `executable_update` event since `startLedger`, oldest first. */
-async function upgradeEvents(startLedger: number, latest: number): Promise<rpc.Api.EventResponse[]> {
+async function upgradeEvents(startLedger: number, latest: number): Promise<UpgradeEvent[]> {
   const topic = xdr.ScVal.scvSymbol('executable_update').toXDR('base64');
   const filters: rpc.Api.EventFilter[] = [{ type: 'system', topics: [[topic, '**']] }];
-  const found: rpc.Api.EventResponse[] = [];
+  const found: UpgradeEvent[] = [];
   let request: rpc.Api.GetEventsRequest = { startLedger, filters, limit: 1000 };
   for (;;) {
     const page = await retry(() => node.call((s) => s.getEvents(request)));
-    found.push(...page.events);
+    found.push(...page.events.map((e) => ({ ...e, contractId: String(e.contractId) })));
     // A cursor starts with the ledger it stopped at, in the upper 32 bits.
     const reached = Number(BigInt(page.cursor.split('-')[0]!) >> 32n);
     if (reached >= latest) return found;
@@ -149,8 +164,8 @@ function callsAtUpgrade(log: xdr.DiagnosticEvent[], contractId: string): Call[] 
   return undefined;
 }
 
-async function readUpgrade(event: rpc.Api.EventResponse): Promise<Upgrade> {
-  const contractId = String(event.contractId);
+async function readUpgrade(event: UpgradeEvent): Promise<Upgrade> {
+  const { contractId } = event;
   const { envelope, calls } = await retry(() =>
     node.call(async (s) => {
       const tx = await s.getTransaction(event.txHash);
@@ -160,22 +175,32 @@ async function readUpgrade(event: rpc.Api.EventResponse): Promise<Upgrade> {
       return { envelope: tx.envelopeXdr, calls: found };
     }),
   );
-  const signed = invokeOps(envelope).flatMap((op) =>
-    op.auth.filter((a) => covers(a.root_invocation, calls.at(-1)!)).map((a) => authorizer(a, op.source)),
-  );
+  const signersOf = (call: Call) =>
+    invokeOps(envelope).flatMap((op) =>
+      op.auth.filter((a) => covers(a.root_invocation, call)).map((a) => authorizer(a, op.source)),
+    );
+  const signed = signersOf(calls.at(-1)!);
   return {
     contractId,
     ledger: event.ledger,
     closedAt: event.ledgerClosedAt,
     txHash: event.txHash,
+    startedBy: [...new Set(signersOf(calls[0]!))],
     ...(signed.length
       ? { through: 'signature', authorizedBy: [...new Set(signed)] }
       : { through: 'calls', authorizedBy: [...new Set(calls.flatMap((c) => c.caller ?? []))].reverse() }),
   };
 }
 
+async function ask(contractId: string): Promise<ContractReport> {
+  const report = await inspectContract(contractId, { network: 'mainnet' });
+  const gap = unanswered(report);
+  if (gap) throw new Error(gap.reason);
+  return report;
+}
+
 function compare(upgrade: Upgrade, report: ContractReport): UpgradeCheckRow {
-  const { summary, proofs } = report;
+  const { summary, proofs, controllers } = report;
   const named = [...new Set(provenPaths(proofs).flatMap((p) => p.signers.map((s) => s.address)))];
   const result =
     summary.codeCanChange === 'no'
@@ -185,17 +210,37 @@ function compare(upgrade: Upgrade, report: ContractReport): UpgradeCheckRow {
         : upgrade.authorizedBy.some((a) => named.includes(a))
           ? 'same'
           : 'different';
-  return { ...upgrade, answer: summary.changedBy, named, result };
+  const row = { ...upgrade, answer: summary.changedBy, named, result } as const;
+  if (upgrade.through !== 'calls') return row;
+  const last = knownSteps(controllers).length === controllers.length ? controllers.at(-1) : undefined;
+  const people = last?.signers.map((s) => s.address) ?? [];
+  const runBy = !people.length
+    ? 'not_named'
+    : upgrade.startedBy.some((a) => people.includes(a))
+      ? 'same'
+      : 'different';
+  return { ...row, runBy };
 }
 
 const args = process.argv;
-const days = Number(args.includes('--days') ? args[args.indexOf('--days') + 1] : 6);
+const again = args.includes('--again');
+const FILE = join(ROOT, 'evidence', 'upgrade-check.json');
+const before = again
+  ? (JSON.parse(await readFile(FILE, 'utf8')) as {
+      createdAt: string;
+      days: number;
+      ledgers: [number, number];
+      rows: (UpgradeEvent & { closedAt: string })[];
+    })
+  : undefined;
+const days = before?.days ?? Number(args.includes('--days') ? args[args.indexOf('--days') + 1] : 6);
 if (!(days > 0 && days <= 7)) throw new Error('--days must be above 0 and at most 7');
 
 const started = Date.now();
-const { sequence: latest } = await retry(() => node.call((s) => s.getLatestLedger()));
-const from = latest - Math.round(days * LEDGERS_PER_DAY);
-const events = await upgradeEvents(from, latest);
+const latest = before?.ledgers[1] ?? (await retry(() => node.call((s) => s.getLatestLedger()))).sequence;
+const from = before?.ledgers[0] ?? latest - Math.round(days * LEDGERS_PER_DAY);
+const events =
+  before?.rows.map((r) => ({ ...r, ledgerClosedAt: r.closedAt })) ?? (await upgradeEvents(from, latest));
 console.log(
   `${events.length} upgrades in ledgers ${from} to ${latest}. Asking Keyholder about each contract…`,
 );
@@ -207,10 +252,9 @@ const queue = [...events];
 await Promise.all(
   Array.from({ length: PARALLEL }, async () => {
     for (let event = queue.shift(); event; event = queue.shift()) {
-      const contractId = String(event.contractId);
+      const { contractId } = event;
       try {
-        const report =
-          reports.get(contractId) ?? retry(() => inspectContract(contractId, { network: 'mainnet' }));
+        const report = reports.get(contractId) ?? retry(() => ask(contractId));
         reports.set(contractId, report);
         // Together, so that a report that fails is caught here and not left unhandled.
         rows.push(compare(...(await Promise.all([readUpgrade(event), report]))));
@@ -223,14 +267,20 @@ await Promise.all(
 );
 rows.sort((a, b) => b.ledger - a.ledger);
 
+/** `createdAt`: when the upgrades were collected. `answeredAt`: when Keyholder was asked about them. */
+const now = new Date().toISOString();
 await mkdir(join(ROOT, 'evidence'), { recursive: true });
 await writeFile(
-  join(ROOT, 'evidence', 'upgrade-check.json'),
-  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: new Date().toISOString(), days, ledgers: [from, latest], unread, rows }, null, 1)}\n`,
+  FILE,
+  `${JSON.stringify({ network: 'mainnet', analyzerVersion: ANALYZER_VERSION, createdAt: before?.createdAt ?? now, answeredAt: now, days, ledgers: [from, latest], unread, rows }, null, 1)}\n`,
 );
 const count = (result: UpgradeCheckRow['result']) => rows.filter((r) => r.result === result).length;
 console.log(
   `same signer ${count('same')} · different ${count('different')} · not proven ${count('not_proven')} · code now fixed ${count('now_fixed')} · unread ${unread.length}`,
+);
+const run = (as: UpgradeCheckRow['runBy']) => rows.filter((r) => r.runBy === as).length;
+console.log(
+  `made by contracts: a named key started it ${run('same')} · another one ${run('different')} · not named ${run('not_named')}`,
 );
 for (const r of rows.filter((x) => x.result === 'different')) {
   console.log(`different: ${r.contractId}  ${r.txHash}`);
