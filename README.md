@@ -40,6 +40,17 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 | Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other six role holders are turned away. The report also names `set_emergency_mode()`: in [the code of Aquarius's 2025 audit contest](https://github.com/Certora/aquarius-cantina-fv/blob/03a865a/upgrade/src/lib.rs#L29), emergency mode skips the wait |
 | Unnamed price oracle | an owner with 1 key and an `upgrade()` function | `upgrade()` does not replace the code: it schedules the change about 2 days ahead |
 
+## Through contracts, to the keys
+
+Often no account signs at all: a contract does, and storage ends there. Keyholder takes the exact call that has to be signed for, wraps it into the function with which that contract passes calls on, and simulates it from each of its signers and from an address with no role. It repeats this for up to three contracts.
+
+| Contract | Who has to sign | Who is behind it |
+|---|---|---|
+| [K2 token `CDTH…5ORU5K`](https://keyholder-stellar.vercel.app/contract/mainnet/CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K) | its lending pool | the pool, then a configurator, then a multisig that took the call from each of its 5 signers and says that 3 have to agree |
+| [Chainlink oracle `CDQB…S32ZLZ`](https://keyholder-stellar.vercel.app/contract/mainnet/CDQBHEUGLDHMSUHG4IH33RJBUTMNCZOT4JIAQR4WZFRDZW6DR6S32ZLZ) | a timelock with a 5 min delay | two multisigs. One has to wait. The other can skip the delay: in the simulation `bypasser_execute_batch()` replaced the code at once. It says that at least 5 of its 15 signers have to agree |
+
+Such a bypass role is part of the timelock's own code, not a flaw. But someone who only reads "a timelock with a delay" does not learn about it.
+
 **[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: a proven 3-day wait](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
 
 ## What it found on mainnet
@@ -55,7 +66,7 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 
 - **18** were signed by the account that Keyholder names. This is the strongest match: a real signature against a named account.
 - **18** were signed by smart wallets that changed their own code.
-- **56** were made by contracts, and the contract that Keyholder names was on the way to the upgrade call. This does not say who runs that contract.
+- **56** were made by contracts, and the contract that Keyholder names was on the way to the upgrade call. In **56 of these 56** Keyholder also names the keys behind it, and one of those keys started the transaction. All 56 went through one multisig, so this shows that the method works there, not that it works for every contract.
 - **3** did not get a name: Keyholder says that the signer is not proven.
 
 This is a second sample, not the list above: only 2 of the 95 upgrades are of contracts on it. Keyholder read each contract after its upgrade, not before.
@@ -69,7 +80,7 @@ Results: [Report page](https://keyholder-stellar.vercel.app/report) · [`evidenc
 | Soroban RPC `simulateTransaction` (auth recording) | runs the contract's upgrade function on live state; the recorded auth entries name the signer, the `executable_update` system event proves the code was replaced, and the simulated state changes show a waiting period | `packages/analyzer/src/proof.ts`; tests replay recorded mainnet responses (`packages/analyzer/test/proof.test.ts`) |
 | Soroban RPC `getLedgerEntries`, contract code | reads instances, Wasm and role keys for every report, mainnet and testnet | `packages/analyzer/src/ledger.ts`; every report carries the ledger it was read at |
 | Host function imports (`env.json` of rs-soroban-env) | finds `update_current_contract_wasm` (l.6), `update_current_contract_executable_ref` (l.j), `create_executable_tag` (l.h) and `require_auth`, and which exported function reaches them | `packages/analyzer/src/wasm.ts`, `code.ts`; tests in `packages/analyzer/test/` |
-| Contracts that sign for contracts | follows a manager, timelock or custom account to whoever runs it, with the same simulation | `packages/analyzer/src/controllers.ts`; `proveThrough` in `proof.ts` |
+| Contracts that sign for contracts | follows a manager, multisig or timelock to whoever runs it: the call that has to be signed for is wrapped, with the types from the contract's own spec, and simulated | `packages/analyzer/src/controllers.ts`, `relay.ts`; tests replay the whole K2 and Chainlink reads |
 | Contract events, RPC `getEvents` | finds every real upgrade through the network's own `executable_update` event, then follows the calls and signatures of its transaction | `scripts/check-upgrades.ts`; result in `evidence/upgrade-check.json` |
 | Contract metadata and signed builds (SEP-46, SEP-55) | reads the repository a Wasm names, finds GitHub's signed build statement for that exact hash, and checks the signature against Sigstore's public trust root | `packages/analyzer/src/source.ts`; tests include forged statements |
 | Horizon accounts | reads signers and thresholds of role-holder accounts; applies Soroban's medium-threshold rule | `packages/analyzer/src/control.ts` (links the rs-soroban-env source it follows) |
@@ -210,7 +221,9 @@ Mainnet contracts used as examples (read-only), with where each identity comes f
 - "1 key" means one signature on the ledger. An off-chain setup behind that key, such as MPC or a custodian, is not visible.
 - A waiting time is the one the contract applies now. The contract may have ways to change or skip it. Keyholder names a function that looks like one, such as `set_emergency_mode()`, but does not test it.
 - Where a contract collects approvals for an upgrade, the proof covers who can start it, not how many must approve.
-- When a contract has to sign, Keyholder follows it up to three steps. A step it cannot simulate is read from the contract's own signer functions, or from role names in storage and then marked "likely". Some contracts, such as Chainlink's timelock, keep their roles where Keyholder cannot read them yet.
+- When a contract has to sign, Keyholder follows it up to three steps. A step it cannot simulate is read from the contract's own signer functions, or from role names in storage and then marked "likely".
+- How many signers a multisig needs is what the multisig itself says. The simulation shows which signers it takes a call from, but not the count, because that needs more than one transaction. The same goes for a queued call: that it was stored is proven, running it later is not simulated.
+- Smart wallets that change their own code are named, but their signers are not listed.
 - Upgrade functions with custom argument types are not simulated.
 - Timelock and multisig contracts are recognised from their function names. A timelock delay stored as `u32` is read as a number of ledgers.
 - A verified source says which commit the running code was built from. It does not say that the code is safe or audited; the audit line stays "unknown", because Keyholder does not read audit reports.
