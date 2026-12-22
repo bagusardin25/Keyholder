@@ -3,6 +3,7 @@
  * the analyzer's own words (`summary.changedBy`), so the SDK stays out of the client bundle.
  */
 import type { Signs } from '@/components/key-glyph';
+import { capitalize } from './format';
 
 /** Who can replace the code, grouped. The order is the order of concern. */
 export type AnswerKind =
@@ -87,7 +88,6 @@ export function waitIn(changedBy: string): string | undefined {
 }
 
 const KEYS = /^(?:any \d+ of \d+ keys|\d+ of \d+ keys|\d+ keys?)/;
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "2 of 3 keys, after 3 days" and a name → "2 of 3 keys can rewrite Aquarius Router, after 3 days." */
 export function sentenceFor(changedBy: string, name: string, atOnce: boolean): string {
@@ -104,13 +104,13 @@ export function sentenceFor(changedBy: string, name: string, atOnce: boolean): s
   const keys = KEYS.exec(by)?.[0];
   const rest = keys ? by.slice(keys.length) : '';
   const who = (keys ?? by) === '1 key' ? 'one key' : (keys ?? by);
-  const subject = likely ? `Likely ${who}` : capital(who);
+  const subject = likely ? `Likely ${who}` : capitalize(who);
 
   if (!keys) {
     // A contract signs: name it without its settings, which the facts below the sentence show.
     const holder = by.replace(/ \(.*$/, '').replace(/,.*$/, '');
     return /contract/.test(by)
-      ? `${likely ? `Likely ${holder}` : capital(holder)} holds the key to ${name}.`
+      ? `${likely ? `Likely ${holder}` : capitalize(holder)} holds the key to ${name}.`
       : `${subject} can rewrite ${name}.`;
   }
   if (rest.startsWith(' to start')) {

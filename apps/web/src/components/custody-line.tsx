@@ -1,16 +1,6 @@
 import { ArrowRight } from 'lucide-react';
+import type { CustodyNode } from '@/lib/custody';
 import { Identicon } from './identicon';
-
-export interface CustodyNode {
-  kicker: string;
-  title: string;
-  sub?: string;
-  mono?: boolean;
-  /** When the node is an address, its identicon is drawn before the title. */
-  address?: string;
-  /** end: who signs in the end. stop: the path goes no further. alert: nobody has to sign. */
-  tone?: 'default' | 'end' | 'stop' | 'alert';
-}
 
 /**
  * The product's motif: one power path, from the function to who signs for it.
