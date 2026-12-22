@@ -16,6 +16,23 @@ Who it is for, and when they need it:
 | A depositor | before putting money in | the [website](https://keyholder-stellar.vercel.app): search the project by name |
 | A team that upgrades its own contract | in the pull request, before anyone signs | the [GitHub Action](#in-your-ci): it fails when the new code adds a power |
 
+## Why it is needed
+
+**SDF asks for it.** Its [security standards for Stellar DeFi](https://stellar.org/blog/ecosystem/stellar-defi-security-standards-and-best-practices) (July 2026) say that users and integrators should see every power over a protocol "without reading the source or trusting a verbal assurance". Keyholder reads the power to change the code from the ledger, also when a team has not written it down.
+
+**Money has been lost this way.** Two cases from other chains, in the terms that Keyholder reports:
+
+| Case | What it took to change the code | Lost |
+|---|---|---|
+| [Wasabi Protocol, April 2026](https://www.halborn.com/blog/post/explained-the-wasabi-protocol-hack-april-2026) (analysis by Halborn) | 1 key, no waiting time | about $5 million |
+| [Radiant Capital, October 2024](https://medium.com/@RadiantCapital/radiant-post-mortem-fecd6cd38081) (its own post-mortem) | 3 signatures; a 72-hour wait was announced afterwards | about $50 million |
+
+Keyholder does not stop a stolen key. It shows, before you put money in, how many keys it takes and whether you would have time to leave.
+
+**It is routine on Stellar.** Mainnet saw 95 contract upgrades in six days (16 to 22 December 2026). In our list of 464 contracts, one key can replace the code of 49 at once.
+
+## Why storage names are not enough
+
 Why not just read the `Admin` key in storage? Because names mislead. Two mainnet contracts from the examples below:
 
 | Contract | What storage names suggest | What the simulation proves |
@@ -98,7 +115,7 @@ stellar keyholder inspect CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6Q
 A GitHub Action that compares a new build with the live contract, and fails when the new code adds a power, for example a function that only an admin can call:
 
 ```yaml
-- uses: bagusardin25/Keyholder@main
+- uses: bagusardin25/Keyholder@v1
   with:
     contract: C…            # the live contract
     wasm: target/wasm32v1-none/release/my_contract.wasm
