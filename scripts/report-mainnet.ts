@@ -25,7 +25,7 @@ import {
 
 const root = join(import.meta.dirname, '..');
 /** Gentle on the free public endpoints. */
-const PARALLEL = 4;
+const PARALLEL = 8;
 const ATTEMPTS = 4;
 
 interface Listed {

@@ -22,7 +22,7 @@ import { rpc, StrKey, xdr } from '@stellar/stellar-sdk';
 const ROOT = join(import.meta.dirname, '..');
 const LEDGERS_PER_DAY = 17_280;
 /** Gentle on the free public endpoints. */
-const PARALLEL = 3;
+const PARALLEL = 5;
 const ATTEMPTS = 4;
 
 /** What the network recorded about one upgrade. */
@@ -212,7 +212,8 @@ await Promise.all(
         const report =
           reports.get(contractId) ?? retry(() => inspectContract(contractId, { network: 'mainnet' }));
         reports.set(contractId, report);
-        rows.push(compare(await readUpgrade(event), await report));
+        // Together, so that a report that fails is caught here and not left unhandled.
+        rows.push(compare(...(await Promise.all([readUpgrade(event), report]))));
       } catch (e) {
         const reason = String(e instanceof Error ? e.message : e).slice(0, 200);
         unread.push({ contractId, txHash: event.txHash, reason });
