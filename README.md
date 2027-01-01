@@ -37,7 +37,7 @@ Why not just read the `Admin` key in storage? Because names mislead. Two mainnet
 
 | Contract | What storage names suggest | What the simulation proves |
 |---|---|---|
-| Aquarius router | several admin-like keys, some held by 1 key | only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other six role holders are turned away. The report also names `set_emergency_mode()`: in [the code of Aquarius's 2025 audit contest](https://github.com/Certora/aquarius-cantina-fv/blob/03a865a/upgrade/src/lib.rs#L29), emergency mode skips the wait |
+| Aquarius router | several admin-like keys, some held by 1 key | read on 22 December 2026: only the 2-of-3 account can start an upgrade, and it waits about 3 days; the other six role holders are turned away. That account scheduled new code on 29 December and the wait ended on 1 January 2027, 08:34 UTC, so until that upgrade is finished or called off the live answer is that 2 of 3 keys can finish it now. The report also names `set_emergency_mode()`: in [the code of Aquarius's 2025 audit contest](https://github.com/Certora/aquarius-cantina-fv/blob/03a865a/upgrade/src/lib.rs#L29), emergency mode skips the wait |
 | Unnamed price oracle | an owner with 1 key and an `upgrade()` function | `upgrade()` does not replace the code: it schedules the change about 2 days ahead |
 
 ## Through contracts, to the keys
@@ -51,7 +51,7 @@ Often no account signs at all: a contract does, and storage ends there. Keyholde
 
 Such a bypass role is part of the timelock's own code, not a flaw. But someone who only reads "a timelock with a delay" does not learn about it.
 
-**[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: a proven 3-day wait](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
+**[Live demo](https://keyholder-stellar.vercel.app)** · [Demo contracts on testnet](https://keyholder-stellar.vercel.app/fixtures) · [Example: the Aquarius router, read live](https://keyholder-stellar.vercel.app/contract/mainnet/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK)
 
 ## What it found on mainnet
 
@@ -106,7 +106,7 @@ pnpm demo:upgrade
 Command line:
 
 ```bash
-pnpm keyholder inspect CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK          # Aquarius router: 2 of 3 keys, after 3 days
+pnpm keyholder inspect CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK          # Aquarius router: 2 of 3 keys (on 1 Jan 2027: to finish an upgrade that is already prepared)
 pnpm keyholder inspect CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M          # Reflector oracle: 4 of 7 keys
 pnpm keyholder inspect <contractId> --network testnet --json
 pnpm keyholder diff <contractId> path/to/new.wasm --network testnet                       # exit 1 on a policy violation
